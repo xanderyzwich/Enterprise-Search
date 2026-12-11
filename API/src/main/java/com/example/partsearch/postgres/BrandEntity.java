@@ -6,10 +6,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.Immutable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /** A row of the {@code brand} table. Read only: Flyway owns the schema, the API never writes it. */
 @Entity
 @Immutable
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "brand")
 public class BrandEntity {
 
@@ -18,23 +23,8 @@ public class BrandEntity {
 
 	private String name;
 
+	/** {@code OEM} or {@code AFTERMARKET}. */
 	@Column(name = "type")
 	private String type;
-
-	protected BrandEntity() {
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	/** {@code OEM} or {@code AFTERMARKET}. */
-	public String getType() {
-		return type;
-	}
 
 }

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import com.example.partsearch.elasticsearch.PartSearchQuery;
@@ -12,11 +13,9 @@ import com.example.partsearch.elasticsearch.PartSearcher;
 import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
 
-import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,9 +23,9 @@ import org.springframework.stereotype.Service;
  * hit (price, stock). The index returns ids only, so a price change is visible at once.
  */
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class SearchService {
-
-	private static final Logger log = LoggerFactory.getLogger(SearchService.class);
 
 	private final PartSearcher searcher;
 
@@ -34,23 +33,7 @@ public class SearchService {
 
 	private final InventoryService inventory;
 
-	private final Timer timer;
-
-	private final Counter zeroResults;
-
-	private final Counter staleHits;
-
-	public SearchService(PartSearcher searcher, SkuRepository skus, InventoryService inventory,
-			MeterRegistry meters) {
-		this.searcher = searcher;
-		this.skus = skus;
-		this.inventory = inventory;
-		this.timer = Timer.builder("search.requests").description("Time to answer a search").register(meters);
-		this.zeroResults = Counter.builder("search.zero.results").description("Searches with no hits")
-				.register(meters);
-		this.staleHits = Counter.builder("search.stale.hits")
-				.description("Hits whose SKU is no longer in Postgres (the index is behind)").register(meters);
-	}
+	private final MeterRegistry meters;
 
 	public SearchPage search(SearchCriteria criteria, boolean debug) {
 		long start = System.nanoTime();
@@ -65,7 +48,7 @@ public class SearchService {
 		List<SearchPage.Item> items = result.hits().stream().map(hit -> {
 			SkuEntity sku = records.get(hit.id());
 			if (sku == null) {
-				staleHits.increment();
+				meters.counter("search.stale.hits").increment();
 				log.warn("Hit {} is in the index but not in Postgres; skipped", hit.id());
 				return null;
 			}
@@ -81,9 +64,9 @@ public class SearchService {
 				.toList();
 
 		long totalNanos = System.nanoTime() - start;
-		timer.record(totalNanos, java.util.concurrent.TimeUnit.NANOSECONDS);
+		meters.timer("search.requests").record(totalNanos, TimeUnit.NANOSECONDS);
 		if (result.total() == 0) {
-			zeroResults.increment();
+			meters.counter("search.zero.results").increment();
 		}
 		log.info("search q=\"{}\" vehicle={} categories={} brands={} brandTypes={} price={}..{} sort={} page={} hits={} "
 				+ "esMs={} totalMs={}", criteria.text() == null ? "" : criteria.text(), criteria.vehicle(),

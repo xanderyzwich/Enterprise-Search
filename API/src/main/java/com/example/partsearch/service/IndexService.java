@@ -13,8 +13,7 @@ import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
 import com.example.partsearch.postgres.VehicleEntity;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -25,9 +24,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * always be thrown away and rebuilt. The same method serves the first load and every reindex.
  */
 @Service
+@Slf4j
 public class IndexService {
-
-	private static final Logger log = LoggerFactory.getLogger(IndexService.class);
 
 	private static final DateTimeFormatter VERSION = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
 

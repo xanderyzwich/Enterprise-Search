@@ -22,6 +22,7 @@ import co.elastic.clients.elasticsearch.core.search.HighlightField;
 import co.elastic.clients.elasticsearch.core.search.HighlighterEncoder;
 import co.elastic.clients.util.NamedValue;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Component;
  * description matches. A vehicle is a filter, not a score.
  */
 @Component
+@RequiredArgsConstructor
 public class PartSearcher {
 
 	/** Facets, in the order they are returned. The key is the field that is counted. */
@@ -46,10 +48,6 @@ public class PartSearcher {
 	private static final String PRICE_FACET = "price";
 
 	private final ElasticsearchClient client;
-
-	public PartSearcher(ElasticsearchClient client) {
-		this.client = client;
-	}
 
 	public PartSearchResult search(PartSearchQuery query) {
 		SearchRequest request = build(query);

@@ -11,6 +11,7 @@ import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
  * and moves the alias in one atomic step, so search never sees a half built index.
  */
 @Component
+@RequiredArgsConstructor
 public class PartIndex {
 
 	public static final String ALIAS = "parts";
@@ -34,11 +36,6 @@ public class PartIndex {
 	private final ElasticsearchClient client;
 
 	private final IndexDefinition definition;
-
-	public PartIndex(ElasticsearchClient client, IndexDefinition definition) {
-		this.client = client;
-		this.definition = definition;
-	}
 
 	public void create(String index) {
 		call(() -> client.indices().create(c -> c.index(index).withJson(new StringReader(definition.json()))));

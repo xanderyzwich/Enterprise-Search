@@ -9,20 +9,17 @@ import com.example.partsearch.postgres.InventoryRepository;
 import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /** Live stock. It is never indexed: the index could be out of date the moment it is written. */
 @Service
+@RequiredArgsConstructor
 public class InventoryService {
 
 	private final InventoryRepository inventory;
 
 	private final SkuRepository skus;
-
-	public InventoryService(InventoryRepository inventory, SkuRepository skus) {
-		this.inventory = inventory;
-		this.skus = skus;
-	}
 
 	/** Stock here (in the store) for each id. A part without an inventory row has none. */
 	public Map<Long, Integer> onHand(Collection<Long> skuIds) {

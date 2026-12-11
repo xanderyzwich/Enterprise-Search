@@ -67,15 +67,17 @@ and reasoning, not the number of optional features.
 
 ## Repository layout
 
-- `Frontend/` Vue 3 / Nuxt app
-- `API/` Spring Boot app
-- `DataSources/Postgres/` migrations and seed data
-- `DataSources/Elasticsearch/` index settings, mappings, synonyms
+- `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `DataSources/Postgres/` container scripts and compose file; later migrations and seed data
+- `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
+  mappings, synonyms
+- `config/` `local.env` (defaults) and `remote.env.example` (template)
+- `run.sh`, `stop.sh`, `compose.yaml` at the root
 
 ## Open questions
 
 - Where do the generator's resource files (vehicles, categories) live?
-
 - Which vehicle makes, models and year range go in the fixed vehicle set?
 - What does the fixed category tree contain (top-level, mid-level, depth)?
 - Is the build done live in the interview, or beforehand and demonstrated?
@@ -144,3 +146,9 @@ Add one line per notable change or decision, newest last.
   verified with both. Tested the whole stack in containers: page served, `/api` reaches the
   API, unknown routes fall back to the SPA, an unknown API path returns Spring's 404;
   `./stop.sh --volumes` leaves nothing running.
+- 2026-12-11: Boilerplate audit for the first PR. A clean `git clone` runs `./run.sh` to four
+  healthy containers, and `API/dev.sh` plus `Frontend/dev.sh` (fresh `npm ci`) work from
+  it; everything started was stopped afterwards. Removed the empty Initializr metadata from
+  the API pom. Docker group access and the Docker credentials problem are resolved on this
+  machine (`~/.docker/config.json` deleted), so `sg docker` and a custom `DOCKER_CONFIG`
+  are no longer needed. README setup rewritten; troubleshooting updated.

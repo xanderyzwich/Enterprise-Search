@@ -3,77 +3,96 @@
 A proof-of-concept product search over a synthetic catalog of 50,000 unique SKUs
 (auto parts). See [Requirements.md](Requirements.md) for the exercise requirements.
 
-> Status: design settled and the API project is initialized (builds and its context
-> test passes). No search features, data or front end yet. Architecture and decisions
-> below describe the plan. Sections marked _TODO_ are filled in as the project is built.
+> Status: project boilerplate is complete. The stack starts from a clean clone with one
+> command (all four components healthy, API health shows Postgres and Elasticsearch up).
+> There is no schema, seed data, search endpoint or search UI yet. Architecture and
+> decisions below describe the plan. Sections marked _TODO_ are filled in as the project
+> is built.
 
 All data is synthetic. No real company data, names or part numbers are used.
 
 ## Repository layout
 
-| Directory | Contents |
+| Path | Contents |
 |---|---|
 | [Frontend](Frontend) | Vue 3 / Nuxt 3.21 single-page app |
 | [API](API) | Spring Boot 4.2 REST API (Java 21, Maven) |
-| [DataSources/Postgres](DataSources/Postgres) | Schema migrations and seed data |
-| [DataSources/Elasticsearch](DataSources/Elasticsearch) | Index settings, mappings and synonyms |
+| [DataSources/Postgres](DataSources/Postgres) | Postgres container, later schema migrations and seed data |
+| [DataSources/Elasticsearch](DataSources/Elasticsearch) | Elasticsearch container, later index settings and mappings |
+| [config](config) | Configuration files shared by the scripts and the API |
+| `run.sh`, `stop.sh` | Start and stop everything |
+| `compose.yaml` | Includes each component's own compose file |
+
+Each component directory has its own `start.sh` and `stop.sh` (as deployed, in
+containers), and the API and front end also have `dev.sh` (local, with watch).
 
 ## Setup instructions
 
-_TODO: filled in once the Compose stack exists._ The goal is that Docker is the only
-prerequisite and one command starts everything from a clean clone.
+Prerequisite: Docker with Compose. Nothing else is needed to run the system; building
+the API outside Docker also needs JDK 21, and running the front end outside Docker needs
+Node 20.19+ or 22.12+.
+
+### Run everything
 
 ```bash
-# Planned shape:
-# docker compose up
+./run.sh                  # starts the stores, API and front end; waits until healthy
+# open http://localhost:3000
+./stop.sh                 # stop; add --volumes to delete the local data
 ```
 
-- Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
-  JDK 21 (the Maven wrapper downloads Maven itself).
-- Start everything: `./run.sh` starts each local data store, the API and the front end
-  as containers, and waits until each is healthy. The first run builds the two images and
-  takes a few minutes. Then open http://localhost:3000. Stop with `./stop.sh`; add
-  `--volumes` to delete local data. Both accept `--config FILE`.
-- Development with watch: `./run.sh --dev` starts only the data stores, then run the apps
-  yourself (see below).
-- Start the data stores (each waits until healthy; a store in `remote` mode is skipped):
+The first run builds the two images and takes a few minutes. Both scripts accept
+`--config FILE`. A data store whose mode is `remote` in the config is skipped.
 
-  ```bash
-  ./DataSources/Postgres/start.sh
-  ./DataSources/Elasticsearch/start.sh
-  ```
+### Develop with watch
 
-  Stop them with the matching `stop.sh` (add `--volumes` to delete the data).
-- Run the API locally with watch, against whichever stores the config file names:
-  `API/dev.sh` (see [API](API/README.md)). Health: `curl localhost:8080/actuator/health`.
-- Run the front end locally with hot reload: `Frontend/dev.sh` (see
-  [Frontend](Frontend/README.md)), then open http://localhost:3000. It proxies `/api` to
-  the API, so start the API first.
-- Docker credential errors on pull (WSL with a missing `docker-credential-desktop`
-  helper): remove the `credsStore` entry from `~/.docker/config.json`, or run with a
-  `DOCKER_CONFIG` directory that has none. Public images need no login.
-- Seed data: loaded automatically from committed data files on first start
-- Run the API tests (needs JDK 21 and a Docker daemon your user can reach; the first run
-  pulls Elasticsearch and Postgres images and takes a few minutes):
+```bash
+./run.sh --dev            # starts only the data stores
+API/dev.sh                # in a second terminal: API with recompile and restart
+Frontend/dev.sh           # in a third terminal: Nuxt dev server with hot reload
+```
 
-  ```bash
-  cd API
-  JAVA_HOME=/path/to/jdk-21 ./mvnw verify
-  ```
-- Configuration: environment variables read from a config file, `config/local.env` by
-  default (all data stores as local containers, working defaults). To use remote data
-  stores, copy `config/remote.env.example` to `config/remote.env`, fill it in, and set
-  `CONFIG_FILE=config/remote.env`. Each store has its own `*_MODE` (`local` or `remote`),
-  so they can be mixed. `config/remote.env` is git-ignored; never commit credentials.
-- Troubleshooting: Elasticsearch on Linux and WSL2 needs `vm.max_map_count` of at
-  least 262144: `sudo sysctl -w vm.max_map_count=262144`. (Not needed on the
-  development machine, where it is already 1048576.)
+`API/dev.sh` finds a JDK 21+ without changing your default Java. `Frontend/dev.sh`
+installs dependencies on first run and proxies `/api` to the API. Health:
+`curl localhost:8080/actuator/health`. See [API](API/README.md) and
+[Frontend](Frontend/README.md).
+
+### Run the API tests
+
+Needs JDK 21 and a Docker daemon your user can reach. The first run pulls the
+Elasticsearch and Postgres images and takes a few minutes.
+
+```bash
+cd API
+JAVA_HOME=/path/to/jdk-21 ./mvnw verify
+```
+
+### Configuration
+
+Environment variables are read from a config file, `config/local.env` by default (every
+data store as a local container, working development defaults). To use remote data
+stores, copy `config/remote.env.example` to `config/remote.env`, fill it in, and pass
+`--config config/remote.env` (or set `CONFIG_FILE`). Each store has its own `*_MODE`
+(`local` or `remote`), so they can be mixed. `config/remote.env` is git-ignored; never
+commit credentials. Seed data will be loaded from committed data files (planned).
+
+### Troubleshooting
+
+- **Elasticsearch exits at startup on Linux or WSL2:** raise the kernel limit with
+  `sudo sysctl -w vm.max_map_count=262144` (it must be at least 262144).
+- **`docker pull` fails with `docker-credential-desktop` not found (WSL):** the Docker
+  config references a credential helper that is not installed. If
+  `~/.docker/config.json` contains only `{"credsStore": "desktop"}`, delete it. Public
+  images need no login.
+- **`permission denied` on the Docker socket:** add your user to the `docker` group
+  (`sudo usermod -aG docker $USER`) and log in again.
+- **Port already in use:** change `POSTGRES_PORT`, `ELASTICSEARCH_URI`, `API_PORT` or
+  `FRONTEND_PORT` in the config file.
 
 ## Architecture
 
 | Tier | Technology | Responsibility |
 |---|---|---|
-| Front end | Vue 3 with Nuxt (SPA mode) | Search UI, results, filters, vehicle selector |
+| Front end | Vue 3 with Nuxt 3.21 (SPA mode) | Search UI, results, filters, vehicle selector |
 | Middleware | Spring Boot 4.2 REST API, Java 21 (JPA/Hibernate) | Accepts search requests, queries the index, hydrates results from the database |
 | Search index | Elasticsearch | Full-text search, facets, suggestions, highlighting |
 | Database | PostgreSQL | System of record for SKUs, categories, vehicles and fitment |

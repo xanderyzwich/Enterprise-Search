@@ -79,6 +79,29 @@ and reasoning, not the number of optional features.
 - `config/` `local.env` (defaults) and `remote.env.example` (template)
 - `run.sh`, `stop.sh`, `compose.yaml` at the root
 
+## Next steps (after the boilerplate PR)
+
+Roughly in order:
+
+1. Settle the fixed vehicle set and category tree, then write them as resource files.
+2. Data schema: Flyway migrations in `DataSources/Postgres/`, a migrate script, and
+   removing the Flyway starter from the API (migrations are a separate step).
+3. Seed generator (command-line runner in `API/`), committed output, load script.
+4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
+5. API endpoints: search, single SKU, facets, suggestions.
+6. Type safety end to end:
+   - Front end: add `typescript` and `vue-tsc` as direct dev dependencies and a
+     `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
+   - API types: publish an OpenAPI description from the API (springdoc, version to be
+     checked for Spring Boot 4), commit it as `API/openapi.json` with a test that fails
+     when it is stale, generate `Frontend/types/api.d.ts` with `openapi-typescript`, and
+     call the API through a typed client (`openapi-fetch`) in a composable. Decide how to
+     handle `Long` ids, dates, decimals, enums and optional fields. Contract-first
+     (hand-written `openapi.yaml`, code generated on both sides) is the alternative.
+7. Search UI, then the relevance evaluation set and results.
+8. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
+   hybrid or vector search, Google Cloud sketch.
+
 ## Open questions
 
 - Where do the generator's resource files (vehicles, categories) live?
@@ -162,3 +185,5 @@ Add one line per notable change or decision, newest last.
   `npm ci` works in the `node:22` image and with the local npm 10.9, and the front end
   image still builds. Known noise on Node 22.12: an engine warning for
   `eslint-visitor-keys` and an ESLint ExperimentalWarning.
+- 2026-12-11: Added the next-steps list above, including the TypeScript type-check setup and
+  API-generated types, deferred until after the boilerplate PR.

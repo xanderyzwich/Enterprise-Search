@@ -29,6 +29,13 @@ and reasoning, not the number of optional features.
 - **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
+- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
+  `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
+  Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
+  workflow file) change, so a change to one project does not run the other's checks. CI is
+  deliberately light: it has no smoke test of the whole stack. Keep these commands
+  the same as the local ones. When you add a check to the lint rule or a new test command, add it to
+  the workflow in the same commit.
 - **No remote writes by agents.** Agents do not push, create remote branches, or run
   any write command against a remote. The owner pushes.
 - **Commit messages.** A short imperative subject line; add a body when the reason is
@@ -145,7 +152,7 @@ Roughly in order:
    level) behind this login. State in the README that this is a POC login: one shared
    account, no lockout, no TLS locally, so TLS is necessary for any real deployment. Test:
    401 without credentials, 200 with them, `/readyz` still open.
-9. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
+9. Optional: `remote-sim` profile for exercising the remote path locally,
    hybrid or vector search, Google Cloud sketch.
 
 ## Out of scope (observability)
@@ -261,3 +268,5 @@ Add one line per notable change or decision, newest last.
 - 2026-12-11: Added the reach goal of frontend actuator pages (`/api-health/*`) to the next steps.
 - 2026-12-11: Recorded the observability plan for the search work, the login design for the
   actuator pages, and what is out of scope.
+- 2026-12-11: Added GitHub Actions workflows for pull requests: frontend lint and API tests,
+  each limited to changes in its own project (no stack smoke test, to keep CI light). Not yet run on GitHub: the first run happens after the branch is pushed.

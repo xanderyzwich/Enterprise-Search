@@ -85,7 +85,9 @@ and reasoning, not the number of optional features.
 | Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
-| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
+| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | Spec-driven: one spec file for each leaf category (name patterns, brands, price range, attributes, fitment scope), `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
+| Category tree | `API/src/main/resources/seed/categories.csv`: 12 groups, 81 leaf categories, two levels | Path key such as `brakes/brake-pads` |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
 | Priority | Relevance over feature count | Build an evaluation query set with expected top results |
@@ -106,7 +108,7 @@ and reasoning, not the number of optional features.
 
 Roughly in order:
 
-1. Settle the fixed vehicle set and category tree, then write them as resource files.
+1. ~~Settle the fixed vehicle set and category tree.~~ Done: see `API/src/main/resources/seed/`.
 2. Data schema: Flyway migrations in `DataSources/Postgres/`, a migrate script, and
    removing the Flyway starter from the API (migrations are a separate step).
 3. Seed generator (command-line runner in `API/`), committed output, load script.
@@ -163,9 +165,6 @@ everything". `/actuator/prometheus` already shows how to connect them.
 
 ## Open questions
 
-- Where do the generator's resource files (vehicles, categories) live?
-- Which vehicle makes, models and year range go in the fixed vehicle set?
-- What does the fixed category tree contain (top-level, mid-level, depth)?
 - Is the build done live in the interview, or beforehand and demonstrated?
 - Is hybrid or vector search in scope?
 
@@ -270,3 +269,7 @@ Add one line per notable change or decision, newest last.
   actuator pages, and what is out of scope.
 - 2026-12-11: Added GitHub Actions workflows for pull requests: frontend lint and API tests,
   each limited to changes in its own project (no stack smoke test, to keep CI light). Not yet run on GitHub: the first run happens after the branch is pushed.
+- 2026-12-11: Added the fixed vehicle set (`vehicle_generations.csv`) and category tree
+  (`categories.csv`) in `API/src/main/resources/seed/`, with a README that describes the
+  planned spec-driven generator. Closed three open questions (where the files live, which
+  vehicles, what the tree contains).

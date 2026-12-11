@@ -40,6 +40,11 @@ JAVA_HOME=/path/to/jdk-21 ./mvnw verify
 
 The tests use Testcontainers. Your user must have access to the Docker daemon.
 
+## Seed data
+
+The fixed vehicle and category files, and the plan for generating parts, are in
+[src/main/resources/seed](src/main/resources/seed/README.md).
+
 ## Configuration
 
 The API reads these environment variables. The defaults match `config/local.env`:

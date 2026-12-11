@@ -92,7 +92,11 @@ git config core.hooksPath .githooks
 The pre-commit hook runs when a commit touches the API code or the generated API files. It
 regenerates `API/openapi.json` and `Frontend/types/api.generated.ts` and adds them to the same
 commit. If nothing changed, it does nothing. If the description cannot be built, the commit is
-blocked. Run the same steps by hand with `./sync-api-types.sh`. CI checks both files.
+blocked. Run the same steps by hand with `./sync-api-types.sh`.
+
+CI checks both files in the workflow `API contract`, as two separate checks: "OpenAPI description is up
+to date" and "Frontend types are up to date". Make both required in the branch protection of `main`.
+The workflow has no path filter, so the checks report on every pull request.
 
 ## Repository layout
 

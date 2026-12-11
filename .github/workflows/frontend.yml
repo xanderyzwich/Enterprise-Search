@@ -1,17 +1,16 @@
 name: Frontend
 
-# Runs only when the frontend, the API description it is built from, or this workflow changes.
+# Runs only when the frontend or this workflow changes. The generated API types are checked
+# by api-contract.yml.
 on:
   pull_request:
     paths:
       - "Frontend/**"
-      - "API/openapi.json"
       - ".github/workflows/frontend.yml"
   push:
     branches: [main]
     paths:
       - "Frontend/**"
-      - "API/openapi.json"
       - ".github/workflows/frontend.yml"
 
 # Cancel an older run of the same branch when a new commit arrives.
@@ -38,9 +37,3 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      # The types are made from API/openapi.json. If this fails, run ./sync-api-types.sh and commit.
-      # (The API workflow checks that openapi.json matches the controllers.)
-      - name: API types are up to date
-        run: |
-          npm run api:types
-          git diff --exit-code -- types/api.generated.ts

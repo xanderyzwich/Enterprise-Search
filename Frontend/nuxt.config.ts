@@ -1,3 +1,5 @@
+import tailwindcss from '@tailwindcss/vite'
+
 // Single-page app: no server-side rendering. The browser only ever calls /api/...
 //  - in development, Nuxt's dev server proxies /api to the API (API_URL);
 //  - when deployed, nginx does the same (see the Dockerfile).
@@ -8,7 +10,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   ssr: false,
   devtools: { enabled: false },
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', 'shadcn-nuxt'],
+  css: ['~/assets/css/tailwind.css'],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  // shadcn-vue components are copied into components/ui by `npx shadcn-vue@2.7.0 add <name>`.
+  shadcn: {
+    prefix: '',
+    componentDir: './components/ui',
+  },
   telemetry: false,
   nitro: {
     devProxy: {

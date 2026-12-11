@@ -1,4 +1,13 @@
 {
-  "extends": ["stylelint-config-standard", "stylelint-config-recommended-vue"],
-  "ignoreFiles": ["node_modules/**", ".nuxt/**", ".output/**", "dist/**"]
+  "extends": [
+    "stylelint-config-standard",
+    "stylelint-config-recommended-vue"
+  ],
+  "ignoreFiles": [
+    "node_modules/**",
+    ".nuxt/**",
+    ".output/**",
+    "dist/**",
+    "assets/css/tailwind.css"
+  ]
 }

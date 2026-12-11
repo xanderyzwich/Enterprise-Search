@@ -26,7 +26,8 @@ public record SearchResponse(
 			BigDecimal price,
 			int onHand,
 			boolean inStock,
-			long interchangeGroupId) {
+			long interchangeGroupId,
+			boolean universal) {
 	}
 
 	public record Facet(String name, List<FacetValue> values) {

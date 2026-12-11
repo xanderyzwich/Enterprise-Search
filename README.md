@@ -5,7 +5,7 @@ The exercise text is in [Requirements.md](Requirements.md).
 
 **Status:** The project set-up, the catalog data and the search index are complete. One command
 starts the system, creates the schema, loads 50,000 synthetic SKUs and builds the index. The
-search API works (try `curl 'localhost:3000/api/search?q=brake+pads'`). The search screen is not built yet.
+search screen works at http://localhost:3000 (the API alone: `curl 'localhost:3000/api/search?q=brake+pads'`).
 
 ## Setup instructions
 
@@ -42,7 +42,7 @@ If the start fails:
 | Search index | Elasticsearch 9.3 | Full-text search, facets, suggestions, highlights |
 | Database | PostgreSQL 17 | Source data for SKUs, categories, vehicles and fitment |
 
-Request flow (the frontend screen is not built yet):
+Request flow:
 
 1. The frontend sends a search request to the API.
 2. The API queries Elasticsearch. Elasticsearch returns ranked SKU ids, facet counts and highlights.

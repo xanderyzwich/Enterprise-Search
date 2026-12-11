@@ -51,7 +51,7 @@ class SearchController {
 		List<SearchResponse.Item> items = page.items().stream()
 				.map(i -> new SearchResponse.Item(i.skuCode(), i.name(), i.highlightedName(), i.snippet(), i.brand(),
 						i.brandIsOem() ? "OEM" : "AFTERMARKET", i.category(), i.price(), i.onHand(), i.onHand() > 0,
-						i.interchangeGroupId()))
+						i.interchangeGroupId(), i.universal()))
 				.toList();
 		List<SearchResponse.Facet> facets = page.facets().stream().map(f -> new SearchResponse.Facet(f.name(),
 				f.values().stream().map(v -> new SearchResponse.FacetValue(v.value(), v.count())).toList())).toList();

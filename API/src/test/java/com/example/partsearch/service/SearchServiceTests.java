@@ -83,6 +83,7 @@ class SearchServiceTests {
 		assertThat(item.price()).isEqualByComparingTo("59.99");
 		assertThat(item.onHand()).isEqualTo(8);
 		assertThat(item.interchangeGroupId()).isEqualTo(1);
+		assertThat(item.universal()).isFalse();
 		assertThat(item.highlightedName()).contains("<mark>");
 	}
 
@@ -133,6 +134,12 @@ class SearchServiceTests {
 		assertThat(page.total()).isEqualTo(6);
 		assertThat(page.items()).extracting(SearchPage.Item::skuCode).contains("CAL-WB-50001", "BRI-WB-50002")
 				.doesNotContain("TOY-BP-40001");
+	}
+
+	@Test
+	void universalPartsAreMarkedUniversal() {
+		SearchPage page = search.search(text("wiper blade"), false);
+		assertThat(page.items()).hasSize(2).allSatisfy(item -> assertThat(item.universal()).isTrue());
 	}
 
 	@Test

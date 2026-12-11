@@ -98,7 +98,14 @@ class SearchEndpointTests {
 		assertThat(json(response, "$.items[0].price", Double.class)).isEqualTo(59.99);
 		assertThat(json(response, "$.items[0].onHand", Integer.class)).isEqualTo(8);
 		assertThat(json(response, "$.items[0].inStock", Boolean.class)).isTrue();
+		assertThat(json(response, "$.items[0].universal", Boolean.class)).isFalse();
 		assertThat(json(response, "$.items[0].highlightedName", String.class)).contains("<mark>");
+	}
+
+	@Test
+	void aUniversalPartSaysSo() throws Exception {
+		Response response = get("/search?q=wiper+blade&make=Honda&model=Civic&year=2015");
+		assertThat(json(response, "$.items[*].universal", List.class)).containsOnly(true);
 	}
 
 	@Test

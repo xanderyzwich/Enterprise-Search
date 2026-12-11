@@ -13,6 +13,7 @@ public record SearchPage(
 		Debug debug) {
 
 	/**
+	 * @param universal the part fits any vehicle
 	 * @param highlightedName the name with matches in {@code <mark>} tags, or the plain name
 	 * @param snippet part of the description with matches in {@code <mark>} tags, or null
 	 */
@@ -27,7 +28,8 @@ public record SearchPage(
 			String category,
 			BigDecimal price,
 			int onHand,
-			long interchangeGroupId) {
+			long interchangeGroupId,
+			boolean universal) {
 	}
 
 	public record Facet(String name, List<FacetValue> values) {

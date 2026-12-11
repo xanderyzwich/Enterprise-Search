@@ -173,7 +173,7 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 The response has `total`, `page`, `pageSize`, `items` and `facets` (`category`, `brand`,
 `brand_type`, `price`). Each item has the part number, name, brand, brand type, category,
 price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a description
-`snippet` and `interchangeGroupId`. Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
+`snippet`, `interchangeGroupId` and `universal` (the part fits any vehicle). Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
 
 A facet counts its values without its own filter, so choosing one brand still shows the
 other brands.

@@ -4,3 +4,13 @@
 # Local environment overrides and remote credentials
 .env
 config/remote.env
+
+# Editors and operating systems (apply to every subfolder)
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json

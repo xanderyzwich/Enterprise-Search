@@ -81,6 +81,19 @@ Decisions marked *planned* are not built yet.
 - **Relevance before features (planned).** The exercise rates search relevance above the number of
   features. The relevance test measures the ranking.
 
+## Git hooks
+
+Turn on the repository hooks once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook runs when a commit touches the API code or the generated API files. It
+regenerates `API/openapi.json` and `Frontend/types/api.generated.ts` and adds them to the same
+commit. If nothing changed, it does nothing. If the description cannot be built, the commit is
+blocked. Run the same steps by hand with `./sync-api-types.sh`. CI checks both files.
+
 ## Repository layout
 
 | Path | Contents |
@@ -90,3 +103,5 @@ Decisions marked *planned* are not built yet.
 | [DataSources](DataSources) | PostgreSQL and Elasticsearch containers |
 | [config](config) | Configuration files for all components |
 | `run.sh`, `stop.sh` | Start and stop the system |
+| `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
+| [.githooks](.githooks) | The pre-commit hook |

@@ -6,6 +6,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "api:types": "openapi-typescript ../API/openapi.json -o types/api.generated.ts",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
     "postinstall": "nuxt prepare"
@@ -29,6 +30,7 @@
     "@nuxt/eslint": "^1.17.0",
     "@tailwindcss/vite": "^4.3.5",
     "eslint": "^9.39.5",
+    "openapi-typescript": "^7.13.0",
     "postcss-html": "^2.0.1",
     "shadcn-nuxt": "^2.9.0",
     "stylelint": "^17.16.0",

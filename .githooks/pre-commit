@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Keeps API/openapi.json and Frontend/types/api.generated.ts in step with the API code, and
+# adds them to the commit. It does nothing when the commit touches nothing that can change
+# the contract. If the description cannot be built, the commit is blocked.
+#
+# Turn on once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+
+# Only these paths can change the contract (or the files made from it).
+relevant='^(API/src/main/|API/pom\.xml$|API/openapi\.json$|API/scripts/|API/src/test/java/com/example/partsearch/controller/OpenApiSpecTests\.java$|Frontend/types/api\.generated\.ts$|Frontend/scripts/generate-types\.sh$|sync-api-types\.sh$)'
+if ! git diff --cached --name-only | grep -Eq "$relevant"; then
+  exit 0
+fi
+
+echo "pre-commit: the API changed, so the OpenAPI description and the frontend types are checked."
+if ! "$root/sync-api-types.sh"; then
+  echo "pre-commit: commit blocked. Fix the error above, or skip this check with --no-verify" >&2
+  echo "            (CI runs the same check and will fail)." >&2
+  exit 1
+fi
+
+git -C "$root" add API/openapi.json Frontend/types/api.generated.ts

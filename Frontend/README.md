@@ -39,6 +39,14 @@ Tests find elements by `data-testid`, so styling changes do not break them.
 
 For example, `search-results` containing five `part-card` elements means five parts are shown.
 
+## API types
+
+The API types come from the API, so they cannot drift. `API/openapi.json` is turned into
+`types/api.generated.ts` by `scripts/generate-types.sh` (`npm run api:types`). Do not edit the
+generated file. `types/api.ts` gives the types the short names the pages use (`SearchItem`,
+`SearchResponse` and so on). To change a type, change the Java record and run
+`./sync-api-types.sh` in the repository root. CI fails when the generated file is out of date.
+
 ## How the UI is built
 
 Order of preference: the browser's own elements first, then shadcn-vue, and a custom component

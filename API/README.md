@@ -193,6 +193,25 @@ curl 'localhost:8080/search?q=hon-bp&brandType=OEM&sort=price-asc&debug=true'
 curl 'localhost:8080/sku/warehouse-check/HON-BP-10001'
 ```
 
+## OpenAPI
+
+The API describes itself in OpenAPI 3.1. The description comes from the controllers and the
+response records (springdoc). It is committed as [openapi.json](openapi.json), and the frontend
+builds its TypeScript types from that file. The running API also serves it at `/v3/api-docs`.
+
+- **Change an endpoint or a response record, then run `./sync-api-types.sh`** in the repository
+  root. The pre-commit hook does this for you (see the root README, "Git hooks").
+- `OpenApiSpecTests` fails when `openapi.json` is stale. It needs no database or Elasticsearch,
+  and takes a few seconds. `scripts/generate-openapi.sh` rewrites the file.
+- Every response field is **required**, except the fields listed in `OpenApiConfig.OPTIONAL_FIELDS`
+  (`snippet`, `debug` and the error fields). Add a field there when the API may leave it out.
+- Give a text field with fixed values `@Schema(allowableValues = {...})`. The frontend then gets a
+  union type such as `"OEM" | "AFTERMARKET"`.
+- Declare every response of an endpoint with `@ApiResponse`, including `200`. springdoc adds no
+  default `200` when any `@ApiResponse` is present. Errors use `ProblemResponse`, which only
+  describes the body: the real body is a Spring `ProblemDetail`.
+- The server URL is `/api`, the path the browser uses.
+
 ## How search ranks
 
 - A vehicle is a filter, not a score. Universal parts always pass it.

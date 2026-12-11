@@ -76,6 +76,7 @@ and reasoning, not the number of optional features.
 | Run modes | Each store has `*_MODE=local|remote`, independent of the other. Apps run in containers (`start.sh`) or locally with watch (`dev.sh`) | Dev mode works against local or remote stores |
 | Scripts | Bash. Per app: `start.sh` (as deployed), `stop.sh`, `dev.sh` (watch). Root `run.sh`/`stop.sh` choose which to run | A store in remote mode is skipped by start/stop |
 | Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
+| Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
@@ -214,3 +215,10 @@ Add one line per notable change or decision, newest last.
   sentences, bullets for lists) and wrote "frontend" as one word everywhere except
   `Requirements.md`. Fixed `Frontend/README.md`: it said `./run.sh` could run before
   `Frontend/dev.sh`, but that starts a frontend container on the same port.
+- 2026-12-11: Added liveness and readiness probes (`/livez`, `/readyz`), a separate
+  management port (`API_MANAGEMENT_PORT`, default 8081) for health details, info, metrics
+  and Prometheus, and build info. Compose healthcheck and the frontend placeholder now use
+  `/readyz`. Tests cover the probes, the port split and the endpoints that must stay off.
+  Planned for the search work: a health check for the search alias and custom metrics
+  (search latency, zero-result count, hydration time). Git commit in `/info` is not
+  possible in the image build, which has no `.git`.

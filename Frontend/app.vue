@@ -4,7 +4,7 @@ const apiStatus = ref<'checking' | 'up' | 'down'>('checking')
 
 onMounted(async () => {
   try {
-    const health = await $fetch<{ status: string }>('/api/actuator/health')
+    const health = await $fetch<{ status: string }>('/api/readyz')
     apiStatus.value = health.status === 'UP' ? 'up' : 'down'
   } catch {
     apiStatus.value = 'down'

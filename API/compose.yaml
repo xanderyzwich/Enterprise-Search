@@ -15,8 +15,9 @@ services:
       ELASTICSEARCH_API_KEY: ${ELASTICSEARCH_API_KEY:-}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
+      - "127.0.0.1:${API_MANAGEMENT_PORT:-8081}:8081"
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/readyz || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12

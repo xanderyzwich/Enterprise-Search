@@ -19,7 +19,7 @@ environment variable; the default is [local.env](local.env).
 | `ELASTICSEARCH_URI` | Elasticsearch address. In local mode the container's published port is taken from it. |
 | `ELASTICSEARCH_API_KEY` | API key for a remote cluster (empty locally). |
 | `ELASTICSEARCH_JAVA_OPTS` | JVM options for the local container (heap size). |
-| `API_PORT`, `FRONTEND_PORT` | Ports on your machine for the API and the frontend. |
+| `API_PORT`, `API_MANAGEMENT_PORT`, `FRONTEND_PORT` | Ports on your machine for the API, the API management port (metrics, health details) and the frontend. |
 
 ## Using remote data stores
 
@@ -44,4 +44,4 @@ CONFIG_FILE=config/remote.env Frontend/dev.sh
 ## Changing ports
 
 Edit the config file: `POSTGRES_PORT`, `ELASTICSEARCH_URI` (for example
-`http://localhost:9201`), `API_PORT` or `FRONTEND_PORT`.
+`http://localhost:9201`), `API_PORT`, `API_MANAGEMENT_PORT` or `FRONTEND_PORT`.

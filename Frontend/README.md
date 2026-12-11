@@ -14,7 +14,7 @@ Elasticsearch.
 ## How the frontend reaches the API
 
 The browser calls only `/api/...`. A proxy removes the `/api` prefix and sends the request
-to the API. For example, `/api/actuator/health` becomes `/actuator/health`.
+to the API. For example, `/api/readyz` becomes `/readyz`.
 
 - Development: the Nuxt dev server is the proxy (`nitro.devProxy` in `nuxt.config.ts`,
   target `API_URL`).

@@ -3,8 +3,9 @@
 A proof-of-concept product search over a synthetic catalog of 50,000 unique SKUs
 (auto parts). See [Requirements.md](Requirements.md) for the exercise requirements.
 
-> Status: design settled, implementation not started. Architecture and decisions below
-> describe the plan. Sections marked _TODO_ are filled in as the project is built.
+> Status: design settled and the API project is initialized (builds and its context
+> test passes). No search features, data or front end yet. Architecture and decisions
+> below describe the plan. Sections marked _TODO_ are filled in as the project is built.
 
 All data is synthetic. No real company data, names or part numbers are used.
 
@@ -13,7 +14,7 @@ All data is synthetic. No real company data, names or part numbers are used.
 | Directory | Contents |
 |---|---|
 | [Frontend](Frontend) | Vue 3 / Nuxt single-page app |
-| [API](API) | Spring Boot REST API |
+| [API](API) | Spring Boot 4.2 REST API (Java 21, Maven) |
 | [DataSources/Postgres](DataSources/Postgres) | Schema migrations and seed data |
 | [DataSources/Elasticsearch](DataSources/Elasticsearch) | Index settings, mappings and synonyms |
 
@@ -27,10 +28,17 @@ prerequisite and one command starts everything from a clean clone.
 # docker compose up
 ```
 
-- Prerequisites: Docker and Docker Compose
+- Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
+  JDK 21 (the Maven wrapper downloads Maven itself).
 - Start everything: _TODO_
 - Seed data: loaded automatically from committed data files on first start
-- Run tests: _TODO_
+- Run the API tests (needs JDK 21 and a Docker daemon your user can reach; the first run
+  pulls Elasticsearch and Postgres images and takes a few minutes):
+
+  ```bash
+  cd API
+  JAVA_HOME=/path/to/jdk-21 ./mvnw verify
+  ```
 - Configuration (environment variables): _TODO_ (defaults provided in `.env.example`)
 - Troubleshooting: Elasticsearch on Linux and WSL2 needs `vm.max_map_count` of at
   least 262144 _(TODO: confirm and document the exact fix)_
@@ -40,7 +48,7 @@ prerequisite and one command starts everything from a clean clone.
 | Tier | Technology | Responsibility |
 |---|---|---|
 | Front end | Vue 3 with Nuxt (SPA mode) | Search UI, results, filters, vehicle selector |
-| Middleware | Spring Boot REST API (JPA/Hibernate) | Accepts search requests, queries the index, hydrates results from the database |
+| Middleware | Spring Boot 4.2 REST API, Java 21 (JPA/Hibernate) | Accepts search requests, queries the index, hydrates results from the database |
 | Search index | Elasticsearch | Full-text search, facets, suggestions, highlighting |
 | Database | PostgreSQL | System of record for SKUs, categories, vehicles and fitment |
 
@@ -79,8 +87,12 @@ _TODO: queries that demonstrate relevance, with what each should show._
   for reindexing.
 - **Real PostgreSQL in Docker Compose** rather than an embedded database, so the
   dialect matches what a production deployment would use. Schema is managed with Flyway.
-- **Official Elasticsearch Java client** (planned), for explicit control over the query
-  DSL during relevance tuning. _TODO: confirm._
+- **Official Elasticsearch Java client** (via Spring Boot's Elasticsearch starter) rather
+  than Spring Data Elasticsearch, for explicit control over the query DSL during
+  relevance tuning.
+- **Spring Boot 4.2 on Java 21 with Maven.** Current Boot release on a long-term-support
+  JDK; the Maven wrapper means no local Maven install is needed. Tests use Testcontainers
+  against real Elasticsearch and Postgres, not mocks.
 - **Nuxt in SPA mode.** Familiar tooling, built on Vite, and the exercise allows any
   modern framework.
 - **Fitment as vehicle ids.** Each SKU stores the vehicle configurations it fits.

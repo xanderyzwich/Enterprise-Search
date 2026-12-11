@@ -52,6 +52,8 @@ and reasoning, not the number of optional features.
 | System of record | Postgres in Docker Compose, schema via Flyway | H2 file mode considered and set aside |
 | Search pattern | Search returns ids, then hydrate from Postgres in one batched query | Preserve search order, skip missing rows |
 | Index deploys | Versioned indices behind an alias | Same indexer used for seeding and reindexing |
+| API build | Spring Boot 4.2.0, Java 21, Maven wrapper, jar packaging | Elasticsearch via Boot's Elasticsearch starter, not Spring Data |
+| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
 | Priority | Relevance over feature count | Build an evaluation query set with expected top results |
@@ -66,13 +68,14 @@ and reasoning, not the number of optional features.
 
 ## Open questions
 
-- Where do the seed data generator and its resource files (vehicles, categories) live?
+- Who runs database migrations: the API at startup (leaning, with a configurable path
+  into `DataSources/Postgres`), a separate Flyway container, or migrations inside the API?
+- Where do the generator's resource files (vehicles, categories) live?
 
 - Which vehicle makes, models and year range go in the fixed vehicle set?
 - What does the fixed category tree contain (top-level, mid-level, depth)?
 - Is the build done live in the interview, or beforehand and demonstrated?
 - Is hybrid or vector search in scope?
-- Official Elasticsearch Java client or Spring Data Elasticsearch? (Leaning: official client.)
 
 ## Log
 
@@ -81,3 +84,10 @@ Add one line per notable change or decision, newest last.
 - 2026-12-11: Repository created; requirements, README skeleton and this file added.
 - 2026-12-11: README updated with the planned architecture, request flow and key decisions.
 - 2026-12-11: Added Frontend, API and DataSources (Postgres, Elasticsearch) directories.
+- 2026-12-11: API scaffolded from Spring Initializr (Boot 4.2.0, Java 21, Maven wrapper,
+  package `com.example.partsearch`). `./mvnw verify` passes with JDK 21: the generated
+  `contextLoads` test starts real Elasticsearch and Postgres containers (about a minute
+  on first run, while images are pulled). Running Docker needs the user in the `docker`
+  group; a shell opened before the group was added needs a new login (or `sg docker`).
+- Initializr's Testcontainers config pins Elasticsearch 9.3.3 and uses `postgres:latest`.
+  Pin the Postgres version before relying on it.

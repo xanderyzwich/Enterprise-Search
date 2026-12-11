@@ -30,8 +30,9 @@ prerequisite and one command starts everything from a clean clone.
 
 - Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
   JDK 21 (the Maven wrapper downloads Maven itself).
-- Start everything: _TODO_ (currently only the database containers exist)
-- Start Postgres only: `docker compose up -d --wait postgres`
+- Start everything: _TODO_ (currently only the two data stores exist)
+- Start the data stores: `docker compose up -d --wait`
+  (or one at a time: `postgres`, `elasticsearch`)
 - Docker credential errors on pull (WSL with a missing `docker-credential-desktop`
   helper): remove the `credsStore` entry from `~/.docker/config.json`, or run with a
   `DOCKER_CONFIG` directory that has none. Public images need no login.
@@ -45,7 +46,8 @@ prerequisite and one command starts everything from a clean clone.
   ```
 - Configuration (environment variables): _TODO_ (defaults provided in `.env.example`)
 - Troubleshooting: Elasticsearch on Linux and WSL2 needs `vm.max_map_count` of at
-  least 262144 _(TODO: confirm and document the exact fix)_
+  least 262144: `sudo sysctl -w vm.max_map_count=262144`. (Not needed on the
+  development machine, where it is already 1048576.)
 
 ## Architecture
 

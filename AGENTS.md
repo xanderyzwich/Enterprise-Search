@@ -95,3 +95,7 @@ Add one line per notable change or decision, newest last.
   `postgres:17`, and the API's Testcontainers config now uses the same version.
   `docker compose` needed a credential-free Docker config here because
   `~/.docker/config.json` references a missing `docker-credential-desktop` helper.
+- 2026-12-11: Elasticsearch added to Docker Compose
+  (`DataSources/Elasticsearch/compose.yaml`): image `9.3.3` (same as the API tests),
+  single node, 512 MB heap, security off and bound to localhost. Verified healthy with a
+  green cluster. `vm.max_map_count` on this machine is already 1048576.

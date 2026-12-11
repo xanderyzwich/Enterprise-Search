@@ -1,65 +1,90 @@
 # Enterprise Retail Search POC
 
-A proof-of-concept product search over a synthetic catalog of 50,000 unique SKUs
-(auto parts). See [Requirements.md](Requirements.md) for the exercise requirements.
+A product search proof of concept for 50,000 auto-part SKUs. All data is synthetic.
+The exercise text is in [Requirements.md](Requirements.md).
 
-> Status: skeleton. Sections marked _TODO_ are filled in as the project is built.
-
-All data is synthetic. No real company data, names or part numbers are used.
+**Status:** The project set-up is complete. One command starts the system, and all
+components report healthy. The catalog data, the search endpoints and the search screen
+are not built yet.
 
 ## Setup instructions
 
-_TODO: prerequisites, one-command start, seeding, running tests._
+Prerequisite: Docker with Compose.
 
 ```bash
-# Example shape (to be confirmed):
-# docker compose up
+./run.sh
 ```
 
-- Prerequisites: _TODO_
-- Start everything: _TODO_
-- Seed the catalog: _TODO_
-- Run tests: _TODO_
-- Configuration (environment variables): _TODO_
+This command builds and starts PostgreSQL, Elasticsearch, the API and the frontend.
+The first start builds two images and takes a few minutes. Then open
+http://localhost:3000.
+
+To stop the system, run `./stop.sh`. Add `--volumes` to delete the local data.
+
+More run options are in the project READMEs:
+
+- [API](API/README.md): watch mode, tests, container
+- [Frontend](Frontend/README.md): hot reload, lint
+- [Data stores](DataSources/README.md): run one store, reset a store
+- [Configuration](config/README.md): remote PostgreSQL or Elasticsearch, ports
+
+If the start fails:
+
+- Docker reports `permission denied`: add your user to the `docker` group. Log in again.
+- Elasticsearch stops at start-up on Linux: run `sudo sysctl -w vm.max_map_count=262144`.
 
 ## Architecture
 
-_TODO: diagram and a few lines per tier._
-
-| Tier | Technology | Responsibility |
+| Component | Technology | Task |
 |---|---|---|
-| Front end | _TODO_ | Search UI, results, filters |
-| Middleware | _TODO_ | REST API: accepts search requests, queries the back end, returns results |
-| Search index | _TODO_ | Full-text search, facets, suggestions |
-| Database | _TODO_ | System of record for SKU data |
+| Frontend | Vue 3, Nuxt 3.21 (SPA mode) | Search screen |
+| API | Spring Boot 4.2, Java 21, JPA/Hibernate | Receives search requests, queries the index, reads the records |
+| Search index | Elasticsearch 9.3 | Full-text search, facets, suggestions, highlights |
+| Database | PostgreSQL 17 | Source data for SKUs, categories, vehicles and fitment |
 
-Request flow: _TODO_
+Planned request flow:
+
+1. The frontend sends a search request to the API.
+2. The API queries Elasticsearch. Elasticsearch returns ranked SKU ids, facet counts and highlights.
+3. The API reads the full records for these ids from PostgreSQL in one query.
+4. The API returns the result to the frontend.
+
+The frontend never contacts Elasticsearch.
 
 ## Sample queries
 
-_TODO: queries that demonstrate relevance, with what each should show._
+Not written yet. They come with the search endpoint.
 
-| Query | What it demonstrates | Expected top result |
-|---|---|---|
-| _TODO_ | _TODO_ | _TODO_ |
+Planned relevance test: about 20 queries, each with the expected top SKU. A script
+reports the rank of each expected SKU.
 
 ## Key technical decisions
 
-_TODO: one short entry per decision, with the alternative considered and why._
+Decisions marked *planned* are not built yet.
 
-- Search engine: _TODO_
-- Index versus system of record: _TODO_
-- Relevance tuning: _TODO_
-- Data generation: _TODO_
+- **Elasticsearch and PostgreSQL together.** PostgreSQL holds the source data.
+  Elasticsearch holds a derived index that the team can rebuild at any time.
+  Elasticsearch has no multi-document transactions, and a mapping change needs a reindex.
+- **The index returns ids. PostgreSQL returns the details (planned).** Stock and other changing
+  fields stay current. The cost is one extra query for each page.
+- **Versioned indices behind an alias (planned).** A new index replaces the old index without down time.
+- **One configuration file for all components.** Each data store runs locally in a
+  container or remotely. The file sets the mode for each store.
+- **The browser calls only `/api`.** A proxy sends the call to the API. The build holds no
+  API address, and there is no CORS set-up.
+- **Real databases in tests.** The API tests use Testcontainers with Elasticsearch and
+  PostgreSQL. They do not use mocks.
+- **Fixed synthetic data (planned).** A seeded generator makes the catalog. The output is committed,
+  so every run uses the same data.
+- **Relevance before features (planned).** The exercise rates search relevance above the number of
+  features. The relevance test measures the ranking.
 
-## Trade-offs and what was cut
+## Repository layout
 
-_TODO_
-
-## Search relevance evaluation
-
-_TODO: how relevance was measured (query set, expected results, rank reported)._
-
-## Moving to Google Cloud (optional)
-
-_TODO_
+| Path | Contents |
+|---|---|
+| [Frontend](Frontend) | Nuxt single-page app |
+| [API](API) | Spring Boot API |
+| [DataSources](DataSources) | PostgreSQL and Elasticsearch containers |
+| [config](config) | Configuration files for all components |
+| `run.sh`, `stop.sh` | Start and stop the system |

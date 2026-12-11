@@ -1,0 +1,8 @@
+name: enterprise-search
+
+# One compose file per component; this file stitches them together.
+include:
+  - DataSources/Postgres/compose.yaml
+  - DataSources/Elasticsearch/compose.yaml
+  - API/compose.yaml
+  - Frontend/compose.yaml

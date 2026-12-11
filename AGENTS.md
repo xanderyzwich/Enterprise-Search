@@ -1,0 +1,216 @@
+# AGENTS.md
+
+Working agreements and running notes for this repository. Humans and coding agents
+should read this before making changes, and update it when a decision is made.
+
+- Requirements (source of truth): [Requirements.md](Requirements.md)
+- Original exercise text: `Retail_Search_Take_Home_Exercise.docx`
+- Deliverable documentation: [README.md](README.md)
+
+## Project summary
+
+Retail product search proof of concept over a synthetic catalog of 50,000 auto-part
+SKUs. Evaluation weights functionality, search relevance, architecture, code quality
+and reasoning, not the number of optional features.
+
+## Git workflow
+
+- **Atomic commits.** Each commit is one logical change that builds and passes tests
+  on its own. Do not mix unrelated changes, and do not leave a commit that only
+  "fixes the previous one" unless the previous one is already pushed.
+- **Amend to correct.** While iterating on a change, amend the commit instead of
+  stacking fix-up commits. A distinct change gets a new commit.
+- **Never amend or rebase pushed commits.** Once a commit has been pushed, it is
+  final. Correct it with a new commit.
+- **Branches.** `main` holds the baseline docs. Work happens on feature branches
+  (current: `feature/search-poc`), never directly on `main`.
+- **Clean tree before switching branches.** Never discard uncommitted changes you did
+  not make.
+- **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
+  confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
+  linter yet.
+- **No remote writes by agents.** Agents do not push, create remote branches, or run
+  any write command against a remote. The owner pushes.
+- **Commit messages.** A short imperative subject line; add a body when the reason is
+  not obvious. Agent-made commits end with the co-author trailer the tooling provides.
+
+## Writing style
+
+- The root README is for interviewers. Keep it short.
+- Write it in simplified technical English (ASD-STE100 style): short sentences (about 20
+  words), one idea per sentence, active voice, imperative steps, one term for each
+  concept, and no idioms. Technical nouns and verbs stay as they are.
+- The root README explains only the default run (`./run.sh`) and links to the project
+  READMEs. Other run options belong in the README of the project they affect; remote
+  stores and variables belong in `config/README.md`. Update the README in the same
+  commit as the change it describes.
+- Project READMEs can hold more detail, but use the same plain style.
+- Write "frontend" as one word, to match the `Frontend/` directory. `Requirements.md`
+  keeps the exercise's own wording ("front end").
+
+## Data rules
+
+- All catalog data is synthetic. No real retailer data, names, part numbers, code or
+  documents (the exercise forbids proprietary data).
+- Part manufacturers, part numbers and fitment are invented.
+- The vehicle set and the category tree are fixed, committed resource files.
+- The dataset is generated once by code in this repository, and the output is
+  committed. A test regenerates the data and compares it with the committed files.
+- Generation is deterministic: fixed seed, no random UUIDs, no `now()` timestamps,
+  no reliance on hash iteration order.
+
+## Decisions so far
+
+| Decision | Choice | Notes |
+|---|---|---|
+| Frontend | Vue 3 with Nuxt 3.21, SPA mode (`ssr: false`), npm | Exercise allows any modern framework. Nuxt 4.7 needs Node 22.22.3+ (installed: 22.12), so 3.21 for now |
+| Frontend lint | ESLint 9 via `@nuxt/eslint`; Stylelint 17 with `stylelint-config-standard` and `stylelint-config-recommended-vue`; `npm run lint` | ESLint 10 and Stylelint 18 need Node 22.13 and 22.22; installed is 22.12 |
+| API address | Browser calls `/api/...`; the prefix is stripped by the Nuxt dev proxy or nginx | No API address in the build, no CORS |
+| API | Spring Boot, JPA/Hibernate | |
+| Search engine | Elasticsearch (pinned version, security off locally) | OpenSearch only as a fallback |
+| System of record | Postgres in Docker Compose, schema via Flyway | H2 file mode considered and set aside |
+| Search pattern | Search returns ids, then hydrate from Postgres in one batched query | Preserve search order, skip missing rows |
+| Index deploys | Versioned indices behind an alias | Same indexer used for seeding and reindexing |
+| API build | Spring Boot 4.2.0, Java 21, Maven wrapper, jar packaging | Elasticsearch via Boot's Elasticsearch starter, not Spring Data |
+| Configuration | Environment variables read from a config file (`config/local.env` default, `CONFIG_FILE` to override); `config/remote.env` git-ignored | Variable names are the contract for scripts and the API: `POSTGRES_*`, `ELASTICSEARCH_*` |
+| Run modes | Each store has `*_MODE=local|remote`, independent of the other. Apps run in containers (`start.sh`) or locally with watch (`dev.sh`) | Dev mode works against local or remote stores |
+| Scripts | Bash. Per app: `start.sh` (as deployed), `stop.sh`, `dev.sh` (watch). Root `run.sh`/`stop.sh` choose which to run | A store in remote mode is skipped by start/stop |
+| Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
+| API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
+| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
+| Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
+| Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
+| Priority | Relevance over feature count | Build an evaluation query set with expected top results |
+| Stretch | Hybrid or vector search | Only after lexical search is measured |
+
+## Repository layout
+
+- `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `DataSources/Postgres/` container scripts and compose file; later migrations and seed data
+- `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
+  mappings, synonyms
+- `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
+  lists every variable and explains remote stores
+- `run.sh`, `stop.sh`, `compose.yaml` at the root
+
+## Next steps (after the boilerplate PR)
+
+Roughly in order:
+
+1. Settle the fixed vehicle set and category tree, then write them as resource files.
+2. Data schema: Flyway migrations in `DataSources/Postgres/`, a migrate script, and
+   removing the Flyway starter from the API (migrations are a separate step).
+3. Seed generator (command-line runner in `API/`), committed output, load script.
+4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
+5. API endpoints: search, single SKU, facets, suggestions.
+6. Type safety end to end:
+   - Frontend: add `typescript` and `vue-tsc` as direct dev dependencies and a
+     `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
+   - API types: publish an OpenAPI description from the API (springdoc, version to be
+     checked for Spring Boot 4), commit it as `API/openapi.json` with a test that fails
+     when it is stale, generate `Frontend/types/api.d.ts` with `openapi-typescript`, and
+     call the API through a typed client (`openapi-fetch`) in a composable. Decide how to
+     handle `Long` ids, dates, decimals, enums and optional fields. Contract-first
+     (hand-written `openapi.yaml`, code generated on both sides) is the alternative.
+7. Search UI, then the relevance evaluation set and results.
+8. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
+   hybrid or vector search, Google Cloud sketch.
+
+## Open questions
+
+- Where do the generator's resource files (vehicles, categories) live?
+- Which vehicle makes, models and year range go in the fixed vehicle set?
+- What does the fixed category tree contain (top-level, mid-level, depth)?
+- Is the build done live in the interview, or beforehand and demonstrated?
+- Is hybrid or vector search in scope?
+
+## Log
+
+Add one line per notable change or decision, newest last.
+
+- 2026-12-11: Repository created; requirements, README skeleton and this file added.
+- 2026-12-11: README updated with the planned architecture, request flow and key decisions.
+- 2026-12-11: Added Frontend, API and DataSources (Postgres, Elasticsearch) directories.
+- 2026-12-11: API scaffolded from Spring Initializr (Boot 4.2.0, Java 21, Maven wrapper,
+  package `com.example.partsearch`). `./mvnw verify` passes with JDK 21: the generated
+  `contextLoads` test starts real Elasticsearch and Postgres containers (about a minute
+  on first run, while images are pulled). Running Docker needs the user in the `docker`
+  group; a shell opened before the group was added needs a new login (or `sg docker`).
+- Initializr's Testcontainers config pins Elasticsearch 9.3.3 and used `postgres:latest`.
+- 2026-12-11: Postgres added to Docker Compose: root `compose.yaml` includes
+  `DataSources/Postgres/compose.yaml` (one compose file per store). Image pinned to
+  `postgres:17`, and the API's Testcontainers config now uses the same version.
+  `docker compose` needed a credential-free Docker config here because
+  `~/.docker/config.json` references a missing `docker-credential-desktop` helper.
+- 2026-12-11: Elasticsearch added to Docker Compose
+  (`DataSources/Elasticsearch/compose.yaml`): image `9.3.3` (same as the API tests),
+  single node, 512 MB heap, security off and bound to localhost. Verified healthy with a
+  green cluster. `vm.max_map_count` on this machine is already 1048576.
+- 2026-12-11: Added `config/local.env`, `config/remote.env.example` and per-store
+  `start.sh`/`stop.sh` scripts (replacing `.env.example`). Local mode starts the container;
+  remote mode is a no-op. Tested: both stores start healthy, remote mode changes
+  nothing, `--volumes` removes the data. Build order from here: root `run.sh`/`stop.sh`,
+  API `dev.sh`/`start.sh`/Dockerfile, then the frontend scaffold. A `remote-sim`
+  profile (stores locally with security on) is deferred until the remote path works.
+- 2026-12-11: Added root `run.sh` and `stop.sh` (`--config FILE`, `--volumes`). They call
+  each store's scripts and skip remote stores. Tested start and stop with `--volumes`.
+  The API and frontend will be added to them as their scripts land.
+- 2026-12-11: API reads `POSTGRES_*` and `ELASTICSEARCH_*` env vars (defaults match
+  `config/local.env`); Flyway disabled in the API; `open-in-view` off; health shows
+  component status. Added `API/dev.sh` (finds JDK 21+, polling recompile loop plus
+  DevTools restart). Tested against local stores: health UP for db and Elasticsearch,
+  a source edit triggered recompile and restart in under a second. The Flyway starter is
+  still a dependency and can be removed when the migrate step exists.
+- 2026-12-11: Added the API Dockerfile (multi-stage, JDK 21 build, JRE 21 run, non-root),
+  `API/compose.yaml`, `API/start.sh`/`stop.sh`, and `API_PORT` in the config. Root
+  `run.sh` now starts the API after the stores (`--dev` stops after the stores);
+  `stop.sh` stops it first. Tested: full `./run.sh` gives a healthy API with db and
+  Elasticsearch UP; a mixed config (Postgres "remote" at the Docker host address,
+  Elasticsearch local) also works; `./stop.sh --volumes` leaves no containers or volumes.
+  The built `enterprise-search-api:local` image (398 MB) is kept as a build cache.
+  Set `COMPOSE_IGNORE_ORPHANS` in the scripts since each component runs its own compose
+  file in one project.
+- 2026-12-11: Frontend initialized by hand (Nuxt 3.21.11, Vue 3.5, npm, SPA mode) with a
+  placeholder page that checks `/api/actuator/health` through the `/api` proxy. Tested
+  against the running API container: the page serves and `/api/...` reaches the API with
+  the prefix stripped. Lint is not set up yet.
+- 2026-12-11: Added `Frontend/dev.sh` (Node version check, `npm ci` on first run, proxy to
+  the API, `FRONTEND_PORT` in the config). Tested against the running API container:
+  `/api/...` reached the API and editing `app.vue` triggered an HMR update. The frontend
+  container and nginx are the next commit.
+- 2026-12-11: Added the frontend container: multi-stage Dockerfile (Node 22 build with
+  `nuxt generate`, `nginx:alpine` run), nginx template that forwards `/api/` to
+  `API_UPSTREAM` (read at container start, Docker DNS so startup order does not matter)
+  and falls back to `index.html`, `Frontend/compose.yaml`, `start.sh`/`stop.sh`; root
+  `run.sh`/`stop.sh` now include it. Fixed `package-lock.json`: the first lock (npm 10.9)
+  failed `npm ci` in the `node:22` image; it was regenerated with the image's npm and
+  verified with both. Tested the whole stack in containers: page served, `/api` reaches the
+  API, unknown routes fall back to the SPA, an unknown API path returns Spring's 404;
+  `./stop.sh --volumes` leaves nothing running.
+- 2026-12-11: Boilerplate audit for the first PR. A clean `git clone` runs `./run.sh` to four
+  healthy containers, and `API/dev.sh` plus `Frontend/dev.sh` (fresh `npm ci`) work from
+  it; everything started was stopped afterwards. Removed the empty Initializr metadata from
+  the API pom. Docker group access and the Docker credentials problem are resolved on this
+  machine (`~/.docker/config.json` deleted), so `sg docker` and a custom `DOCKER_CONFIG`
+  are no longer needed. README setup rewritten; troubleshooting updated.
+- 2026-12-11: Added frontend linting: `@nuxt/eslint` (ESLint 9, `eslint.config.mjs`) and
+  Stylelint 17 (`.stylelintrc.json`), `npm run lint` and `lint:fix`. Both pass on the
+  existing code and were checked to fail on a deliberately bad file (since deleted).
+  `npm ci` works in the `node:22` image and with the local npm 10.9, and the frontend
+  image still builds. Known noise on Node 22.12: an engine warning for
+  `eslint-visitor-keys` and an ESLint ExperimentalWarning.
+- 2026-12-11: Added the next-steps list above, including the TypeScript type-check setup and
+  API-generated types, deferred until after the boilerplate PR.
+- 2026-12-11: Audit of config, READMEs and ignore files: config keys, doc links and script
+  names all resolve, no generated or secret files are tracked. Added editor and OS entries
+  to the root `.gitignore` and noted in the API README that Flyway is switched off.
+- 2026-12-11: Simplified the root README setup to the default run plus a table pointing to
+  each project's README. Configuration and remote-store details moved to `config/README.md`.
+- 2026-12-11: Root README rewritten for interviewers: short, simplified technical English,
+  with the exercise's headings (setup, architecture, sample queries, key decisions). The
+  Docker credentials note moved to `DataSources/README.md`. Added a writing-style rule.
+- 2026-12-11: Aligned the project READMEs with the plain-language style (short, active
+  sentences, bullets for lists) and wrote "frontend" as one word everywhere except
+  `Requirements.md`. Fixed `Frontend/README.md`: it said `./run.sh` could run before
+  `Frontend/dev.sh`, but that starts a frontend container on the same port.

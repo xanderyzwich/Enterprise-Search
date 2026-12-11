@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build: .
+    image: enterprise-search-frontend:local
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://api:8080}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    restart: on-failure

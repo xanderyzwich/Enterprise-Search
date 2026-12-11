@@ -89,5 +89,9 @@ Add one line per notable change or decision, newest last.
   `contextLoads` test starts real Elasticsearch and Postgres containers (about a minute
   on first run, while images are pulled). Running Docker needs the user in the `docker`
   group; a shell opened before the group was added needs a new login (or `sg docker`).
-- Initializr's Testcontainers config pins Elasticsearch 9.3.3 and uses `postgres:latest`.
-  Pin the Postgres version before relying on it.
+- Initializr's Testcontainers config pins Elasticsearch 9.3.3 and used `postgres:latest`.
+- 2026-12-11: Postgres added to Docker Compose: root `compose.yaml` includes
+  `DataSources/Postgres/compose.yaml` (one compose file per store). Image pinned to
+  `postgres:17`, and the API's Testcontainers config now uses the same version.
+  `docker compose` needed a credential-free Docker config here because
+  `~/.docker/config.json` references a missing `docker-credential-desktop` helper.

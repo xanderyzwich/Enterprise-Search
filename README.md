@@ -30,7 +30,11 @@ prerequisite and one command starts everything from a clean clone.
 
 - Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
   JDK 21 (the Maven wrapper downloads Maven itself).
-- Start everything: _TODO_
+- Start everything: _TODO_ (currently only the database containers exist)
+- Start Postgres only: `docker compose up -d --wait postgres`
+- Docker credential errors on pull (WSL with a missing `docker-credential-desktop`
+  helper): remove the `credsStore` entry from `~/.docker/config.json`, or run with a
+  `DOCKER_CONFIG` directory that has none. Public images need no login.
 - Seed data: loaded automatically from committed data files on first start
 - Run the API tests (needs JDK 21 and a Docker daemon your user can reach; the first run
   pulls Elasticsearch and Postgres images and takes a few minutes):

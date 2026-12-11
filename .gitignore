@@ -1,2 +1,5 @@
 # Windows download markers
 *:Zone.Identifier
+
+# Local environment overrides
+.env

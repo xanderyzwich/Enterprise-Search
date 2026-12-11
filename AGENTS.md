@@ -34,6 +34,14 @@ and reasoning, not the number of optional features.
 - **Commit messages.** A short imperative subject line; add a body when the reason is
   not obvious. Agent-made commits end with the co-author trailer the tooling provides.
 
+## Writing style
+
+- The root README is for interviewers. Keep it short.
+- Write it in simplified technical English (ASD-STE100 style): short sentences (about 20
+  words), one idea per sentence, active voice, imperative steps, one term for each
+  concept, and no idioms. Technical nouns and verbs stay as they are.
+- Project READMEs can hold more detail, but use the same plain style.
+
 ## Data rules
 
 - All catalog data is synthetic. No real retailer data, names, part numbers, code or
@@ -192,3 +200,6 @@ Add one line per notable change or decision, newest last.
   to the root `.gitignore` and noted in the API README that Flyway is switched off.
 - 2026-12-11: Simplified the root README setup to the default run plus a table pointing to
   each project's README. Configuration and remote-store details moved to `config/README.md`.
+- 2026-12-11: Root README rewritten for interviewers: short, simplified technical English,
+  with the exercise's headings (setup, architecture, sample queries, key decisions). The
+  Docker credentials note moved to `DataSources/README.md`. Added a writing-style rule.

@@ -25,4 +25,10 @@ unless `CONFIG_FILE` names another file, and do nothing for a store whose mode i
 `remote` (see [config/README.md](../config/README.md)). Details, ports and troubleshooting
 are in each store's README.
 
+## Troubleshooting
+
+- `docker pull` fails with `docker-credential-desktop` not found (WSL): the Docker config
+  names a credential helper that is not installed. If `~/.docker/config.json` contains
+  only `{"credsStore": "desktop"}`, delete the file. Public images need no login.
+
 Status: both containers and their start/stop scripts work; no schema, seed data or index yet.

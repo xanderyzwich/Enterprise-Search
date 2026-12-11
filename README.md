@@ -67,7 +67,8 @@ Decisions marked *planned* are not built yet.
   Elasticsearch has no multi-document transactions, and a mapping change needs a reindex.
 - **The index returns ids. PostgreSQL returns the details (planned).** Stock and other changing
   fields stay current. The cost is one extra query for each page.
-- **Versioned indices behind an alias (planned).** A new index replaces the old index without down time.
+- **Versioned indices behind an alias.** The API builds a new index and then moves the alias, so
+  the old index serves until the new one is ready. A failed build leaves the alias alone.
 - **One configuration file for all components.** Each data store runs locally in a
   container or remotely. The file sets the mode for each store.
 - **The browser calls only `/api`.** A proxy sends the call to the API. The build holds no

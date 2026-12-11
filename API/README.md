@@ -4,6 +4,7 @@ Spring Boot REST API with JPA/Hibernate.
 
 Planned tasks:
 
+- Done: build the search index from PostgreSQL (see Search index below).
 - Provide these endpoints: search, single SKU, facet counts, suggestions, health.
 - Build Elasticsearch queries. Map the responses to DTOs.
 - Read the full SKU records from PostgreSQL in one query for each result page.

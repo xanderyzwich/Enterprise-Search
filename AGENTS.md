@@ -105,8 +105,8 @@ and reasoning, not the number of optional features.
 - `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
-- `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
-  mappings, synonyms
+- `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
+  analyzers, synonyms) lives in `API/src/main/resources/search/`, because the API builds it
 - `docs/` data rules (`data-rules.md`)
 - `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
   lists every variable and explains remote stores

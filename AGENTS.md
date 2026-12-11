@@ -26,6 +26,9 @@ and reasoning, not the number of optional features.
   (current: `feature/search-poc`), never directly on `main`.
 - **Clean tree before switching branches.** Never discard uncommitted changes you did
   not make.
+- **Lint before committing.** For front end changes run `npm run lint` in `Frontend/` and
+  confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
+  linter yet.
 - **No remote writes by agents.** Agents do not push, create remote branches, or run
   any write command against a remote. The owner pushes.
 - **Commit messages.** A short imperative subject line; add a body when the reason is
@@ -47,6 +50,7 @@ and reasoning, not the number of optional features.
 | Decision | Choice | Notes |
 |---|---|---|
 | Front end | Vue 3 with Nuxt 3.21, SPA mode (`ssr: false`), npm | Exercise allows any modern framework. Nuxt 4.7 needs Node 22.22.3+ (installed: 22.12), so 3.21 for now |
+| Front end lint | ESLint 9 via `@nuxt/eslint`; Stylelint 17 with `stylelint-config-standard` and `stylelint-config-recommended-vue`; `npm run lint` | ESLint 10 and Stylelint 18 need Node 22.13 and 22.22; installed is 22.12 |
 | API address | Browser calls `/api/...`; the prefix is stripped by the Nuxt dev proxy or nginx | No API address in the build, no CORS |
 | API | Spring Boot, JPA/Hibernate | |
 | Search engine | Elasticsearch (pinned version, security off locally) | OpenSearch only as a fallback |
@@ -152,3 +156,9 @@ Add one line per notable change or decision, newest last.
   the API pom. Docker group access and the Docker credentials problem are resolved on this
   machine (`~/.docker/config.json` deleted), so `sg docker` and a custom `DOCKER_CONFIG`
   are no longer needed. README setup rewritten; troubleshooting updated.
+- 2026-12-11: Added front end linting: `@nuxt/eslint` (ESLint 9, `eslint.config.mjs`) and
+  Stylelint 17 (`.stylelintrc.json`), `npm run lint` and `lint:fix`. Both pass on the
+  existing code and were checked to fail on a deliberately bad file (since deleted).
+  `npm ci` works in the `node:22` image and with the local npm 10.9, and the front end
+  image still builds. Known noise on Node 22.12: an engine warning for
+  `eslint-visitor-keys` and an ESLint ExperimentalWarning.

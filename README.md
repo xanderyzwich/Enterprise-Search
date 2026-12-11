@@ -66,6 +66,15 @@ cd API
 JAVA_HOME=/path/to/jdk-21 ./mvnw verify
 ```
 
+### Lint
+
+```bash
+cd Frontend
+npm run lint            # ESLint and Stylelint; npm run lint:fix applies automatic fixes
+```
+
+The API has no linter yet.
+
 ### Configuration
 
 Environment variables are read from a config file, `config/local.env` by default (every

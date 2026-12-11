@@ -2,11 +2,53 @@
 
 Single-page search application. Vue 3 with Nuxt 3.21 in SPA mode (`ssr: false`).
 
-Planned tasks:
+## The screens
 
-- Search box with type-ahead and highlighted matches
-- Faceted filters (category tree, brand, attributes), sorting and pagination
-- Vehicle selector (year, make, model, engine) that filters by fitment
+| Route | What it shows |
+|---|---|
+| `/` | The search form (text, and an optional vehicle) and shortcuts to the largest categories |
+| `/search` | Filters with counts on the left, one wide card for each part on the right |
+
+A card shows these things:
+
+- the part name, with the matches marked
+- the part number, the brand and an OEM or aftermarket badge
+- the price and the stock here
+- a "Fits your 2015 Honda Civic" or "Universal fit" tag
+- a "Check warehouse inventory" button
+
+The button opens a dialog. The dialog loads the warehouse count when it opens.
+
+- **The URL is the state.** `/search?q=brake+pads&make=Honda&year=2015&brand=Calloway+Parts&sort=price-asc&page=2`.
+  Back, refresh and a copied link all work. The URL rules are in `utils/search.ts`.
+- **Filters** come from the facets of the current results: only values that exist, with
+  counts. A chosen value stays in the list so it can be unchosen. Long lists show eight values
+  and "Show all". Price ranges are single choice; the other filters allow several values.
+- **Model year** accepts only four digits (the box removes other characters, and the browser
+  refuses a shorter year).
+- **States:** loading skeletons, no results (with "Clear filters" and "Remove vehicle"), and a
+  failure alert. A 503 from the API shows its message and "Try again".
+
+## How the UI is built
+
+Order of preference: the browser's own elements first, then shadcn-vue, and a custom component
+only when neither fits.
+
+- **Native HTML:** the form and its validation, `<select>` for sorting, and `<details>` with
+  checkboxes or radios for the filters. The warehouse count uses `<dialog>`, which brings focus
+  handling, the Escape key and the backdrop.
+- **shadcn-vue** (Tailwind 4) for styled building blocks: `Button`, `Input`, `Label`, `Badge`,
+  `Card`, `Alert` and `Skeleton`. They live in `components/ui`. Add one with
+  `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
+  than 22.12. These files are vendored, so lint skips them.
+- **Our components** are page parts, not a UI kit: `SearchForm`, `PartCard`, `FilterPanel` and
+  `WarehouseDialog`.
+- Highlights from the API are rendered as HTML (`v-html`). This is safe because the API escapes
+  the part text, and the only tags it adds are `<mark>`.
+
+Not built yet: type-ahead and dropdowns for make, model and engine (they need two API endpoints:
+suggestions and a vehicle list; until then the vehicle fields are text boxes), a part detail
+page, and the alternatives of a part.
 
 The frontend calls only the API in [API](../API/README.md). It never contacts
 Elasticsearch.
@@ -85,6 +127,6 @@ On Node 22.12, npm shows an engine warning for `eslint-visitor-keys`, and ESLint
 Nuxt 3.21 runs on Node 22.12. Nuxt 4.7 needs Node 22.22.3 or newer. To upgrade Nuxt,
 upgrade Node first.
 
-Status: the frontend runs in watch mode and as a container. It shows a placeholder page
-that checks if the API answers through the proxy. It has no search screen yet. ESLint and
-Stylelint are set up.
+Status: the frontend runs in watch mode and as a container. It has the search form, the
+results page with filters and the warehouse dialog. There are no automated frontend tests yet
+(ESLint and Stylelint run in CI).

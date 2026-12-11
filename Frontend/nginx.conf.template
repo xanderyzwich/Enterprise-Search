@@ -16,8 +16,16 @@ server {
     proxy_set_header X-Forwarded-Proto $scheme;
   }
 
-  # Single-page app: unknown paths fall back to index.html.
+  # Built files are served as they are; a missing one is a real 404.
+  location /_nuxt/ {
+    try_files $uri =404;
+  }
+
+  # Single-page app: any other path gets index.html, and the router shows the page. There is no
+  # "$uri/" step: the build has a search/ directory, and nginx would redirect /search to /search/
+  # (and, behind a published port, drop the port from the address).
+  absolute_redirect off;
   location / {
-    try_files $uri $uri/ /index.html;
+    try_files $uri /index.html;
   }
 }

@@ -122,42 +122,46 @@ const warehousePart = ref<SearchItem | null>(null)
           </li>
         </ul>
 
-        <div v-if="!data" class="space-y-4">
-          <Skeleton v-for="n in 4" :key="n" class="h-36 w-full" />
+        <!-- One container for whatever the results area shows (loading, none found, or the cards).
+             Tests look for it by data-testid. -->
+        <div data-testid="search-results" :aria-busy="loading">
+          <div v-if="!data" class="space-y-4">
+            <Skeleton v-for="n in 4" :key="n" class="h-36 w-full" />
+          </div>
+
+          <Alert v-else-if="data.items.length === 0">
+            <AlertTitle>No parts found</AlertTitle>
+            <AlertDescription>
+              <p>Nothing matches this search. Try fewer words, or loosen what limits it.</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <Button
+                  v-if="chips.length"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  @click="update({ category: [], brand: [], brandType: [], price: '' })"
+                >
+                  Clear filters
+                </Button>
+                <Button
+                  v-if="vehicle"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  @click="update({ make: '', model: '', year: '', engine: '' })"
+                >
+                  Remove vehicle
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+
+          <ul v-else class="space-y-4" :class="{ 'opacity-60': loading }">
+            <li v-for="item in data.items" :key="item.skuCode">
+              <PartCard :item="item" :vehicle="vehicle" @check-warehouse="warehousePart = $event" />
+            </li>
+          </ul>
         </div>
-
-        <Alert v-else-if="data.items.length === 0">
-          <AlertTitle>No parts found</AlertTitle>
-          <AlertDescription>
-            <p>Nothing matches this search. Try fewer words, or loosen what limits it.</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-              <Button
-                v-if="chips.length"
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="update({ category: [], brand: [], brandType: [], price: '' })"
-              >
-                Clear filters
-              </Button>
-              <Button
-                v-if="vehicle"
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="update({ make: '', model: '', year: '', engine: '' })"
-              >
-                Remove vehicle
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
-
-        <ul v-else class="space-y-4" :class="{ 'opacity-60': loading }" :aria-busy="loading">
-          <li v-for="item in data.items" :key="item.skuCode">
-            <PartCard :item="item" :vehicle="vehicle" @check-warehouse="warehousePart = $event" />
-          </li>
-        </ul>
 
         <nav v-if="data && totalPages > 1" aria-label="Pages" class="flex items-center justify-between">
           <Button

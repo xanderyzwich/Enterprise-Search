@@ -11,7 +11,7 @@ defineEmits<{ checkWarehouse: [item: SearchItem] }>()
 </script>
 
 <template>
-  <Card>
+  <Card data-testid="part-card" :data-sku-code="item.skuCode">
     <CardContent class="flex flex-col gap-4 sm:flex-row sm:items-center">
       <div class="min-w-0 flex-1 space-y-2">
         <h2 class="text-lg leading-snug font-semibold [&_mark]:rounded-sm [&_mark]:bg-amber-200/70 [&_mark]:px-0.5 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/30">

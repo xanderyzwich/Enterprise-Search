@@ -29,6 +29,16 @@ The button opens a dialog. The dialog loads the warehouse count when it opens.
 - **States:** loading skeletons, no results (with "Clear filters" and "Remove vehicle"), and a
   failure alert. A 503 from the API shows its message and "Try again".
 
+## Hooks for tests
+
+Tests find elements by `data-testid`, so styling changes do not break them.
+
+- `search-results`: the one container of the results area. It holds the loading skeletons, the
+  "No parts found" message or the list of cards. It sets `aria-busy` while a search runs.
+- `part-card`: one card. It also has `data-sku-code` with the part number.
+
+For example, `search-results` containing five `part-card` elements means five parts are shown.
+
 ## How the UI is built
 
 Order of preference: the browser's own elements first, then shadcn-vue, and a custom component

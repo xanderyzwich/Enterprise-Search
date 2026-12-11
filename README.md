@@ -13,7 +13,7 @@ All data is synthetic. No real company data, names or part numbers are used.
 
 | Directory | Contents |
 |---|---|
-| [Frontend](Frontend) | Vue 3 / Nuxt single-page app |
+| [Frontend](Frontend) | Vue 3 / Nuxt 3.21 single-page app |
 | [API](API) | Spring Boot 4.2 REST API (Java 21, Maven) |
 | [DataSources/Postgres](DataSources/Postgres) | Schema migrations and seed data |
 | [DataSources/Elasticsearch](DataSources/Elasticsearch) | Index settings, mappings and synonyms |

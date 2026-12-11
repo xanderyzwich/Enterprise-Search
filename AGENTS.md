@@ -46,7 +46,8 @@ and reasoning, not the number of optional features.
 
 | Decision | Choice | Notes |
 |---|---|---|
-| Front end | Vue 3 with Nuxt, SPA mode (`ssr: false`) | Exercise allows any modern framework |
+| Front end | Vue 3 with Nuxt 3.21, SPA mode (`ssr: false`), npm | Exercise allows any modern framework. Nuxt 4.7 needs Node 22.22.3+ (installed: 22.12), so 3.21 for now |
+| API address | Browser calls `/api/...`; the prefix is stripped by the Nuxt dev proxy or nginx | No API address in the build, no CORS |
 | API | Spring Boot, JPA/Hibernate | |
 | Search engine | Elasticsearch (pinned version, security off locally) | OpenSearch only as a fallback |
 | System of record | Postgres in Docker Compose, schema via Flyway | H2 file mode considered and set aside |
@@ -126,3 +127,7 @@ Add one line per notable change or decision, newest last.
   The built `enterprise-search-api:local` image (398 MB) is kept as a build cache.
   Set `COMPOSE_IGNORE_ORPHANS` in the scripts since each component runs its own compose
   file in one project.
+- 2026-12-11: Frontend initialized by hand (Nuxt 3.21.11, Vue 3.5, npm, SPA mode) with a
+  placeholder page that checks `/api/actuator/health` through the `/api` proxy. Tested
+  against the running API container: the page serves and `/api/...` reaches the API with
+  the prefix stripped. Lint is not set up yet.

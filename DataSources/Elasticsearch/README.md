@@ -30,10 +30,31 @@ The scripts read `config/local.env` by default. Use another file with
 - Container exits at startup on Linux or WSL2? Raise the kernel limit:
   `sudo sysctl -w vm.max_map_count=262144`.
 
-## Planned contents
+## The parts index
 
-- Index settings and mappings (analyzers, edge-ngram for type-ahead, field types)
-- Synonym files
-- Versioned index and alias conventions, and a script that creates the index
+The API defines and builds the index. This directory only runs the container.
 
-Status: container scripts done; no index defined yet.
+- Definition: [`search/parts-index.json`](../../API/src/main/resources/search/parts-index.json)
+  (settings, analyzers, mapping) and
+  [`search/synonyms.txt`](../../API/src/main/resources/search/synonyms.txt).
+- One document for each SKU, with a nested `fitment` object for each vehicle it fits. Stock
+  is not indexed. The API reads it live from Postgres.
+- Analyzers: English text with a stemmer for names, synonyms at search time only, and
+  edge n-grams for type-ahead on names and part numbers. Part numbers also have an exact,
+  case-insensitive keyword field.
+- Versioned indices (`parts-<timestamp>`) behind the alias `parts`. A rebuild fills a new
+  index and checks the document count. Then it moves the alias in one atomic step and deletes
+  all but the last two indices. If a rebuild fails, the alias does not move.
+- The API builds the index at startup when the alias is missing. Set
+  `SEARCH_INDEX_ON_STARTUP=always` to rebuild at every start, or `never` to turn it off.
+- Size with the 50,000-SKU catalog: 488,174 Lucene documents (50,000 parts and 438,174
+  nested fitment documents), 28 MB, built in about 9 seconds.
+
+Check it by hand:
+
+```bash
+curl 'localhost:9200/_cat/aliases/parts?v'
+curl 'localhost:9200/_cat/indices/parts-*?v'
+```
+
+Status: container scripts and the index are done. The search queries come next.

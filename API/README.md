@@ -119,4 +119,31 @@ store at the host in the config file. Any mix of local and remote stores works. 
 container listens on `API_PORT` (default 8080) and `API_MANAGEMENT_PORT` (default 8081),
 on localhost only. Its health check calls `/readyz`.
 
-Status: the API runs in watch mode and as a container. It has no application code yet.
+## Code layout
+
+Packages are layers. Each layer has its own types, and the service maps between them.
+
+| Package | Job | Types |
+|---|---|---|
+| `controller` | HTTP only: parse the request, call a service, return a response | request and response records |
+| `service` | Business logic | business types such as `Part` |
+| `postgres` | Reads Postgres (JPA, read only) | `SkuEntity` and friends, `SkuRepository` |
+| `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition` |
+| `seed` | The seed data generator (a tool) | |
+
+Calls go down: `controller`, then `service`, then `postgres` or `elasticsearch`. A store
+package never imports a service. There is no `controller` package yet. It comes with the
+search endpoint.
+
+## Search index
+
+`IndexService` builds the index from Postgres. It reads SKUs in batches of 1,000. Brand,
+category and fitment load in batches, not one by one. It maps each SKU to a `Part`, then to
+a `PartDocument`, and writes them to a new versioned index. Then it moves the alias `parts`. The design is in [DataSources/Elasticsearch](../DataSources/Elasticsearch/README.md).
+
+`search.index.on-startup` (environment variable `SEARCH_INDEX_ON_STARTUP`) controls the build
+at startup: `if-missing` (default), `always` or `never`. If the build fails, the API logs the
+error and keeps running.
+
+Status: the API runs in watch mode and as a container, and it builds the search index.
+It has no search endpoint yet.

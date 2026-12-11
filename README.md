@@ -3,9 +3,9 @@
 A product search proof of concept for 50,000 auto-part SKUs. All data is synthetic.
 The exercise text is in [Requirements.md](Requirements.md).
 
-**Status:** The project set-up and the catalog data are complete. One command starts the system,
-creates the schema and loads 50,000 synthetic SKUs. The Elasticsearch index, the search
-endpoints and the search screen are not built yet.
+**Status:** The project set-up, the catalog data and the search index are complete. One command
+starts the system, creates the schema, loads 50,000 synthetic SKUs and builds the index. The
+search endpoints and the search screen are not built yet.
 
 ## Setup instructions
 

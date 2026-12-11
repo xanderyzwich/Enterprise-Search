@@ -62,7 +62,7 @@ public class SearchService {
 			return new SearchPage.Item(sku.getId(), sku.getSkuCode(), sku.getName(),
 					hit.nameHighlight() != null ? hit.nameHighlight() : sku.getName(), hit.descriptionHighlight(),
 					sku.getBrand().getName(), "OEM".equals(sku.getBrand().getType()), sku.getCategory().getName(),
-					sku.getPrice(), onHand.getOrDefault(sku.getId(), 0), sku.getInterchangeGroupId());
+					sku.getPrice(), onHand.getOrDefault(sku.getId(), 0), sku.getInterchangeGroupId(), sku.isUniversal());
 		}).filter(Objects::nonNull).toList();
 
 		List<SearchPage.Facet> facets = result.facets().entrySet().stream()

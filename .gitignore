@@ -1,5 +1,6 @@
 # Windows download markers
 *:Zone.Identifier
 
-# Local environment overrides
+# Local environment overrides and remote credentials
 .env
+config/remote.env

@@ -53,6 +53,10 @@ and reasoning, not the number of optional features.
 | Search pattern | Search returns ids, then hydrate from Postgres in one batched query | Preserve search order, skip missing rows |
 | Index deploys | Versioned indices behind an alias | Same indexer used for seeding and reindexing |
 | API build | Spring Boot 4.2.0, Java 21, Maven wrapper, jar packaging | Elasticsearch via Boot's Elasticsearch starter, not Spring Data |
+| Configuration | Environment variables read from a config file (`config/local.env` default, `CONFIG_FILE` to override); `config/remote.env` git-ignored | Variable names are the contract for scripts and the API: `POSTGRES_*`, `ELASTICSEARCH_*` |
+| Run modes | Each store has `*_MODE=local|remote`, independent of the other. Apps run in containers (`start.sh`) or locally with watch (`dev.sh`) | Dev mode works against local or remote stores |
+| Scripts | Bash. Per app: `start.sh` (as deployed), `stop.sh`, `dev.sh` (watch). Root `run.sh`/`stop.sh` choose which to run | A store in remote mode is skipped by start/stop |
+| Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
@@ -69,8 +73,6 @@ and reasoning, not the number of optional features.
 
 ## Open questions
 
-- Who runs database migrations: the API at startup (leaning, with a configurable path
-  into `DataSources/Postgres`), a separate Flyway container, or migrations inside the API?
 - Where do the generator's resource files (vehicles, categories) live?
 
 - Which vehicle makes, models and year range go in the fixed vehicle set?
@@ -100,3 +102,9 @@ Add one line per notable change or decision, newest last.
   (`DataSources/Elasticsearch/compose.yaml`): image `9.3.3` (same as the API tests),
   single node, 512 MB heap, security off and bound to localhost. Verified healthy with a
   green cluster. `vm.max_map_count` on this machine is already 1048576.
+- 2026-12-11: Added `config/local.env`, `config/remote.env.example` and per-store
+  `start.sh`/`stop.sh` scripts (replacing `.env.example`). Local mode starts the container;
+  remote mode is a no-op. Tested: both stores start healthy, remote mode changes
+  nothing, `--volumes` removes the data. Build order from here: root `run.sh`/`stop.sh`,
+  API `dev.sh`/`start.sh`/Dockerfile, then the frontend scaffold. A `remote-sim`
+  profile (stores locally with security on) is deferred until the remote path works.

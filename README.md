@@ -31,8 +31,14 @@ prerequisite and one command starts everything from a clean clone.
 - Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
   JDK 21 (the Maven wrapper downloads Maven itself).
 - Start everything: _TODO_ (currently only the two data stores exist)
-- Start the data stores: `docker compose up -d --wait`
-  (or one at a time: `postgres`, `elasticsearch`)
+- Start the data stores (each waits until healthy; a store in `remote` mode is skipped):
+
+  ```bash
+  ./DataSources/Postgres/start.sh
+  ./DataSources/Elasticsearch/start.sh
+  ```
+
+  Stop them with the matching `stop.sh` (add `--volumes` to delete the data).
 - Docker credential errors on pull (WSL with a missing `docker-credential-desktop`
   helper): remove the `credsStore` entry from `~/.docker/config.json`, or run with a
   `DOCKER_CONFIG` directory that has none. Public images need no login.
@@ -44,7 +50,11 @@ prerequisite and one command starts everything from a clean clone.
   cd API
   JAVA_HOME=/path/to/jdk-21 ./mvnw verify
   ```
-- Configuration (environment variables): _TODO_ (defaults provided in `.env.example`)
+- Configuration: environment variables read from a config file, `config/local.env` by
+  default (all data stores as local containers, working defaults). To use remote data
+  stores, copy `config/remote.env.example` to `config/remote.env`, fill it in, and set
+  `CONFIG_FILE=config/remote.env`. Each store has its own `*_MODE` (`local` or `remote`),
+  so they can be mixed. `config/remote.env` is git-ignored; never commit credentials.
 - Troubleshooting: Elasticsearch on Linux and WSL2 needs `vm.max_map_count` of at
   least 262144: `sudo sysctl -w vm.max_map_count=262144`. (Not needed on the
   development machine, where it is already 1048576.)

@@ -30,7 +30,9 @@ prerequisite and one command starts everything from a clean clone.
 
 - Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
   JDK 21 (the Maven wrapper downloads Maven itself).
-- Start everything: _TODO_ (currently only the two data stores exist)
+- Start everything: `./run.sh` (currently starts only the two data stores; the API and
+  front end are added as their scripts exist). Stop with `./stop.sh`, add `--volumes` to
+  delete local data. Both accept `--config FILE`.
 - Start the data stores (each waits until healthy; a store in `remote` mode is skipped):
 
   ```bash

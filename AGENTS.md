@@ -108,3 +108,6 @@ Add one line per notable change or decision, newest last.
   nothing, `--volumes` removes the data. Build order from here: root `run.sh`/`stop.sh`,
   API `dev.sh`/`start.sh`/Dockerfile, then the frontend scaffold. A `remote-sim`
   profile (stores locally with security on) is deferred until the remote path works.
+- 2026-12-11: Added root `run.sh` and `stop.sh` (`--config FILE`, `--volumes`). They call
+  each store's scripts and skip remote stores. Tested start and stop with `--volumes`.
+  The API and front end will be added to them as their scripts land.

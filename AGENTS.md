@@ -115,7 +115,16 @@ Roughly in order:
      handle `Long` ids, dates, decimals, enums and optional fields. Contract-first
      (hand-written `openapi.yaml`, code generated on both sides) is the alternative.
 7. Search UI, then the relevance evaluation set and results.
-8. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
+8. Reach goal: actuator pages in the frontend. The route `/api-health/*` maps to the
+   actuator endpoints with the same name (`/api-health/health`, `/api-health/info`,
+   `/api-health/metrics`, `/api-health/metrics/<name>`). Each page shows the current
+   values and has a refresh button that fetches fresh data. A navigation list links to
+   every page. Constraint: the management port (8081) is not reachable from the browser on
+   purpose. Add a narrow route for it: nginx and the Nuxt dev proxy forward only
+   read-only `GET` requests for an allow-list (`health`, `info`, `metrics`), and never
+   `env`, `heapdump` or `shutdown`. Decide then whether to show `prometheus`, which is
+   long text. Show a clear "unavailable" state when an endpoint fails.
+9. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
    hybrid or vector search, Google Cloud sketch.
 
 ## Open questions
@@ -222,3 +231,4 @@ Add one line per notable change or decision, newest last.
   Planned for the search work: a health check for the search alias and custom metrics
   (search latency, zero-result count, hydration time). Git commit in `/info` is not
   possible in the image build, which has no `.git`.
+- 2026-12-11: Added the reach goal of frontend actuator pages (`/api-health/*`) to the next steps.

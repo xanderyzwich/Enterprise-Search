@@ -19,29 +19,45 @@ has 12 groups and 81 leaf categories.
 The rules for brands, SKUs, fitment and inventory are in
 [docs/data-rules.md](../../../../../docs/data-rules.md).
 
-## How parts are generated (planned)
+## How parts are generated
 
-A command-line runner in this project, not a hand-written dataset. It builds the catalog one
-interchange group at a time (see [docs/data-rules.md](../../../../../docs/data-rules.md)):
+A command-line program in this project builds the catalog one interchange group at a time
+(see [docs/data-rules.md](../../../../../docs/data-rules.md)). It uses only the JDK, so it
+runs without Spring or a database. The code is
+[SeedGenerator.java](../../java/com/example/partsearch/seed/SeedGenerator.java).
 
-1. **Part specs.** A spec file for each leaf category describes its parts:
-   - name patterns, the brand pool and a price range
-   - the attributes (name, type, allowed values)
-   - the fitment scope (universal, by generation or by engine)
-   - the stock level (how much stock a part usually has)
-2. **Groups.** For each group the generator picks a leaf category and an application: a
-   make, a model, a year range and optional engines. It creates the OEM SKU of that make,
-   then 2 to 6 aftermarket alternatives with different brands and price tiers. An
-   alternative can fit a little more than the OEM part (for example later years, or other
-   makes through `fitment_groups.csv`). All SKUs of a group get the same
-   `interchange_group_id`. About 6,000 groups give about 50,000 SKUs. The last groups are
-   sized to reach the exact count.
-3. **Randomness.** A seeded random generator (`java.util.SplittableRandom`). The same seed
-   and the same input give the same output, byte for byte. It uses no random UUIDs, no
-   current time and no hash iteration order.
-4. **Command line.** For example `--seed 42 --count 50000 --out <directory>`. A different
-   seed or count makes a new dataset. A new spec file adds a new kind of part.
-5. **Output.** Gzipped CSV files, committed to the repository and loaded on first start.
-   A test regenerates the data and compares it with the committed files.
-6. **Golden SKUs.** A few groups are planted by hand, so the relevance tests have known
-   expected results.
+```bash
+API/seed.sh                          # 50,000 SKUs, seed 42, into DataSources/Postgres/seed
+API/seed.sh --count 500 --seed 7     # a small or different data set
+```
+
+Input files in this directory:
+
+| File | Contents |
+|---|---|
+| `vehicle_generations.csv`, `categories.csv` | The fixed vehicles and categories |
+| `part_specs.csv` | One row for each leaf category: archetype, part name, price range, universal or not, engine-specific or not, and how much stock it usually has |
+| `part_archetypes.csv` | Nine archetypes. Each one lists two attributes and their allowed values. |
+| `brands.csv` | The invented aftermarket brands |
+
+Steps for each group:
+
+1. Pick a leaf category. A universal category gives one SKU. Any other gives a fitted group.
+2. Pick an application: a make, a model and a generation. Sometimes (30%) the next
+   generation of the same model is included, because the part did not change. For an
+   engine-specific part, pick some of the engines.
+3. Create the OEM SKU of that make. Then create two to five aftermarket SKUs from different
+   brands. Each price is a share of the OEM price (55% to 85%). All SKUs share the group id and the fitment.
+4. Give every SKU a stock level, from the stock rating of its category.
+
+The random generator is seeded (`java.util.SplittableRandom`). The same seed, count and
+input files give the same files, byte for byte. The generator uses no random UUIDs, no
+current time and no hash iteration order. The last groups are sized to reach the exact
+count.
+
+The output is gzipped CSV, one file for each table. The files are committed to the
+repository, and `DataSources/Postgres/load.sh` loads them. `CommittedSeedDataTests` checks
+that the committed files are what the generator makes and that they follow the rules.
+
+Not in the first version: `fitment_groups.csv` (parts that fit several models), aftermarket
+SKUs that fit more than the OEM part, and hand-planted golden SKUs for the relevance tests.

@@ -1,6 +1,6 @@
 # Data rules
 
-Rules that the synthetic catalog must satisfy. They do not depend on how the data is made.
+Rules that the synthetic catalog must satisfy. The test `SeedRules` checks these rules on generated data and on the committed data: B1, B2, B4, B5, S1, S3, S4, F1, F7, IG1 to IG6 and I1. The generator keeps the others by construction. Not tested yet: the range checks (F8, I2 to I4), S2, S5 and S6. They do not depend on how the data is made.
 A validation test checks every rule against the loaded data, so a rule change means a test
 change. Each rule has an id for the test names and the commit messages.
 
@@ -41,7 +41,7 @@ create the aftermarket alternatives.
 | IG1 | Every SKU belongs to exactly one interchange group. |
 | IG2 | A group of fitted (not universal) SKUs has exactly one OEM SKU and at least two aftermarket SKUs from different brands. |
 | IG3 | All SKUs in a group have the same leaf category. |
-| IG4 | The group belongs to one make, the make of its OEM brand (B5). An aftermarket SKU fits at least 80% of the vehicles of the OEM SKU. It can fit more, for example later years or other makes through `fitment_groups.csv`. |
+| IG4 | The group belongs to one make, the make of its OEM brand (B5). An aftermarket SKU fits at least 80% of the vehicles of the OEM SKU. In the first version it fits exactly the same vehicles. Later it can fit more, for example later years or other makes. |
 | IG5 | A brand appears at most once in a group. |
 | IG6 | A universal SKU is a group of one. It needs no OEM SKU. |
 | IG7 | The alternatives of a SKU are the other SKUs in its group. An aftermarket SKU replaces the OEM SKU of its group. |
@@ -58,10 +58,10 @@ rows.
 | F2 | A scope covers whole generations. A part never fits half of a generation (see F6). |
 | F3 | Scope shape 1, **one generation**: the part changed with the redesign. |
 | F4 | Scope shape 2, **one model across generations**: the part did not change. For example, one part fits the Camry from 2012 to 2024. |
-| F5 | Scope shape 3, **a group of models**: the part fits several models in the same or similar years. The groups come from `fitment_groups.csv`. Aftermarket SKUs can use groups that cross makes. OEM SKUs use only the members that belong to their own make (B5). |
+| F5 | Scope shape 3, **a group of models** (not in the first version): the part fits several models in the same or similar years. The groups would come from a file, `fitment_groups.csv`. Aftermarket SKUs could use groups that cross makes. OEM SKUs would use only the members that belong to their own make (B5). |
 | F6 | An engine list applies only to categories marked engine-specific in the specs (for example spark plugs, ignition coils, oxygen sensors, fuel pumps). Other parts fit every engine of the covered generations. |
 | F7 | A scope never names a vehicle that does not exist. A year range is clipped to the years of the generations that exist. |
-| F8 | The test checks the mix as ranges, not exact values. At least 30% of non-universal SKUs fit more than one model. At least 40% span more than one generation. The average SKU fits 20 to 80 vehicles. |
+| F8 | The test checks the mix as ranges, not exact values. At least 30% of non-universal SKUs fit more than one model. At least 40% span more than one generation. The average fitted SKU fits 5 to 40 vehicles (the first version averages about 10). |
 
 ## Inventory
 

@@ -42,8 +42,10 @@ The tests use Testcontainers. Your user must have access to the Docker daemon.
 
 ## Seed data
 
-The fixed vehicle and category files, and the plan for generating parts, are in
-[src/main/resources/seed](src/main/resources/seed/README.md).
+`API/seed.sh` generates the synthetic catalog (50,000 SKUs by default) as gzipped CSV files in
+`DataSources/Postgres/seed`. It needs only JDK 21. The input files and the method are in
+[src/main/resources/seed](src/main/resources/seed/README.md). Postgres loads the files with
+`DataSources/Postgres/load.sh`.
 
 ## Configuration
 

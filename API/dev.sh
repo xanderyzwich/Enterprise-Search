@@ -22,30 +22,9 @@ set +a
 export SERVER_PORT="${API_PORT:-8080}"
 export MANAGEMENT_SERVER_PORT="${API_MANAGEMENT_PORT:-8081}"
 
-# Find a JDK 21+ without changing the default JDK: JAVA_HOME, then PATH, then common
-# install locations.
-java_major() { "$1" -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p'; }
-find_java() {
-  local candidate major
-  for candidate in "${JAVA_HOME:+$JAVA_HOME/bin/java}" "$(command -v java || true)" \
-      "$HOME"/.jdks/*/bin/java /usr/lib/jvm/*/bin/java; do
-    [[ -n "$candidate" && -x "$candidate" ]] || continue
-    major="$(java_major "$candidate")"
-    if [[ "$major" =~ ^[0-9]+$ && "$major" -ge 21 ]]; then
-      echo "$candidate"
-      return 0
-    fi
-  done
-  return 1
-}
-if ! java_bin="$(find_java)"; then
-  echo "JDK 21 or newer not found. Set JAVA_HOME to one." >&2
-  exit 1
-fi
-export JAVA_HOME
-JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$java_bin")")")"
-export PATH="$JAVA_HOME/bin:$PATH"
-echo "API: using Java $(java_major "$java_bin") at $JAVA_HOME"
+# shellcheck disable=SC1091
+source "$here/jdk.sh"
+use_jdk
 echo "API: Postgres ${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}, Elasticsearch ${ELASTICSEARCH_URI}"
 
 cd "$here"

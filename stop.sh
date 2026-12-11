@@ -22,6 +22,7 @@ done
 [[ -f "$config" ]] || { echo "Config file not found: $config" >&2; exit 1; }
 export CONFIG_FILE="$(cd "$(dirname "$config")" && pwd)/$(basename "$config")"
 
+"$root/Frontend/stop.sh"
 "$root/API/stop.sh"
 "$root/DataSources/Elasticsearch/stop.sh" ${volumes[@]+"${volumes[@]}"}
 "$root/DataSources/Postgres/stop.sh" ${volumes[@]+"${volumes[@]}"}

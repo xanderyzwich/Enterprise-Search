@@ -5,3 +5,4 @@ include:
   - DataSources/Postgres/compose.yaml
   - DataSources/Elasticsearch/compose.yaml
   - API/compose.yaml
+  - Frontend/compose.yaml

@@ -135,3 +135,12 @@ Add one line per notable change or decision, newest last.
   the API, `FRONTEND_PORT` in the config). Tested against the running API container:
   `/api/...` reached the API and editing `app.vue` triggered an HMR update. The front end
   container and nginx are the next commit.
+- 2026-12-11: Added the front end container: multi-stage Dockerfile (Node 22 build with
+  `nuxt generate`, `nginx:alpine` run), nginx template that forwards `/api/` to
+  `API_UPSTREAM` (read at container start, Docker DNS so startup order does not matter)
+  and falls back to `index.html`, `Frontend/compose.yaml`, `start.sh`/`stop.sh`; root
+  `run.sh`/`stop.sh` now include it. Fixed `package-lock.json`: the first lock (npm 10.9)
+  failed `npm ci` in the `node:22` image; it was regenerated with the image's npm and
+  verified with both. Tested the whole stack in containers: page served, `/api` reaches the
+  API, unknown routes fall back to the SPA, an unknown API path returns Spring's 404;
+  `./stop.sh --volumes` leaves nothing running.

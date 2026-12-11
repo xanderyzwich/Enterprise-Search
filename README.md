@@ -30,10 +30,10 @@ prerequisite and one command starts everything from a clean clone.
 
 - Prerequisites: Docker and Docker Compose. Building the API outside Docker also needs
   JDK 21 (the Maven wrapper downloads Maven itself).
-- Start everything: `./run.sh` starts each local data store and the API container, and
-  waits until each is healthy (the front end is added when it exists). The first run
-  builds the API image and takes a few minutes. Stop with `./stop.sh`; add `--volumes`
-  to delete local data. Both accept `--config FILE`.
+- Start everything: `./run.sh` starts each local data store, the API and the front end
+  as containers, and waits until each is healthy. The first run builds the two images and
+  takes a few minutes. Then open http://localhost:3000. Stop with `./stop.sh`; add
+  `--volumes` to delete local data. Both accept `--config FILE`.
 - Development with watch: `./run.sh --dev` starts only the data stores, then run the apps
   yourself (see below).
 - Start the data stores (each waits until healthy; a store in `remote` mode is skipped):

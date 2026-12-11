@@ -22,12 +22,29 @@ input files.
 
 | Id | Rule |
 |---|---|
-| S1 | Every SKU has one leaf category, one brand and one unique SKU code. |
+| S1 | Every SKU has one leaf category, one brand and one unique SKU code. The SKU code is the part number shown to the user. |
 | S2 | The price is a positive amount with two decimals. It falls inside the price range of the category. |
-| S3 | An OEM SKU costs more than an aftermarket SKU of the same kind. The ratio is set in the specs (about 1.3 to 1.8). |
+| S3 | Within an interchange group, every aftermarket SKU costs less than the OEM SKU. The ratio is set in the specs (the aftermarket price is about 55% to 85% of the OEM price). |
 | S4 | A SKU is `universal` (fits any vehicle) or has fitment. It is never both. |
 | S5 | Universal parts are only in categories marked universal in the specs, such as floor mats, tire gauges and motor oil. |
 | S6 | Attribute names and values come from the attribute list of the category. No SKU has an attribute that its category does not define. |
+
+## Interchange groups
+
+An interchange group is the set of SKUs that can replace each other: one OEM SKU and its
+aftermarket alternatives. Each SKU stores the group in `interchange_group_id`. The data is
+made one group at a time: pick a category and an application, create the OEM SKU, then
+create the aftermarket alternatives.
+
+| Id | Rule |
+|---|---|
+| IG1 | Every SKU belongs to exactly one interchange group. |
+| IG2 | A group of fitted (not universal) SKUs has exactly one OEM SKU and at least two aftermarket SKUs from different brands. |
+| IG3 | All SKUs in a group have the same leaf category. |
+| IG4 | The group belongs to one make, the make of its OEM brand (B5). An aftermarket SKU fits at least 80% of the vehicles of the OEM SKU. It can fit more, for example later years or other makes through `fitment_groups.csv`. |
+| IG5 | A brand appears at most once in a group. |
+| IG6 | A universal SKU is a group of one. It needs no OEM SKU. |
+| IG7 | The alternatives of a SKU are the other SKUs in its group. An aftermarket SKU replaces the OEM SKU of its group. |
 
 ## Fitment
 
@@ -46,13 +63,17 @@ rows.
 | F7 | A scope never names a vehicle that does not exist. A year range is clipped to the years of the generations that exist. |
 | F8 | The test checks the mix as ranges, not exact values. At least 30% of non-universal SKUs fit more than one model. At least 40% span more than one generation. The average SKU fits 20 to 80 vehicles. |
 
-## Cross-references
+## Inventory
+
+The system has one store. "On hand" means the stock in that store. "Warehouse" means the
+stock in the distribution warehouse.
 
 | Id | Rule |
 |---|---|
-| X1 | Every OEM SKU has an `OEM` part number. |
-| X2 | An aftermarket SKU can have an `INTERCHANGE` number. It is the OEM part number of an OEM SKU in the same category whose fitment overlaps its own. |
-| X3 | Part numbers are unique within one type. |
+| I1 | Every SKU has exactly one inventory row. Both counts are zero or more. |
+| I2 | The mix is checked as ranges. About 5% to 10% of SKUs have no stock anywhere. Some SKUs have no stock in the store but stock in the warehouse. Most SKUs have stock in the store. |
+| I3 | Universal parts and consumables (filters, oil, wipers) have more stock than rare parts. |
+| I4 | The warehouse count is at least the store count for most SKUs. |
 
 ## Generation
 

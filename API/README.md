@@ -22,8 +22,8 @@ Spring Initializr generated the project:
 Dependencies:
 
 - Web (MVC), Validation, Spring Data JPA, PostgreSQL driver
-- Flyway. It is switched off, because migrations are a separate step. Remove this
-  starter when that step exists.
+- Flyway, for tests only. The tests apply the migration files to a test database. The
+  API never migrates the database. See [DataSources/Postgres](../DataSources/Postgres/README.md).
 - Elasticsearch client starter. It brings the official `elasticsearch-java` client.
   The project does not use Spring Data Elasticsearch.
 - Actuator and Micrometer Prometheus
@@ -55,7 +55,8 @@ The API reads these environment variables. The defaults match `config/local.env`
 - `API_MANAGEMENT_PORT`
 
 The file `src/main/resources/application.properties` maps them. The API does not run
-database migrations.
+database migrations. Run `DataSources/Postgres/migrate.sh` (`./run.sh` does it for a local
+database).
 
 ## Run locally with watch
 

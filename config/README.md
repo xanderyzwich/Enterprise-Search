@@ -16,6 +16,7 @@ environment variable; the default is [local.env](local.env).
 | `POSTGRES_MODE`, `ELASTICSEARCH_MODE` | `local`: the start script runs a container. `remote`: an existing instance is used and start and stop do nothing. Set independently, so they can be mixed. |
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Postgres connection. In local mode `POSTGRES_PORT` is also the port published on your machine. |
 | `POSTGRES_SSLMODE` | JDBC SSL mode (`disable` locally, `require` for a real remote database). |
+| `POSTGRES_MIGRATE_USER`, `POSTGRES_MIGRATE_PASSWORD` | The account that applies the schema migrations. It needs rights to change the schema. The API account does not. Locally both are the container user. |
 | `ELASTICSEARCH_URI` | Elasticsearch address. In local mode the container's published port is taken from it. |
 | `ELASTICSEARCH_API_KEY` | API key for a remote cluster (empty locally). |
 | `ELASTICSEARCH_JAVA_OPTS` | JVM options for the local container (heap size). |

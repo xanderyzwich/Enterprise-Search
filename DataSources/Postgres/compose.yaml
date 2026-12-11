@@ -15,5 +15,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # Applies the migrations with Flyway (same version as the API's Flyway). It runs only when
+  # asked: migrate.sh runs it, "up" does not start it.
+  migrate:
+    image: flyway/flyway:12.11.0
+    profiles: ["migrate"]
+    command: migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://${MIGRATE_HOST:-postgres}:${MIGRATE_PORT:-5432}/${POSTGRES_DB:-partsearch}?sslmode=${POSTGRES_SSLMODE:-disable}
+      FLYWAY_USER: ${MIGRATE_USER:-partsearch}
+      FLYWAY_PASSWORD: ${MIGRATE_PASSWORD:-partsearch}
+      FLYWAY_CONNECT_RETRIES: "5"
+    volumes:
+      - ./migrations:/flyway/sql:ro
+
 volumes:
   postgres-data:

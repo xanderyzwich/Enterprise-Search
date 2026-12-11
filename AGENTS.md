@@ -32,7 +32,8 @@ and reasoning, not the number of optional features.
 - **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
   `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
   Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
-  workflow file) change, so a change to one project does not run the other's checks. CI is
+  workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/`,
+  because its tests apply them), so a change to one project does not run the other's checks. CI is
   deliberately light: it has no smoke test of the whole stack. Keep these commands
   the same as the local ones. When you add a check to the lint rule or a new test command, add it to
   the workflow in the same commit.
@@ -75,18 +76,19 @@ and reasoning, not the number of optional features.
 | API address | Browser calls `/api/...`; the prefix is stripped by the Nuxt dev proxy or nginx | No API address in the build, no CORS |
 | API | Spring Boot, JPA/Hibernate | |
 | Search engine | Elasticsearch (pinned version, security off locally) | OpenSearch only as a fallback |
-| System of record | Postgres in Docker Compose, schema via Flyway | H2 file mode considered and set aside |
+| System of record | Postgres in Docker Compose, schema via Flyway (`DataSources/Postgres/migrations`) | H2 file mode considered and set aside |
 | Search pattern | Search returns ids, then hydrate from Postgres in one batched query | Preserve search order, skip missing rows |
 | Index deploys | Versioned indices behind an alias | Same indexer used for seeding and reindexing |
 | API build | Spring Boot 4.2.0, Java 21, Maven wrapper, jar packaging | Elasticsearch via Boot's Elasticsearch starter, not Spring Data |
 | Configuration | Environment variables read from a config file (`config/local.env` default, `CONFIG_FILE` to override); `config/remote.env` git-ignored | Variable names are the contract for scripts and the API: `POSTGRES_*`, `ELASTICSEARCH_*` |
 | Run modes | Each store has `*_MODE=local|remote`, independent of the other. Apps run in containers (`start.sh`) or locally with watch (`dev.sh`) | Dev mode works against local or remote stores |
 | Scripts | Bash. Per app: `start.sh` (as deployed), `stop.sh`, `dev.sh` (watch). Root `run.sh`/`stop.sh` choose which to run | A store in remote mode is skipped by start/stop |
-| Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
+| Migrations | `DataSources/Postgres/migrate.sh` runs the Flyway container (12.11.0, same as the API's test dependency) as `POSTGRES_MIGRATE_USER`; `run.sh` runs it for a local database only. The API has Flyway as a test dependency only | API runs as a restricted user against remote stores. Constraints cover one row or key; rules across rows are checked by the validation test. One migration file in the project so far (`V1`); new changes get a new file, never an edit |
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
-| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | Spec-driven: one spec file for each leaf category (name patterns, brands, price range, attributes, fitment scope), `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
 | Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
+| Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /skus/{code}/warehouse`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
 | Category tree | `API/src/main/resources/seed/categories.csv`: 12 groups, 81 leaf categories, two levels | Path key such as `brakes/brake-pads` |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
@@ -98,7 +100,7 @@ and reasoning, not the number of optional features.
 
 - `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
 - `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
-- `DataSources/Postgres/` container scripts and compose file; later migrations and seed data
+- `DataSources/Postgres/` container scripts, compose file, `migrate.sh` and `migrations/`; later seed data
 - `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
   mappings, synonyms
 - `docs/` data rules (`data-rules.md`)
@@ -111,8 +113,9 @@ and reasoning, not the number of optional features.
 Roughly in order:
 
 1. ~~Settle the fixed vehicle set and category tree.~~ Done: see `API/src/main/resources/seed/`.
-2. Data schema: Flyway migrations in `DataSources/Postgres/`, a migrate script, and
-   removing the Flyway starter from the API (migrations are a separate step).
+2. ~~Data schema.~~ Done: `V1__create_schema.sql`, `migrate.sh`, Flyway starter removed from the API.
+   Next in this area: `fitment_groups.csv`, then the validation test for the rules that span rows
+   (including the interchange group rules IG1 to IG7).
 3. Seed generator (command-line runner in `API/`), committed output, load script.
 4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
 5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
@@ -279,3 +282,16 @@ Add one line per notable change or decision, newest last.
   Decided: one invented `<Make> OEM` brand for each make, no sister makes, fitment as scopes
   that cover one generation, one model across generations, or a group of models. The rules
   are independent of the generator, and a validation test checks them.
+- 2026-12-11: Added the schema (`V1__create_schema.sql`: brand, brand_make, category, vehicle, sku,
+  fitment, part_number_xref), the migrate step (`DataSources/Postgres/migrate.sh`, Flyway
+  container, own credentials `POSTGRES_MIGRATE_*`) and `SchemaMigrationTests`. Removed the Flyway
+  starter from the API. `run.sh` migrates a local database and never a remote one. Corrected
+  rule X3: an OEM number identifies one SKU, interchange numbers can repeat.
+- 2026-12-11: Scoped the store experience: one store and one warehouse, on-hand stock in search
+  results, warehouse stock in a modal on demand. Dropped interchange numbers and the
+  `part_number_xref` table (rules X1 to X3) and the alternatives feature. Replaced them with an
+  `inventory` table (one row for each SKU) and inventory rules I1 to I4. Amended the schema commit.
+- 2026-12-11: Changed generation to application-first. Brought interchange back as one column,
+  `sku.interchange_group_id`, not a table: a group is one OEM SKU and its aftermarket alternatives.
+  Added rules IG1 to IG7 and changed S3 to a group-level price rule. Alternatives of a SKU are the
+  other SKUs in its group. Amended the schema commit.

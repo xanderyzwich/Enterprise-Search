@@ -25,6 +25,11 @@ export CONFIG_FILE="$(cd "$(dirname "$config")" && pwd)/$(basename "$config")"
 echo "Config: $CONFIG_FILE"
 
 "$root/DataSources/Postgres/start.sh"
+# A local database gets its schema here. A remote database is never changed by run.sh:
+# run DataSources/Postgres/migrate.sh yourself.
+if [[ "$(set -a; source "$CONFIG_FILE"; echo "${POSTGRES_MODE:-local}")" == "local" ]]; then
+  "$root/DataSources/Postgres/migrate.sh"
+fi
 "$root/DataSources/Elasticsearch/start.sh"
 
 if [[ "$dev" == 1 ]]; then

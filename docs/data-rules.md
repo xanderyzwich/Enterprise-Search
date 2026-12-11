@@ -1,0 +1,63 @@
+# Data rules
+
+Rules that the synthetic catalog must satisfy. They do not depend on how the data is made.
+A validation test checks every rule against the loaded data, so a rule change means a test
+change. Each rule has an id for the test names and the commit messages.
+
+All data is synthetic. Vehicle makes and models are public names. Brands, part numbers and
+fitment are invented. See [seed README](../API/src/main/resources/seed/README.md) for the
+input files.
+
+## Brands
+
+| Id | Rule |
+|---|---|
+| B1 | Every brand has a type: `OEM` or `AFTERMARKET`. |
+| B2 | Each vehicle make has exactly one OEM brand. The name is `<Make> OEM`, for example `Toyota OEM`. The data set has 8 OEM brands. |
+| B3 | A brand covers one or more makes (the `brand_make` table). Each OEM brand covers one make now. The table lets one OEM brand cover sister makes later. |
+| B4 | Aftermarket brands are invented names. They cover no particular make and can fit any make. |
+| B5 | An OEM SKU fits only vehicles whose make its brand covers. |
+
+## SKUs
+
+| Id | Rule |
+|---|---|
+| S1 | Every SKU has one leaf category, one brand and one unique SKU code. |
+| S2 | The price is a positive amount with two decimals. It falls inside the price range of the category. |
+| S3 | An OEM SKU costs more than an aftermarket SKU of the same kind. The ratio is set in the specs (about 1.3 to 1.8). |
+| S4 | A SKU is `universal` (fits any vehicle) or has fitment. It is never both. |
+| S5 | Universal parts are only in categories marked universal in the specs, such as floor mats, tire gauges and motor oil. |
+| S6 | Attribute names and values come from the attribute list of the category. No SKU has an attribute that its category does not define. |
+
+## Fitment
+
+A **fitment scope** is a make, a model, a year range and an optional list of engines. Each
+SKU has one or more scopes. The loader expands the scopes into `fitment(sku_id, vehicle_id)`
+rows.
+
+| Id | Rule |
+|---|---|
+| F1 | A SKU that is not universal has at least one fitment row. |
+| F2 | A scope covers whole generations. A part never fits half of a generation (see F6). |
+| F3 | Scope shape 1, **one generation**: the part changed with the redesign. |
+| F4 | Scope shape 2, **one model across generations**: the part did not change. For example, one part fits the Camry from 2012 to 2024. |
+| F5 | Scope shape 3, **a group of models**: the part fits several models in the same or similar years. The groups come from `fitment_groups.csv`. Aftermarket SKUs can use groups that cross makes. OEM SKUs use only the members that belong to their own make (B5). |
+| F6 | An engine list applies only to categories marked engine-specific in the specs (for example spark plugs, ignition coils, oxygen sensors, fuel pumps). Other parts fit every engine of the covered generations. |
+| F7 | A scope never names a vehicle that does not exist. A year range is clipped to the years of the generations that exist. |
+| F8 | The test checks the mix as ranges, not exact values. At least 30% of non-universal SKUs fit more than one model. At least 40% span more than one generation. The average SKU fits 20 to 80 vehicles. |
+
+## Cross-references
+
+| Id | Rule |
+|---|---|
+| X1 | Every OEM SKU has an `OEM` part number. |
+| X2 | An aftermarket SKU can have an `INTERCHANGE` number. It is the OEM part number of an OEM SKU in the same category whose fitment overlaps its own. |
+| X3 | Part numbers are unique within one type. |
+
+## Generation
+
+| Id | Rule |
+|---|---|
+| G1 | The same seed and the same input files give the same output, byte for byte. |
+| G2 | The data uses no random UUIDs, no current time and no hash iteration order. |
+| G3 | A few golden SKUs are planted by hand. The relevance tests use them as known results. They follow every rule above. |

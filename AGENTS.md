@@ -86,6 +86,7 @@ and reasoning, not the number of optional features.
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | Spec-driven: one spec file for each leaf category (name patterns, brands, price range, attributes, fitment scope), `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
 | Category tree | `API/src/main/resources/seed/categories.csv`: 12 groups, 81 leaf categories, two levels | Path key such as `brakes/brake-pads` |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
@@ -100,6 +101,7 @@ and reasoning, not the number of optional features.
 - `DataSources/Postgres/` container scripts and compose file; later migrations and seed data
 - `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
   mappings, synonyms
+- `docs/` data rules (`data-rules.md`)
 - `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
   lists every variable and explains remote stores
 - `run.sh`, `stop.sh`, `compose.yaml` at the root
@@ -273,3 +275,7 @@ Add one line per notable change or decision, newest last.
   (`categories.csv`) in `API/src/main/resources/seed/`, with a README that describes the
   planned spec-driven generator. Closed three open questions (where the files live, which
   vehicles, what the tree contains).
+- 2026-12-11: Wrote `docs/data-rules.md` (brands, SKUs, fitment, cross-references, generation).
+  Decided: one invented `<Make> OEM` brand for each make, no sister makes, fitment as scopes
+  that cover one generation, one model across generations, or a group of models. The rules
+  are independent of the generator, and a validation test checks them.

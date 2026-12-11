@@ -16,6 +16,9 @@ generator expands each generation into one vehicle for each year and engine. The
 file gives 8 makes, 32 models and 95 generations, which expand to 814 vehicles. The tree
 has 12 groups and 81 leaf categories.
 
+The rules for brands, SKUs, fitment and cross-references are in
+[docs/data-rules.md](../../../../../docs/data-rules.md).
+
 ## How parts are generated (planned)
 
 A command-line runner in this project, not a hand-written dataset:

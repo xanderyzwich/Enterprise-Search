@@ -27,6 +27,11 @@ public record SearchCriteria(
 
 	public static final int MAX_PAGE_SIZE = 100;
 
+	/** Longest search text, and most values for one filter. Real queries are far below both. */
+	public static final int MAX_TEXT_LENGTH = 200;
+
+	public static final int MAX_FILTER_VALUES = 20;
+
 	/** Elasticsearch does not page past this many results by default. */
 	static final int MAX_WINDOW = 10_000;
 
@@ -48,6 +53,13 @@ public record SearchCriteria(
 		categories = categories == null ? List.of() : List.copyOf(categories);
 		brands = brands == null ? List.of() : List.copyOf(brands);
 		brandTypes = brandTypes == null ? List.of() : brandTypes.stream().map(String::toUpperCase).toList();
+		if (text != null && text.length() > MAX_TEXT_LENGTH) {
+			throw new IllegalArgumentException("q must have at most " + MAX_TEXT_LENGTH + " characters");
+		}
+		if (categories.size() > MAX_FILTER_VALUES || brands.size() > MAX_FILTER_VALUES
+				|| brandTypes.size() > MAX_FILTER_VALUES) {
+			throw new IllegalArgumentException("a filter can have at most " + MAX_FILTER_VALUES + " values");
+		}
 		sort = sort == null || sort.isBlank() ? "relevance" : sort;
 		if (!SORTS.contains(sort)) {
 			throw new IllegalArgumentException("sort must be one of " + SORTS.stream().sorted().toList());

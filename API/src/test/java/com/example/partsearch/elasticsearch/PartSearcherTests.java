@@ -124,6 +124,20 @@ class PartSearcherTests {
 		assertThat(result.facets()).containsKeys("category", "brand", "brand_type", "price");
 	}
 
+	@Test
+	void highlightsEscapeHtmlInThePartText() {
+		long brand = jdbc.queryForObject("select id from brand limit 1", Long.class);
+		long category = jdbc.queryForObject("select id from category where is_leaf limit 1", Long.class);
+		catalog.sku("EVL-1", "Evil <img src=x onerror=alert(1)> Spark Plug", brand, category, "5.00", true, 99);
+		indexService.rebuild();
+
+		PartSearchResult result = searcher.search(query("evil spark"));
+
+		assertThat(result.hits()).hasSize(1);
+		String highlight = result.hits().get(0).nameHighlight();
+		assertThat(highlight).contains("<mark>Evil</mark>").contains("&lt;img").doesNotContain("<img");
+	}
+
 	// ---- vehicle
 
 	@Test

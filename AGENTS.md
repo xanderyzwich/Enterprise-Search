@@ -342,3 +342,6 @@ Add one line per notable change or decision, newest last.
   tuned (a vehicle search lists cheap aftermarket parts before OEM parts at equal score), no relevance
   evaluation yet, index health and info contributor not built, `/search` has no rate limit, and
   `debug=true` is open to every caller.
+- 2026-12-11: Before the API PR: highlights now use the Elasticsearch html encoder (part text cannot inject
+  tags; the frontend may render the highlight fields as HTML), and `q` is limited to 200 characters and each
+  filter to 20 values. 88 tests.

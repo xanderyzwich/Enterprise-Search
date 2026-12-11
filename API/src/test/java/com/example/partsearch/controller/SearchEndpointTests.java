@@ -129,7 +129,7 @@ class SearchEndpointTests {
 	@Test
 	void badInputGivesProblemDetailsWithStatus400() throws Exception {
 		for (String bad : List.of("/search?page=0", "/search?pageSize=500", "/search?sort=name",
-				"/search?brandType=used", "/search?minPrice=50&maxPrice=10", "/search?year=1850&make=Honda")) {
+				"/search?brandType=used", "/search?q=" + "x".repeat(201), "/search?minPrice=50&maxPrice=10", "/search?year=1850&make=Honda")) {
 			Response response = get(bad);
 			assertThat(response.status()).as(bad).isEqualTo(400);
 			assertThat(response.contentType()).as(bad).contains("application/problem+json");

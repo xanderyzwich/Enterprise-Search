@@ -19,6 +19,7 @@ import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.HighlightField;
+import co.elastic.clients.elasticsearch.core.search.HighlighterEncoder;
 import co.elastic.clients.util.NamedValue;
 
 import org.springframework.stereotype.Component;
@@ -76,7 +77,8 @@ public class PartSearcher {
 			s.aggregations(FACET_FIELDS.keySet().stream().collect(LinkedHashMap::new,
 					(map, name) -> map.put(name, termsFacet(q, name)), Map::putAll));
 			s.aggregations(PRICE_FACET, priceFacet(q));
-			s.highlight(h -> h.preTags("<mark>").postTags("</mark>").fields(NamedValue.of("name", HighlightField.of(f -> f.numberOfFragments(0))))
+			// The html encoder escapes the part text, so the only tags in a highlight are <mark>.
+			s.highlight(h -> h.encoder(HighlighterEncoder.Html).preTags("<mark>").postTags("</mark>").fields(NamedValue.of("name", HighlightField.of(f -> f.numberOfFragments(0))))
 					.fields(NamedValue.of("description",
 							HighlightField.of(f -> f.fragmentSize(140).numberOfFragments(1)))));
 			return s;

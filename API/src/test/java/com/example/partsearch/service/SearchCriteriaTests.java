@@ -65,6 +65,19 @@ class SearchCriteriaTests {
 	}
 
 	@Test
+	void limitsTheLengthOfTheTextAndTheSizeOfAFilter() {
+		String longest = "x".repeat(SearchCriteria.MAX_TEXT_LENGTH);
+		assertThat(new SearchCriteria(longest, null, null, null, null, null, null, null, 1, 24)).isNotNull();
+		assertThatThrownBy(() -> new SearchCriteria(longest + "x", null, null, null, null, null, null, null, 1, 24))
+				.hasMessageContaining("q must have at most 200");
+
+		List<String> many = java.util.stream.IntStream.rangeClosed(1, SearchCriteria.MAX_FILTER_VALUES + 1)
+				.mapToObj(i -> "brand " + i).toList();
+		assertThatThrownBy(() -> new SearchCriteria(null, null, null, many, null, null, null, null, 1, 24))
+				.hasMessageContaining("at most 20 values");
+	}
+
+	@Test
 	void rejectsAVehicleYearOutsideTheCatalog() {
 		assertThatThrownBy(() -> new SearchCriteria.Vehicle("Honda", "Civic", 1850, null))
 				.hasMessageContaining("year");

@@ -159,9 +159,9 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 
 | Parameter | Meaning |
 |---|---|
-| `q` | Words, a part number, or the start of a part number |
+| `q` | Words, a part number, or the start of a part number (at most 200 characters) |
 | `make`, `model`, `year`, `engine` | The vehicle. A part must fit it, or be universal. Give any of them |
-| `category`, `brand`, `brandType` | Filters. Repeat a parameter to allow several values (OR). `brandType` is `OEM` or `AFTERMARKET` |
+| `category`, `brand`, `brandType` | Filters. Repeat a parameter to allow several values (OR, at most 20). `brandType` is `OEM` or `AFTERMARKET` |
 | `minPrice`, `maxPrice` | Price range |
 | `sort` | `relevance` (default), `price-asc` or `price-desc` |
 | `page`, `pageSize` | Page 1 is the first. `pageSize` is 1 to 100 (default 24). Results after position 10,000 cannot be paged |
@@ -170,7 +170,7 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 The response has `total`, `page`, `pageSize`, `items` and `facets` (`category`, `brand`,
 `brand_type`, `price`). Each item has the part number, name, brand, brand type, category,
 price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a description
-`snippet` and `interchangeGroupId`. Price and stock come from Postgres, not from the index.
+`snippet` and `interchangeGroupId`. Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
 
 A facet counts its values without its own filter, so choosing one brand still shows the
 other brands. Wrong input gives status 400 with a problem-details body. An unknown part gives 404.

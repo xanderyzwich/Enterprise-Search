@@ -4,8 +4,15 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-/** The JSON of {@code GET /search}. This is the contract with the frontend. */
+/**
+ * The JSON of {@code GET /search}. This is the contract with the frontend.
+ *
+ * <p>The {@code @Schema} annotations shape the OpenAPI description, and so the TypeScript
+ * types of the frontend. Every field is required except the ones listed in
+ * {@link OpenApiConfig#OPTIONAL_FIELDS}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record SearchResponse(
 		long total,
@@ -13,24 +20,26 @@ public record SearchResponse(
 		int pageSize,
 		List<Item> items,
 		List<Facet> facets,
-		Debug debug) {
+		@Schema(description = "Only when the request has debug=true.") Debug debug) {
 
 	public record Item(
 			String skuCode,
 			String name,
-			String highlightedName,
-			String snippet,
+			@Schema(description = "The name with matches in <mark> tags. The API escapes the rest of the text.") String highlightedName,
+			@Schema(description = "A text fragment with matches in <mark> tags. Absent when there is none.") String snippet,
 			String brand,
-			String brandType,
+			@Schema(allowableValues = { "OEM", "AFTERMARKET" }) String brandType,
 			String category,
 			BigDecimal price,
-			int onHand,
+			@Schema(description = "Units in stock at this store.") int onHand,
 			boolean inStock,
 			long interchangeGroupId,
-			boolean universal) {
+			@Schema(description = "The part fits any vehicle.") boolean universal) {
 	}
 
-	public record Facet(String name, List<FacetValue> values) {
+	public record Facet(
+			@Schema(allowableValues = { "category", "brand", "brand_type", "price" }) String name,
+			List<FacetValue> values) {
 	}
 
 	public record FacetValue(String value, long count) {

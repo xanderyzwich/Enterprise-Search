@@ -39,6 +39,14 @@ Tests find elements by `data-testid`, so styling changes do not break them.
 
 For example, `search-results` containing five `part-card` elements means five parts are shown.
 
+## API types
+
+The API types come from the API, so they cannot drift. `API/openapi.json` is turned into
+`types/api.generated.ts` by `scripts/generate-types.sh` (`npm run api:types`). Do not edit the
+generated file. `types/api.ts` gives the types the short names the pages use (`SearchItem`,
+`SearchResponse` and so on). To change a type, change the Java record and run
+`./sync-api-types.sh` in the repository root. CI fails when the generated file is out of date.
+
 ## How the UI is built
 
 Order of preference: the browser's own elements first, then shadcn-vue, and a custom component
@@ -113,15 +121,16 @@ It serves the app with `nginx:alpine`.
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 
-## Lint
+## Lint and type check
 
 ```bash
 cd Frontend
 npm run lint        # ESLint (Nuxt, Vue, TypeScript), then Stylelint (CSS in .css and .vue files)
 npm run lint:fix    # apply the automatic fixes
+npm run typecheck   # TypeScript check of the pages, components and generated API types
 ```
 
-Run lint before you commit frontend changes.
+Run lint and the type check before you commit frontend changes. CI runs both.
 
 - ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`).
 - Stylelint extends `stylelint-config-standard` and `stylelint-config-recommended-vue`

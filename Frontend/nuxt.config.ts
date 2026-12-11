@@ -21,9 +21,11 @@ export default defineNuxtConfig({
     componentDir: './components/ui',
   },
   telemetry: false,
+  // devProxy is a documented Nitro option that the Nuxt config type does not list, so the
+  // object is typed loosely. Remove the cast when `nuxt typecheck` accepts it without.
   nitro: {
     devProxy: {
       '/api': { target: apiUrl, changeOrigin: true },
     },
-  },
+  } as Record<string, unknown>,
 })

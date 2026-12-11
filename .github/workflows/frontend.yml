@@ -1,6 +1,7 @@
 name: Frontend
 
-# Runs only when the frontend or this workflow changes.
+# Runs only when the frontend or this workflow changes. The generated API types are checked
+# by api-contract.yml.
 on:
   pull_request:
     paths:
@@ -35,3 +36,4 @@ jobs:
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck

@@ -1,0 +1,56 @@
+name: API contract
+
+# Two small checks that keep the OpenAPI file and the frontend types in step with the API.
+# There is no path filter on purpose: a required check must report on every pull request,
+# or a pull request that does not touch these paths would wait for it forever.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel an older run of the same branch when a new commit arrives.
+concurrency:
+  group: api-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Check 1: API/openapi.json matches what the controllers produce.
+  openapi-description:
+    name: OpenAPI description is up to date
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: API
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # No containers are needed: the test checks the web layer with mocked services.
+      # If it fails, run ./sync-api-types.sh in the repository root and commit the result.
+      - run: ./mvnw --batch-mode test -Dtest=OpenApiSpecTests
+
+  # Check 2: Frontend/types/api.generated.ts matches API/openapi.json.
+  frontend-types:
+    name: Frontend types are up to date
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      # If it fails, run ./sync-api-types.sh in the repository root and commit the result.
+      - run: |
+          npm run api:types
+          git diff --exit-code -- types/api.generated.ts

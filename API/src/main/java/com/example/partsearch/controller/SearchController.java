@@ -7,6 +7,10 @@ import com.example.partsearch.service.SearchCriteria;
 import com.example.partsearch.service.SearchPage;
 import com.example.partsearch.service.SearchService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +28,14 @@ class SearchController {
 
 	private final SearchService service;
 
+	@Operation(operationId = "search", summary = "Search the parts",
+			description = "A vehicle limits the result to parts that fit it, and universal parts.")
+	@ApiResponse(responseCode = "200", description = "One page of results, with the filters for them.",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchResponse.class)))
+	@ApiResponse(responseCode = "400", description = "A parameter is not valid.",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemResponse.class)))
+	@ApiResponse(responseCode = "503", description = "Elasticsearch or the catalog is down. Retry later.",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemResponse.class)))
 	@GetMapping("/search")
 	SearchResponse search(
 			@RequestParam(required = false) String q,

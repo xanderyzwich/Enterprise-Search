@@ -29,6 +29,13 @@ and reasoning, not the number of optional features.
 - **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
+- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
+  `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
+  Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
+  workflow file) change, so a change to one project does not run the other's checks. CI is
+  deliberately light: it has no smoke test of the whole stack. Keep these commands
+  the same as the local ones. When you add a check to the lint rule or a new test command, add it to
+  the workflow in the same commit.
 - **No remote writes by agents.** Agents do not push, create remote branches, or run
   any write command against a remote. The owner pushes.
 - **Commit messages.** A short imperative subject line; add a body when the reason is
@@ -76,6 +83,7 @@ and reasoning, not the number of optional features.
 | Run modes | Each store has `*_MODE=local|remote`, independent of the other. Apps run in containers (`start.sh`) or locally with watch (`dev.sh`) | Dev mode works against local or remote stores |
 | Scripts | Bash. Per app: `start.sh` (as deployed), `stop.sh`, `dev.sh` (watch). Root `run.sh`/`stop.sh` choose which to run | A store in remote mode is skipped by start/stop |
 | Migrations | Separate migrate step with its own credentials, not the API at startup | API runs as a restricted user against remote stores |
+| Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
@@ -103,7 +111,19 @@ Roughly in order:
    removing the Flyway starter from the API (migrations are a separate step).
 3. Seed generator (command-line runner in `API/`), committed output, load script.
 4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
-5. API endpoints: search, single SKU, facets, suggestions.
+5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
+   with the search endpoint, because they need it:
+   - Search debug mode (`?debug=true`): return the Elasticsearch query that was built, the
+     `took` time and per-hit score explanations. It shows why a part ranked where it did.
+   - One structured log line for each search: query text, filters, hit count, Elasticsearch
+     `took`, hydration time and a request id. Use Boot's structured logging
+     (`logging.structured.format.console`).
+   - Custom metrics: search latency, zero-result count and hydration time.
+   - Search health: the alias exists and points to a populated index, and the Elasticsearch
+     document count matches the Postgres SKU count (report drift).
+   - An `InfoContributor` for `/actuator/info`: seed data version, live index name behind
+     the alias, document count and build time of the index.
+   - Add a short "how to observe it" section with a few `curl` commands to the API README.
 6. Type safety end to end:
    - Frontend: add `typescript` and `vue-tsc` as direct dev dependencies and a
      `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
@@ -114,8 +134,32 @@ Roughly in order:
      handle `Long` ids, dates, decimals, enums and optional fields. Contract-first
      (hand-written `openapi.yaml`, code generated on both sides) is the alternative.
 7. Search UI, then the relevance evaluation set and results.
-8. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
+8. Reach goal: actuator pages in the frontend. The route `/api-health/*` maps to the
+   actuator endpoints with the same name (`/api-health/health`, `/api-health/info`,
+   `/api-health/metrics`, `/api-health/metrics/<name>`). Each page shows the current
+   values and has a refresh button that fetches fresh data. A navigation list links to
+   every page. Constraint: the management port (8081) is not reachable from the browser on
+   purpose. Add a narrow route for it: nginx and the Nuxt dev proxy forward only
+   read-only `GET` requests for an allow-list (`health`, `info`, `metrics`), and never
+   `env`, `heapdump` or `shutdown`. Decide then whether to show `prometheus`, which is
+   long text. Show a clear "unavailable" state when an endpoint fails.
+   Protect the pages with a login that the server enforces (a frontend-only login only hides
+   links). Use Spring Security HTTP Basic on the management routes only, so `/livez`,
+   `/readyz` and the search endpoints stay open. Read `ADMIN_USER` and `ADMIN_PASSWORD` from
+   the config file: dev defaults in `config/local.env`, real values only in the git-ignored
+   `remote.env`. The frontend login page keeps the credentials in `sessionStorage`, sends an
+   `Authorization` header and returns to the login page on a 401. Add `loggers` (runtime log
+   level) behind this login. State in the README that this is a POC login: one shared
+   account, no lockout, no TLS locally, so TLS is necessary for any real deployment. Test:
+   401 without credentials, 200 with them, `/readyz` still open.
+9. Optional: `remote-sim` profile for exercising the remote path locally,
    hybrid or vector search, Google Cloud sketch.
+
+## Out of scope (observability)
+
+Prometheus, Grafana, ELK, alerting, distributed tracing and Spring Boot Admin. Each adds
+containers or memory and breaks "Docker is the only prerequisite, one command starts
+everything". `/actuator/prometheus` already shows how to connect them.
 
 ## Open questions
 
@@ -214,3 +258,15 @@ Add one line per notable change or decision, newest last.
   sentences, bullets for lists) and wrote "frontend" as one word everywhere except
   `Requirements.md`. Fixed `Frontend/README.md`: it said `./run.sh` could run before
   `Frontend/dev.sh`, but that starts a frontend container on the same port.
+- 2026-12-11: Added liveness and readiness probes (`/livez`, `/readyz`), a separate
+  management port (`API_MANAGEMENT_PORT`, default 8081) for health details, info, metrics
+  and Prometheus, and build info. Compose healthcheck and the frontend placeholder now use
+  `/readyz`. Tests cover the probes, the port split and the endpoints that must stay off.
+  Planned for the search work: a health check for the search alias and custom metrics
+  (search latency, zero-result count, hydration time). Git commit in `/info` is not
+  possible in the image build, which has no `.git`.
+- 2026-12-11: Added the reach goal of frontend actuator pages (`/api-health/*`) to the next steps.
+- 2026-12-11: Recorded the observability plan for the search work, the login design for the
+  actuator pages, and what is out of scope.
+- 2026-12-11: Added GitHub Actions workflows for pull requests: frontend lint and API tests,
+  each limited to changes in its own project (no stack smoke test, to keep CI light). Not yet run on GitHub: the first run happens after the branch is pushed.

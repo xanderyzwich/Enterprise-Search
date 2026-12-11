@@ -1,0 +1,37 @@
+name: API
+
+# Runs only when the API or this workflow changes.
+on:
+  pull_request:
+    paths:
+      - "API/**"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "API/**"
+      - ".github/workflows/api.yml"
+
+# Cancel an older run of the same branch when a new commit arrives.
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: API
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # The tests start PostgreSQL and Elasticsearch with Testcontainers.
+      - run: ./mvnw --batch-mode verify

@@ -47,6 +47,7 @@ The API reads these environment variables. The defaults match `config/local.env`
 - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
   `POSTGRES_SSLMODE`
 - `ELASTICSEARCH_URI`, `ELASTICSEARCH_API_KEY`
+- `API_MANAGEMENT_PORT`
 
 The file `src/main/resources/application.properties` maps them. The API does not run
 database migrations.
@@ -70,8 +71,29 @@ API/dev.sh --no-watch   # your IDE does the building
 - DevTools restarts the app when compiled classes change.
 - A loop recompiles the project when a source file changes.
 
-To check the API, run `curl localhost:8080/actuator/health`. The response shows the
-status of PostgreSQL and Elasticsearch.
+To check the API, run `curl localhost:8080/readyz`. The response shows the status of
+PostgreSQL and Elasticsearch.
+
+## Health and monitoring
+
+The API uses Spring Boot Actuator. It serves two ports.
+
+| Port | Path | Purpose |
+|---|---|---|
+| 8080 (`API_PORT`) | `/livez` | Liveness: the process works. It checks no data store. |
+| 8080 (`API_PORT`) | `/readyz` | Readiness: the API can serve requests. It checks PostgreSQL and Elasticsearch. |
+| 8081 (`API_MANAGEMENT_PORT`) | `/actuator/health` | All health components |
+| 8081 (`API_MANAGEMENT_PORT`) | `/actuator/info` | Build name, version and time |
+| 8081 (`API_MANAGEMENT_PORT`) | `/actuator/metrics` | JVM, HTTP and connection pool metrics |
+| 8081 (`API_MANAGEMENT_PORT`) | `/actuator/prometheus` | The same metrics in Prometheus format |
+
+- Liveness must not depend on a data store. If it did, a database outage would make an
+  orchestrator restart all healthy API instances.
+- The frontend proxy sends only `/api/...` to port 8080. The management port is not
+  reachable from the browser. Both ports bind to localhost.
+- Other Actuator endpoints (`env`, `heapdump`, `shutdown`) are not exposed.
+- The build time in `/actuator/info` shows 1980-02-01. The Initializr pom sets a fixed
+  timestamp for reproducible builds.
 
 ## Run as a container
 
@@ -86,6 +108,7 @@ they need Docker. Run `./mvnw verify` separately.
 
 `start.sh` connects to a local store by its Compose service name. It connects to a remote
 store at the host in the config file. Any mix of local and remote stores works. The
-container listens on `API_PORT` (default 8080), on localhost only.
+container listens on `API_PORT` (default 8080) and `API_MANAGEMENT_PORT` (default 8081),
+on localhost only. Its health check calls `/readyz`.
 
 Status: the API runs in watch mode and as a container. It has no application code yet.

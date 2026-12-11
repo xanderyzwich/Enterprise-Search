@@ -20,6 +20,7 @@ set -a
 source "$CONFIG_FILE"
 set +a
 export SERVER_PORT="${API_PORT:-8080}"
+export MANAGEMENT_SERVER_PORT="${API_MANAGEMENT_PORT:-8081}"
 
 # Find a JDK 21+ without changing the default JDK: JAVA_HOME, then PATH, then common
 # install locations.

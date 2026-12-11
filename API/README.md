@@ -19,7 +19,9 @@ package `com.example.partsearch`.
 
 Dependencies: Web (MVC), Validation, Spring Data JPA, PostgreSQL driver, Flyway,
 Elasticsearch client starter (brings the official `elasticsearch-java` client, not Spring
-Data Elasticsearch), Actuator, Micrometer Prometheus, Testcontainers.
+Data Elasticsearch), Actuator, Micrometer Prometheus, Testcontainers, and Spring Boot
+DevTools (development only: restarts the app when compiled classes change; it is
+excluded from the packaged jar).
 
 Java 21 is required. If it is not your default JDK, point `JAVA_HOME` at it for the command:
 

@@ -53,6 +53,7 @@ and reasoning, not the number of optional features.
 | Search pattern | Search returns ids, then hydrate from Postgres in one batched query | Preserve search order, skip missing rows |
 | Index deploys | Versioned indices behind an alias | Same indexer used for seeding and reindexing |
 | API build | Spring Boot 4.2.0, Java 21, Maven wrapper, jar packaging | Elasticsearch via Boot's Elasticsearch starter, not Spring Data |
+| API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |

@@ -152,8 +152,8 @@ Roughly in order:
      the alias, document count and build time of the index.
    - Add a short "how to observe it" section with a few `curl` commands to the API README.
 6. Type safety end to end:
-   - Frontend: add `typescript` and `vue-tsc` as direct dev dependencies and a
-     `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
+   - Frontend: `typescript`, `vue-tsc` and a `typecheck` script (`nuxt typecheck`): DONE
+     (2026-12-11), and CI runs it. Still to do: mention it next to lint in the commit rule.
    - API types: DONE (2026-12-11, see the OpenAPI decision). Still open: call the API through
      a typed client (`openapi-fetch`) in a composable, and document the query parameters
      better (`sort`, `brandType` are plain strings in the spec). Contract-first (hand-written
@@ -366,3 +366,6 @@ Add one line per notable change or decision, newest last.
   class-level `requiredMode` does not reach record fields (use the customizer); the generated types cover
   query parameters loosely. The pages type-check against the generated types (checked with `vue-tsc` from a temporary
   install; `vue-tsc` is not a project dependency yet). Open: a `typecheck` script in the frontend, a typed client.
+- 2026-12-11: Added `npm run typecheck` (`nuxt typecheck`, with `typescript`, `vue-tsc` and `@types/node` as dev
+  dependencies) and a CI step. It passes. Two fixes were needed in `nuxt.config.ts`: Node types for `process`, and a
+  loose cast on `nitro` because the Nuxt config type does not list the documented `devProxy` option.

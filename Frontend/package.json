@@ -7,6 +7,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "api:types": "openapi-typescript ../API/openapi.json -o types/api.generated.ts",
+    "typecheck": "nuxt typecheck",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
     "postinstall": "nuxt prepare"
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
     "eslint": "^9.39.5",
     "openapi-typescript": "^7.13.0",
     "postcss-html": "^2.0.1",
@@ -36,6 +38,8 @@
     "stylelint": "^17.16.0",
     "stylelint-config-recommended-vue": "^2.0.0",
     "stylelint-config-standard": "^40.0.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.4.1"
   }
 }

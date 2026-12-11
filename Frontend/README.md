@@ -121,15 +121,16 @@ It serves the app with `nginx:alpine`.
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 
-## Lint
+## Lint and type check
 
 ```bash
 cd Frontend
 npm run lint        # ESLint (Nuxt, Vue, TypeScript), then Stylelint (CSS in .css and .vue files)
 npm run lint:fix    # apply the automatic fixes
+npm run typecheck   # TypeScript check of the pages, components and generated API types
 ```
 
-Run lint before you commit frontend changes.
+Run lint and the type check before you commit frontend changes. CI runs both.
 
 - ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`).
 - Stylelint extends `stylelint-config-standard` and `stylelint-config-recommended-vue`

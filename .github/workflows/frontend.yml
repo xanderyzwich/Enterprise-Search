@@ -37,6 +37,7 @@ jobs:
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
       # The types are made from API/openapi.json. If this fails, run ./sync-api-types.sh and commit.
       # (The API workflow checks that openapi.json matches the controllers.)
       - name: API types are up to date

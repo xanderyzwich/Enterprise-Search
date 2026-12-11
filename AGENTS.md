@@ -104,7 +104,19 @@ Roughly in order:
    removing the Flyway starter from the API (migrations are a separate step).
 3. Seed generator (command-line runner in `API/`), committed output, load script.
 4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
-5. API endpoints: search, single SKU, facets, suggestions.
+5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
+   with the search endpoint, because they need it:
+   - Search debug mode (`?debug=true`): return the Elasticsearch query that was built, the
+     `took` time and per-hit score explanations. It shows why a part ranked where it did.
+   - One structured log line for each search: query text, filters, hit count, Elasticsearch
+     `took`, hydration time and a request id. Use Boot's structured logging
+     (`logging.structured.format.console`).
+   - Custom metrics: search latency, zero-result count and hydration time.
+   - Search health: the alias exists and points to a populated index, and the Elasticsearch
+     document count matches the Postgres SKU count (report drift).
+   - An `InfoContributor` for `/actuator/info`: seed data version, live index name behind
+     the alias, document count and build time of the index.
+   - Add a short "how to observe it" section with a few `curl` commands to the API README.
 6. Type safety end to end:
    - Frontend: add `typescript` and `vue-tsc` as direct dev dependencies and a
      `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
@@ -124,8 +136,23 @@ Roughly in order:
    read-only `GET` requests for an allow-list (`health`, `info`, `metrics`), and never
    `env`, `heapdump` or `shutdown`. Decide then whether to show `prometheus`, which is
    long text. Show a clear "unavailable" state when an endpoint fails.
+   Protect the pages with a login that the server enforces (a frontend-only login only hides
+   links). Use Spring Security HTTP Basic on the management routes only, so `/livez`,
+   `/readyz` and the search endpoints stay open. Read `ADMIN_USER` and `ADMIN_PASSWORD` from
+   the config file: dev defaults in `config/local.env`, real values only in the git-ignored
+   `remote.env`. The frontend login page keeps the credentials in `sessionStorage`, sends an
+   `Authorization` header and returns to the login page on a 401. Add `loggers` (runtime log
+   level) behind this login. State in the README that this is a POC login: one shared
+   account, no lockout, no TLS locally, so TLS is necessary for any real deployment. Test:
+   401 without credentials, 200 with them, `/readyz` still open.
 9. Optional: CI workflow, `remote-sim` profile for exercising the remote path locally,
    hybrid or vector search, Google Cloud sketch.
+
+## Out of scope (observability)
+
+Prometheus, Grafana, ELK, alerting, distributed tracing and Spring Boot Admin. Each adds
+containers or memory and breaks "Docker is the only prerequisite, one command starts
+everything". `/actuator/prometheus` already shows how to connect them.
 
 ## Open questions
 
@@ -232,3 +259,5 @@ Add one line per notable change or decision, newest last.
   (search latency, zero-result count, hydration time). Git commit in `/info` is not
   possible in the image build, which has no `.git`.
 - 2026-12-11: Added the reach goal of frontend actuator pages (`/api-health/*`) to the next steps.
+- 2026-12-11: Recorded the observability plan for the search work, the login design for the
+  actuator pages, and what is out of scope.

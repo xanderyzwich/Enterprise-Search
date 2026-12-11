@@ -17,7 +17,8 @@ Depends on the stores described in [../DataSources](../DataSources).
 Generated with Spring Initializr: Spring Boot 4.2.0, Java 21, Maven (wrapper included),
 package `com.example.partsearch`.
 
-Dependencies: Web (MVC), Validation, Spring Data JPA, PostgreSQL driver, Flyway,
+Dependencies: Web (MVC), Validation, Spring Data JPA, PostgreSQL driver, Flyway (switched off:
+migrations are a separate step, and the starter will be removed once that step exists),
 Elasticsearch client starter (brings the official `elasticsearch-java` client, not Spring
 Data Elasticsearch), Actuator, Micrometer Prometheus, Testcontainers, and Spring Boot
 DevTools (development only: restarts the app when compiled classes change; it is

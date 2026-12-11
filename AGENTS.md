@@ -187,3 +187,6 @@ Add one line per notable change or decision, newest last.
   `eslint-visitor-keys` and an ESLint ExperimentalWarning.
 - 2026-12-11: Added the next-steps list above, including the TypeScript type-check setup and
   API-generated types, deferred until after the boilerplate PR.
+- 2026-12-11: Audit of config, READMEs and ignore files: config keys, doc links and script
+  names all resolve, no generated or secret files are tracked. Added editor and OS entries
+  to the root `.gitignore` and noted in the API README that Flyway is switched off.

@@ -8,10 +8,15 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.Immutable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /** A row of the {@code category} table (a tree: group, then leaf). */
 @Entity
 @Immutable
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "category")
 public class CategoryEntity {
 
@@ -22,28 +27,8 @@ public class CategoryEntity {
 	@JoinColumn(name = "parent_id")
 	private CategoryEntity parent;
 
+	/** For example {@code brakes/brake-pads}. */
 	private String path;
 
 	private String name;
-
-	protected CategoryEntity() {
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public CategoryEntity getParent() {
-		return parent;
-	}
-
-	/** For example {@code brakes/brake-pads}. */
-	public String getPath() {
-		return path;
-	}
-
-	public String getName() {
-		return name;
-	}
-
 }

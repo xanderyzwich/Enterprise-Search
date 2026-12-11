@@ -1,7 +1,6 @@
 package com.example.partsearch.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -14,9 +13,8 @@ import org.springframework.stereotype.Component;
  * the index problem through the Elasticsearch check.
  */
 @Component
+@Slf4j
 class IndexStartupRunner implements ApplicationRunner {
-
-	private static final Logger log = LoggerFactory.getLogger(IndexStartupRunner.class);
 
 	private final IndexService indexService;
 

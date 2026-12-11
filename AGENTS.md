@@ -89,10 +89,14 @@ and reasoning, not the number of optional features.
 | Local database setup | `DataSources/Postgres/setup.sh`: start the container, migrate, load the catalog (skipped when SKUs exist; `--reload` forces it). `run.sh` calls it | Shows a spinner and elapsed time for each slow step and a progress bar for the load (it follows the `\echo LOAD <table>` lines of `load.sql`); plain lines when there is no terminal; on failure shows the step's output, then a last line that names the failed step (`run.sh` adds that nothing else was started). Helpers in `DataSources/progress.sh`. The Elasticsearch, API and frontend scripts still print Docker's own output |
 | Seed generator | Built. Java command-line program inside `API/` (`API/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
 | Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
-| Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /skus/{code}/warehouse`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
+| Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /api/sku/warehouse-check/{code}`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
 | Category tree | `API/src/main/resources/seed/categories.csv`: 12 groups, 81 leaf categories, two levels | Path key such as `brakes/brake-pads` |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
+| Search behavior | A chosen vehicle is a strict filter: the part fits it or is universal, with no score boost. Text: a part number match beats name, then brand, category and description. One or two words must all match, more words 75% (a synonym group counts as one word). Only ACTIVE parts. Facets (category, brand, brand type, price ranges) use a post filter, so each facet leaves out its own filter. Equal scores sort by price, then id | Chosen by the user: the vehicle filter. Paging stops at 10,000 results. The prefix of a part number requires all its pieces |
+| Boilerplate | Lombok (annotation processor, not in the jar). `@RequiredArgsConstructor` with `final` fields for injection, `@Slf4j` for loggers, `@Getter` and a protected `@NoArgsConstructor` on the read-only JPA entities. Records stay plain. Not used: `@Value` (it clashes with Spring's), field `@Autowired` in main code | Chosen by the user to cut boilerplate. Constructor injection through Lombok keeps fields `final` and classes easy to build in a unit test. A class keeps its own constructor when it does work in it (`IndexService`, `IndexStartupRunner`). Tests still use field `@Autowired` |
+| Outages | A data store that cannot answer gives 503 with problem details, `Retry-After: 5`, `code` and `retryable`. Elasticsearch: connection failure, 5xx, 429 and 404 (no index). Postgres: connection failures. Other Elasticsearch errors (such as 400) stay 500 so a bug is not hidden. Each 503 logs one error line with the query and root cause, and counts `api.unavailable{code}` | Chosen by the user, to log the 503 and tell the frontend what is happening. Checked with Elasticsearch stopped under a running stack: 503 in 1 second, recovery about 22 seconds after restart, no API restart |
+| API paths | Nouns are singular when the path addresses one item, and the identifier is the last segment: `GET /api/sku/warehouse-check/{code}`. A collection result has no id: `GET /api/search`. The frontend proxy removes `/api`, so the controllers map `/search` and `/sku/warehouse-check/{code}` | Chosen by the user. REST convention is often `/skus/{code}/warehouse`; this keeps one rule for every endpoint |
 | API package layout | Layers by role: `controller` (HTTP types), `service` (business types such as `Part`), `postgres` (read-only JPA entities and repositories), `elasticsearch` (documents, index definition, index and alias management, queries). Calls go down only | Each layer owns its types and the service maps between them. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
 | Search index | One document per SKU. `fitment` is `nested` (one object for each vehicle) so make, model and year match on the same vehicle. Stock is not indexed. Versioned index behind alias `parts`; the API builds it (`IndexService`), at startup if the alias is missing | `dynamic: strict` mapping. Synonyms apply at search time only (`synonyms.txt`). Name and part number have edge-ngram sub-fields for type-ahead. A failed rebuild deletes the new index and leaves the alias alone; an empty catalog is refused. No Spring Data Elasticsearch: the official client sits behind `PartIndex` |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
@@ -128,8 +132,12 @@ Roughly in order:
    (mapping, analyzers, synonyms), `IndexService` (batched read from Postgres, versioned index,
    count check, atomic alias switch, keeps the last two indices), startup mode
    `SEARCH_INDEX_ON_STARTUP`, `IndexServiceTests`. 50,000 SKUs index in about 9 seconds (28 MB).
-5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
-   with the search endpoint, because they need it:
+5. API endpoints: ~~search with facets, warehouse check~~ done (`SearchController`, `SkuController`,
+   `PartSearcher`, `SearchService`, 86 tests). Still open: single SKU, suggestions, alternatives. Observability
+   status: debug mode done (request JSON and `took`; no per-hit explanations); one log line for each
+   search done (plain key=value text, no request id or hydration time, not Boot structured logging);
+   metrics done (`search.requests`, `search.zero.results`, `search.stale.hits`; no hydration time);
+   index health check and `InfoContributor` NOT done. The original list:
    - Search debug mode (`?debug=true`): return the Elasticsearch query that was built, the
      `took` time and per-hit score explanations. It shows why a part ranked where it did.
    - One structured log line for each search: query text, filters, hit count, Elasticsearch
@@ -326,3 +334,21 @@ Add one line per notable change or decision, newest last.
   type-ahead work, `/readyz` is UP. Open points: the `--reindex` flag and an admin endpoint were
   not built (startup mode only); the generator is still in `src/main`; synonyms were not
   checked against every category name.
+- 2026-12-11: Built the search API: `GET /search` (text, vehicle, filters, facets, sort, paging, debug) and
+  `GET /sku/warehouse-check/{code}`. Packages: `controller` (new), `service`, `postgres`, `elasticsearch`.
+  Tests were requested with the API work: 86 in total. New ones use a shared `TestCatalog` fixture on
+  real Postgres and Elasticsearch (searcher, service with live price and stale hits, HTTP contract and
+  errors) plus unit tests for `SearchCriteria` and `IndexDefinition`. Checked by hand on the 50,000
+  SKUs through the frontend proxy: 33 to 63 ms for a vehicle search. Found by tests: 75% of two words
+  rounds down to one word, so short queries matched too much; now `2<75%`. Open points: ranking is not
+  tuned (a vehicle search lists cheap aftermarket parts before OEM parts at equal score), no relevance
+  evaluation yet, index health and info contributor not built, `/search` has no rate limit, and
+  `debug=true` is open to every caller.
+- 2026-12-11: Before the API PR: highlights now use the Elasticsearch html encoder (part text cannot inject
+  tags; the frontend may render the highlight fields as HTML), and `q` is limited to 200 characters and each
+  filter to 20 values. 88 tests.
+- 2026-12-11: Added Lombok (see the Boilerplate decision). 189 lines removed, mostly entity getters and
+  constructors. Metric descriptions in `SearchService` were dropped, because the meters are now looked up by name.
+
+- 2026-12-11: 503 handling for index and catalog outages (see the Outages decision). 98 tests. Not covered by a real
+  test: a Postgres outage (only the handler is unit-tested); the Elasticsearch outage was checked by hand.

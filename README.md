@@ -5,7 +5,7 @@ The exercise text is in [Requirements.md](Requirements.md).
 
 **Status:** The project set-up, the catalog data and the search index are complete. One command
 starts the system, creates the schema, loads 50,000 synthetic SKUs and builds the index. The
-search endpoints and the search screen are not built yet.
+search API works (try `curl 'localhost:3000/api/search?q=brake+pads'`). The search screen is not built yet.
 
 ## Setup instructions
 
@@ -42,7 +42,7 @@ If the start fails:
 | Search index | Elasticsearch 9.3 | Full-text search, facets, suggestions, highlights |
 | Database | PostgreSQL 17 | Source data for SKUs, categories, vehicles and fitment |
 
-Planned request flow:
+Request flow (the frontend screen is not built yet):
 
 1. The frontend sends a search request to the API.
 2. The API queries Elasticsearch. Elasticsearch returns ranked SKU ids, facet counts and highlights.
@@ -65,7 +65,7 @@ Decisions marked *planned* are not built yet.
 - **Elasticsearch and PostgreSQL together.** PostgreSQL holds the source data.
   Elasticsearch holds a derived index that the team can rebuild at any time.
   Elasticsearch has no multi-document transactions, and a mapping change needs a reindex.
-- **The index returns ids. PostgreSQL returns the details (planned).** Stock and other changing
+- **The index returns ids. PostgreSQL returns the details.** Stock and other changing
   fields stay current. The cost is one extra query for each page.
 - **Versioned indices behind an alias.** The API builds a new index and then moves the alias, so
   the old index serves until the new one is ready. A failed build leaves the alias alone.

@@ -16,12 +16,17 @@ import jakarta.persistence.Table;
 
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Immutable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /** A row of the {@code sku} table, with its brand, category and the vehicles it fits. */
 @Entity
 @Immutable
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "sku")
 public class SkuEntity {
 
@@ -64,56 +69,4 @@ public class SkuEntity {
 			inverseJoinColumns = @JoinColumn(name = "vehicle_id"))
 	@BatchSize(size = 500)
 	private Set<VehicleEntity> vehicles;
-
-	protected SkuEntity() {
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getSkuCode() {
-		return skuCode;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getDescription() {
-		return description;
-	}
-
-	public BrandEntity getBrand() {
-		return brand;
-	}
-
-	public CategoryEntity getCategory() {
-		return category;
-	}
-
-	public BigDecimal getPrice() {
-		return price;
-	}
-
-	public String getStatus() {
-		return status;
-	}
-
-	public boolean isUniversal() {
-		return universal;
-	}
-
-	public Map<String, String> getAttributes() {
-		return attributes;
-	}
-
-	public long getInterchangeGroupId() {
-		return interchangeGroupId;
-	}
-
-	public Set<VehicleEntity> getVehicles() {
-		return vehicles;
-	}
-
 }

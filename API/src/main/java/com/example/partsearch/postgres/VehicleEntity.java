@@ -5,10 +5,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.Immutable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /** A row of the {@code vehicle} table: one make, model, generation, year and engine. */
 @Entity
 @Immutable
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "vehicle")
 public class VehicleEntity {
 
@@ -24,32 +29,4 @@ public class VehicleEntity {
 	private short year;
 
 	private String engine;
-
-	protected VehicleEntity() {
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getMake() {
-		return make;
-	}
-
-	public String getModel() {
-		return model;
-	}
-
-	public String getGeneration() {
-		return generation;
-	}
-
-	public short getYear() {
-		return year;
-	}
-
-	public String getEngine() {
-		return engine;
-	}
-
 }

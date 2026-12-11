@@ -25,8 +25,8 @@ The scripts read `config/local.env` by default. Use another file with
 - Single node, JVM heap capped at 512 MB (`ELASTICSEARCH_JAVA_OPTS` to change).
 - The local container has security off, so its port is bound to `127.0.0.1` only.
 - Data lives in the named volume `elasticsearch-data`.
-- The health check waits for cluster status yellow (a single node cannot place replicas,
-  so yellow is normal for indices with replicas).
+- The health check waits for cluster status yellow. A single node cannot place replicas,
+  so yellow is normal for indices with replicas.
 - Container exits at startup on Linux or WSL2? Raise the kernel limit:
   `sudo sysctl -w vm.max_map_count=262144`.
 

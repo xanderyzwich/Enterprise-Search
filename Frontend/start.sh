@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the front end image and run it (nginx) as a container, waiting until it is healthy.
+# Build the frontend image and run it (nginx) as a container, waiting until it is healthy.
 # /api is forwarded to the API container by service name. The API must already be
 # running; see run.sh.
 # Config: CONFIG_FILE (default: <repo>/config/local.env).

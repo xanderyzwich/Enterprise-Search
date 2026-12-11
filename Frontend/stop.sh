@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop the front end container.
+# Stop the frontend container.
 # Config: CONFIG_FILE (default: <repo>/config/local.env).
 set -euo pipefail
 

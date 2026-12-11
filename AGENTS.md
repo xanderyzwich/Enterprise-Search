@@ -26,7 +26,7 @@ and reasoning, not the number of optional features.
   (current: `feature/search-poc`), never directly on `main`.
 - **Clean tree before switching branches.** Never discard uncommitted changes you did
   not make.
-- **Lint before committing.** For front end changes run `npm run lint` in `Frontend/` and
+- **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
 - **No remote writes by agents.** Agents do not push, create remote branches, or run
@@ -40,7 +40,13 @@ and reasoning, not the number of optional features.
 - Write it in simplified technical English (ASD-STE100 style): short sentences (about 20
   words), one idea per sentence, active voice, imperative steps, one term for each
   concept, and no idioms. Technical nouns and verbs stay as they are.
+- The root README explains only the default run (`./run.sh`) and links to the project
+  READMEs. Other run options belong in the README of the project they affect; remote
+  stores and variables belong in `config/README.md`. Update the README in the same
+  commit as the change it describes.
 - Project READMEs can hold more detail, but use the same plain style.
+- Write "frontend" as one word, to match the `Frontend/` directory. `Requirements.md`
+  keeps the exercise's own wording ("front end").
 
 ## Data rules
 
@@ -57,8 +63,8 @@ and reasoning, not the number of optional features.
 
 | Decision | Choice | Notes |
 |---|---|---|
-| Front end | Vue 3 with Nuxt 3.21, SPA mode (`ssr: false`), npm | Exercise allows any modern framework. Nuxt 4.7 needs Node 22.22.3+ (installed: 22.12), so 3.21 for now |
-| Front end lint | ESLint 9 via `@nuxt/eslint`; Stylelint 17 with `stylelint-config-standard` and `stylelint-config-recommended-vue`; `npm run lint` | ESLint 10 and Stylelint 18 need Node 22.13 and 22.22; installed is 22.12 |
+| Frontend | Vue 3 with Nuxt 3.21, SPA mode (`ssr: false`), npm | Exercise allows any modern framework. Nuxt 4.7 needs Node 22.22.3+ (installed: 22.12), so 3.21 for now |
+| Frontend lint | ESLint 9 via `@nuxt/eslint`; Stylelint 17 with `stylelint-config-standard` and `stylelint-config-recommended-vue`; `npm run lint` | ESLint 10 and Stylelint 18 need Node 22.13 and 22.22; installed is 22.12 |
 | API address | Browser calls `/api/...`; the prefix is stripped by the Nuxt dev proxy or nginx | No API address in the build, no CORS |
 | API | Spring Boot, JPA/Hibernate | |
 | Search engine | Elasticsearch (pinned version, security off locally) | OpenSearch only as a fallback |
@@ -84,7 +90,8 @@ and reasoning, not the number of optional features.
 - `DataSources/Postgres/` container scripts and compose file; later migrations and seed data
 - `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
   mappings, synonyms
-- `config/` `local.env` (defaults) and `remote.env.example` (template)
+- `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
+  lists every variable and explains remote stores
 - `run.sh`, `stop.sh`, `compose.yaml` at the root
 
 ## Next steps (after the boilerplate PR)
@@ -98,7 +105,7 @@ Roughly in order:
 4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
 5. API endpoints: search, single SKU, facets, suggestions.
 6. Type safety end to end:
-   - Front end: add `typescript` and `vue-tsc` as direct dev dependencies and a
+   - Frontend: add `typescript` and `vue-tsc` as direct dev dependencies and a
      `typecheck` script (`nuxt typecheck`); mention it in the lint rule.
    - API types: publish an OpenAPI description from the API (springdoc, version to be
      checked for Spring Boot 4), commit it as `API/openapi.json` with a test that fails
@@ -148,7 +155,7 @@ Add one line per notable change or decision, newest last.
   profile (stores locally with security on) is deferred until the remote path works.
 - 2026-12-11: Added root `run.sh` and `stop.sh` (`--config FILE`, `--volumes`). They call
   each store's scripts and skip remote stores. Tested start and stop with `--volumes`.
-  The API and front end will be added to them as their scripts land.
+  The API and frontend will be added to them as their scripts land.
 - 2026-12-11: API reads `POSTGRES_*` and `ELASTICSEARCH_*` env vars (defaults match
   `config/local.env`); Flyway disabled in the API; `open-in-view` off; health shows
   component status. Added `API/dev.sh` (finds JDK 21+, polling recompile loop plus
@@ -170,9 +177,9 @@ Add one line per notable change or decision, newest last.
   the prefix stripped. Lint is not set up yet.
 - 2026-12-11: Added `Frontend/dev.sh` (Node version check, `npm ci` on first run, proxy to
   the API, `FRONTEND_PORT` in the config). Tested against the running API container:
-  `/api/...` reached the API and editing `app.vue` triggered an HMR update. The front end
+  `/api/...` reached the API and editing `app.vue` triggered an HMR update. The frontend
   container and nginx are the next commit.
-- 2026-12-11: Added the front end container: multi-stage Dockerfile (Node 22 build with
+- 2026-12-11: Added the frontend container: multi-stage Dockerfile (Node 22 build with
   `nuxt generate`, `nginx:alpine` run), nginx template that forwards `/api/` to
   `API_UPSTREAM` (read at container start, Docker DNS so startup order does not matter)
   and falls back to `index.html`, `Frontend/compose.yaml`, `start.sh`/`stop.sh`; root
@@ -187,10 +194,10 @@ Add one line per notable change or decision, newest last.
   the API pom. Docker group access and the Docker credentials problem are resolved on this
   machine (`~/.docker/config.json` deleted), so `sg docker` and a custom `DOCKER_CONFIG`
   are no longer needed. README setup rewritten; troubleshooting updated.
-- 2026-12-11: Added front end linting: `@nuxt/eslint` (ESLint 9, `eslint.config.mjs`) and
+- 2026-12-11: Added frontend linting: `@nuxt/eslint` (ESLint 9, `eslint.config.mjs`) and
   Stylelint 17 (`.stylelintrc.json`), `npm run lint` and `lint:fix`. Both pass on the
   existing code and were checked to fail on a deliberately bad file (since deleted).
-  `npm ci` works in the `node:22` image and with the local npm 10.9, and the front end
+  `npm ci` works in the `node:22` image and with the local npm 10.9, and the frontend
   image still builds. Known noise on Node 22.12: an engine warning for
   `eslint-visitor-keys` and an ESLint ExperimentalWarning.
 - 2026-12-11: Added the next-steps list above, including the TypeScript type-check setup and
@@ -203,3 +210,7 @@ Add one line per notable change or decision, newest last.
 - 2026-12-11: Root README rewritten for interviewers: short, simplified technical English,
   with the exercise's headings (setup, architecture, sample queries, key decisions). The
   Docker credentials note moved to `DataSources/README.md`. Added a writing-style rule.
+- 2026-12-11: Aligned the project READMEs with the plain-language style (short, active
+  sentences, bullets for lists) and wrote "frontend" as one word everywhere except
+  `Requirements.md`. Fixed `Frontend/README.md`: it said `./run.sh` could run before
+  `Frontend/dev.sh`, but that starts a frontend container on the same port.

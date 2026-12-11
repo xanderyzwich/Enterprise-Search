@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the front end locally with watch (Nuxt dev server with hot reload).
+# Run the frontend locally with watch (Nuxt dev server with hot reload).
 # Requests to /api are proxied to the API at http://localhost:$API_PORT; start the API
 # first (API/dev.sh or run.sh). Needs Node 20.19+ or 22.12+.
 #

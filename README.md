@@ -15,7 +15,7 @@ Prerequisite: Docker with Compose.
 ./run.sh
 ```
 
-This command builds and starts PostgreSQL, Elasticsearch, the API and the front end.
+This command builds and starts PostgreSQL, Elasticsearch, the API and the frontend.
 The first start builds two images and takes a few minutes. Then open
 http://localhost:3000.
 
@@ -24,7 +24,7 @@ To stop the system, run `./stop.sh`. Add `--volumes` to delete the local data.
 More run options are in the project READMEs:
 
 - [API](API/README.md): watch mode, tests, container
-- [Front end](Frontend/README.md): hot reload, lint
+- [Frontend](Frontend/README.md): hot reload, lint
 - [Data stores](DataSources/README.md): run one store, reset a store
 - [Configuration](config/README.md): remote PostgreSQL or Elasticsearch, ports
 
@@ -37,19 +37,19 @@ If the start fails:
 
 | Component | Technology | Task |
 |---|---|---|
-| Front end | Vue 3, Nuxt 3.21 (SPA mode) | Search screen |
+| Frontend | Vue 3, Nuxt 3.21 (SPA mode) | Search screen |
 | API | Spring Boot 4.2, Java 21, JPA/Hibernate | Receives search requests, queries the index, reads the records |
 | Search index | Elasticsearch 9.3 | Full-text search, facets, suggestions, highlights |
 | Database | PostgreSQL 17 | Source data for SKUs, categories, vehicles and fitment |
 
 Planned request flow:
 
-1. The front end sends a search request to the API.
+1. The frontend sends a search request to the API.
 2. The API queries Elasticsearch. Elasticsearch returns ranked SKU ids, facet counts and highlights.
 3. The API reads the full records for these ids from PostgreSQL in one query.
-4. The API returns the result to the front end.
+4. The API returns the result to the frontend.
 
-The front end never contacts Elasticsearch.
+The frontend never contacts Elasticsearch.
 
 ## Sample queries
 

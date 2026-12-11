@@ -1,6 +1,8 @@
 package com.example.partsearch.postgres;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,6 +25,17 @@ public interface SkuRepository extends JpaRepository<SkuEntity, Long> {
 			order by s.id
 			""")
 	List<SkuEntity> nextBatch(@Param("afterId") long afterId, Pageable limit);
+
+	/** SKUs with brand and category for the given ids, in no particular order. */
+	@Query("""
+			select s from SkuEntity s
+			join fetch s.brand
+			join fetch s.category
+			where s.id in :ids
+			""")
+	List<SkuEntity> findAllWithDetails(@Param("ids") Collection<Long> ids);
+
+	Optional<SkuEntity> findBySkuCode(String skuCode);
 
 	@Query("select count(s) from SkuEntity s")
 	long countAll();

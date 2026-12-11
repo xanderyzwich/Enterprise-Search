@@ -93,7 +93,8 @@ and reasoning, not the number of optional features.
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
 | Category tree | `API/src/main/resources/seed/categories.csv`: 12 groups, 81 leaf categories, two levels | Path key such as `brakes/brake-pads` |
 | Setup | Docker is the only prerequisite; one command starts everything | Document `vm.max_map_count` for Linux and WSL2 |
-| API paths | Nouns are singular when the path addresses one item, and the identifier is the last segment: `GET /api/sku/warehouse-check/{code}`. A collection result has no id: `GET /api/search` | Chosen by the user. REST convention is often `/skus/{code}/warehouse`; this keeps one rule for every endpoint |
+| Search behavior | A chosen vehicle is a strict filter: the part fits it or is universal, with no score boost. Text: a part number match beats name, then brand, category and description. One or two words must all match, more words 75% (a synonym group counts as one word). Only ACTIVE parts. Facets (category, brand, brand type, price ranges) use a post filter, so each facet leaves out its own filter. Equal scores sort by price, then id | Chosen by the user: the vehicle filter. Paging stops at 10,000 results. The prefix of a part number requires all its pieces |
+| API paths | Nouns are singular when the path addresses one item, and the identifier is the last segment: `GET /api/sku/warehouse-check/{code}`. A collection result has no id: `GET /api/search`. The frontend proxy removes `/api`, so the controllers map `/search` and `/sku/warehouse-check/{code}` | Chosen by the user. REST convention is often `/skus/{code}/warehouse`; this keeps one rule for every endpoint |
 | API package layout | Layers by role: `controller` (HTTP types), `service` (business types such as `Part`), `postgres` (read-only JPA entities and repositories), `elasticsearch` (documents, index definition, index and alias management, queries). Calls go down only | Each layer owns its types and the service maps between them. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
 | Search index | One document per SKU. `fitment` is `nested` (one object for each vehicle) so make, model and year match on the same vehicle. Stock is not indexed. Versioned index behind alias `parts`; the API builds it (`IndexService`), at startup if the alias is missing | `dynamic: strict` mapping. Synonyms apply at search time only (`synonyms.txt`). Name and part number have edge-ngram sub-fields for type-ahead. A failed rebuild deletes the new index and leaves the alias alone; an empty catalog is refused. No Spring Data Elasticsearch: the official client sits behind `PartIndex` |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
@@ -129,8 +130,12 @@ Roughly in order:
    (mapping, analyzers, synonyms), `IndexService` (batched read from Postgres, versioned index,
    count check, atomic alias switch, keeps the last two indices), startup mode
    `SEARCH_INDEX_ON_STARTUP`, `IndexServiceTests`. 50,000 SKUs index in about 9 seconds (28 MB).
-5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
-   with the search endpoint, because they need it:
+5. API endpoints: ~~search with facets, warehouse check~~ done (`SearchController`, `SkuController`,
+   `PartSearcher`, `SearchService`, 86 tests). Still open: single SKU, suggestions, alternatives. Observability
+   status: debug mode done (request JSON and `took`; no per-hit explanations); one log line for each
+   search done (plain key=value text, no request id or hydration time, not Boot structured logging);
+   metrics done (`search.requests`, `search.zero.results`, `search.stale.hits`; no hydration time);
+   index health check and `InfoContributor` NOT done. The original list:
    - Search debug mode (`?debug=true`): return the Elasticsearch query that was built, the
      `took` time and per-hit score explanations. It shows why a part ranked where it did.
    - One structured log line for each search: query text, filters, hit count, Elasticsearch
@@ -327,3 +332,13 @@ Add one line per notable change or decision, newest last.
   type-ahead work, `/readyz` is UP. Open points: the `--reindex` flag and an admin endpoint were
   not built (startup mode only); the generator is still in `src/main`; synonyms were not
   checked against every category name.
+- 2026-12-11: Built the search API: `GET /search` (text, vehicle, filters, facets, sort, paging, debug) and
+  `GET /sku/warehouse-check/{code}`. Packages: `controller` (new), `service`, `postgres`, `elasticsearch`.
+  Tests were requested with the API work: 86 in total. New ones use a shared `TestCatalog` fixture on
+  real Postgres and Elasticsearch (searcher, service with live price and stale hits, HTTP contract and
+  errors) plus unit tests for `SearchCriteria` and `IndexDefinition`. Checked by hand on the 50,000
+  SKUs through the frontend proxy: 33 to 63 ms for a vehicle search. Found by tests: 75% of two words
+  rounds down to one word, so short queries matched too much; now `2<75%`. Open points: ranking is not
+  tuned (a vehicle search lists cheap aftermarket parts before OEM parts at equal score), no relevance
+  evaluation yet, index health and info contributor not built, `/search` has no rate limit, and
+  `debug=true` is open to every caller.

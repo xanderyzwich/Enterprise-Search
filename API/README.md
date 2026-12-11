@@ -126,15 +126,14 @@ Packages are layers. Each layer has its own types, and the service maps between 
 
 | Package | Job | Types |
 |---|---|---|
-| `controller` | HTTP only: parse the request, call a service, return a response | request and response records |
-| `service` | Business logic | business types such as `Part` |
+| `controller` | HTTP only: parse the request, call a service, return a response | `SearchResponse`, `WarehouseCheckResponse` |
+| `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
 | `postgres` | Reads Postgres (JPA, read only) | `SkuEntity` and friends, `SkuRepository` |
-| `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition` |
+| `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition`, `PartSearcher` |
 | `seed` | The seed data generator (a tool) | |
 
 Calls go down: `controller`, then `service`, then `postgres` or `elasticsearch`. A store
-package never imports a service. There is no `controller` package yet. It comes with the
-search endpoint.
+package never imports a service.
 
 ## Search index
 
@@ -146,5 +145,63 @@ a `PartDocument`, and writes them to a new versioned index. Then it moves the al
 at startup: `if-missing` (default), `always` or `never`. If the build fails, the API logs the
 error and keeps running.
 
-Status: the API runs in watch mode and as a container, and it builds the search index.
-It has no search endpoint yet.
+## Endpoints
+
+The browser calls these under `/api`. The frontend proxy removes `/api`, so the API itself
+serves the paths below. Nouns are singular for one item, and the identifier comes last.
+
+| Path | Purpose |
+|---|---|
+| `GET /search` | Search and facets |
+| `GET /sku/warehouse-check/{code}` | Warehouse count of one part, loaded when the shopper asks |
+
+`GET /search` parameters (all optional):
+
+| Parameter | Meaning |
+|---|---|
+| `q` | Words, a part number, or the start of a part number |
+| `make`, `model`, `year`, `engine` | The vehicle. A part must fit it, or be universal. Give any of them |
+| `category`, `brand`, `brandType` | Filters. Repeat a parameter to allow several values (OR). `brandType` is `OEM` or `AFTERMARKET` |
+| `minPrice`, `maxPrice` | Price range |
+| `sort` | `relevance` (default), `price-asc` or `price-desc` |
+| `page`, `pageSize` | Page 1 is the first. `pageSize` is 1 to 100 (default 24). Results after position 10,000 cannot be paged |
+| `debug` | `true` adds the Elasticsearch request and its time to the response |
+
+The response has `total`, `page`, `pageSize`, `items` and `facets` (`category`, `brand`,
+`brand_type`, `price`). Each item has the part number, name, brand, brand type, category,
+price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a description
+`snippet` and `interchangeGroupId`. Price and stock come from Postgres, not from the index.
+
+A facet counts its values without its own filter, so choosing one brand still shows the
+other brands. Wrong input gives status 400 with a problem-details body. An unknown part gives 404.
+
+```bash
+curl 'localhost:8080/search?q=brake+pads&make=Honda&model=Civic&year=2015'
+curl 'localhost:8080/search?q=hon-bp&brandType=OEM&sort=price-asc&debug=true'
+curl 'localhost:8080/sku/warehouse-check/HON-BP-10001'
+```
+
+## How search ranks
+
+- A vehicle is a filter, not a score. Universal parts always pass it.
+- Only active parts are searched.
+- A part number match ranks above name matches, and name matches rank above brand, category
+  and description matches.
+- One or two words must all match. With more words, 75% must match. A synonym group such
+  as "brake pad, brake shoe" counts as one word.
+- Equal scores sort by price, then id, so the order does not change between calls.
+
+## Observing a search
+
+- `debug=true` returns the Elasticsearch request.
+- Each search writes one log line with the text, vehicle, filters, hit count and times.
+- Metrics on the management port: `search.requests` (a timer), `search.zero.results` and
+  `search.stale.hits` (hits that are in the index but not in Postgres).
+
+```bash
+curl localhost:8081/actuator/metrics/search.requests
+docker logs enterprise-search-api-1 2>&1 | grep 'search q='
+```
+
+Status: the API runs in watch mode and as a container, builds the search index and serves
+search. Not built: suggestions, a single-SKU endpoint, and the index health check.

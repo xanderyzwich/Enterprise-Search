@@ -25,7 +25,10 @@ export CONFIG_FILE="$(cd "$(dirname "$config")" && pwd)/$(basename "$config")"
 echo "Config: $CONFIG_FILE"
 
 # Starts Postgres, creates the schema and loads the catalog (a remote database is left alone).
-"$root/DataSources/Postgres/setup.sh"
+"$root/DataSources/Postgres/setup.sh" || {
+  echo "run.sh: stopped, because the Postgres setup failed. Nothing else was started." >&2
+  exit 1
+}
 "$root/DataSources/Elasticsearch/start.sh"
 
 if [[ "$dev" == 1 ]]; then

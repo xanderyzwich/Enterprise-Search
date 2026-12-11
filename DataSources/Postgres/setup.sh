@@ -30,11 +30,16 @@ fi
 
 echo "Postgres: setting up the local database (3 steps)"
 
+# Say what failed, as the last thing the user reads (the failed step's output is above it).
+step="starting the container"
+trap 'rc=$?; if (( rc != 0 )); then echo; echo "Postgres: setup FAILED while ${step}. The output of that step is above."; echo "          Fix the problem and run DataSources/Postgres/setup.sh again."; fi' EXIT
+
 # ---- 1. Container
 progress_run "[1/3] Starting Postgres" "$here/start.sh"
 progress_ok "[1/3] Postgres is running" "(port ${POSTGRES_PORT})"
 
 # ---- 2. Schema
+step="creating the schema"
 hint=""
 if ! docker image inspect flyway/flyway:12.11.0 >/dev/null 2>&1; then
   hint=" (first run: downloading the migration tool)"
@@ -48,6 +53,7 @@ fi
 progress_ok "[2/3] Schema is ready" "$detail"
 
 # ---- 3. Data
+step="loading the catalog"
 load_args=(--if-empty)
 (( reload )) && load_args=()
 total="$(grep -c '^\\echo LOAD ' "$here/seed/load.sql")"

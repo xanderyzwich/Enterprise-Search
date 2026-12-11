@@ -23,7 +23,9 @@ Postgres: setting up the local database (3 steps)
 - Without a terminal (CI, a log file), it prints plain lines with no control characters.
 - The first run downloads two images (Postgres and the migration tool), so a step can take
   a few minutes. The spinner keeps running during the download.
-- If a step fails, the script stops, shows the output of that step and exits with an error.
+- If a step fails, the script stops and shows the output of that step. The last lines say
+  which step failed (`setup FAILED while creating the schema`) and what to do. The exit code
+  is 1. `./run.sh` then adds that it stopped and started nothing else.
 - It skips the load when SKUs are already there. Use `--reload` to load again.
 - In remote mode it does nothing. Use `migrate.sh` and `load.sh` for a remote database.
 

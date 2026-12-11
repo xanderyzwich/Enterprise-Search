@@ -1,0 +1,82 @@
+path,archetype,noun,price_min,price_max,universal,engine_specific,stock
+brakes/brake-pads,friction,Brake Pads,25,90,false,false,2
+brakes/brake-rotors,friction,Brake Rotor,35,160,false,false,1
+brakes/brake-calipers,chassis,Brake Caliper,60,220,false,false,0
+brakes/brake-drums,friction,Brake Drum,40,120,false,false,0
+brakes/brake-shoes,friction,Brake Shoes,20,70,false,false,1
+brakes/brake-hoses,chassis,Brake Hose,12,45,false,false,1
+brakes/brake-fluid,fluid,Brake Fluid,6,20,true,false,2
+brakes/brake-hardware-kits,friction,Brake Hardware Kit,8,30,false,false,1
+engine/spark-plugs,wear,Spark Plug,4,18,false,true,2
+engine/ignition-coils,electrical,Ignition Coil,30,120,false,true,1
+engine/timing-belts,wear,Timing Belt,35,140,false,true,1
+engine/drive-belts,wear,Drive Belt,15,60,false,false,1
+engine/gaskets-and-seals,wear,Gasket Set,8,80,false,true,1
+engine/engine-mounts,chassis,Engine Mount,25,110,false,false,0
+engine/oxygen-sensors,electrical,Oxygen Sensor,25,140,false,true,1
+engine/fuel-pumps,electrical,Fuel Pump,60,260,false,true,0
+filters/oil-filters,filter,Oil Filter,5,20,false,true,2
+filters/air-filters,filter,Air Filter,10,40,false,false,2
+filters/cabin-air-filters,filter,Cabin Air Filter,10,35,false,false,2
+filters/fuel-filters,filter,Fuel Filter,10,50,false,true,1
+filters/transmission-filters,filter,Transmission Filter,12,45,false,true,0
+electrical/alternators,electrical,Alternator,90,320,false,true,0
+electrical/starters,electrical,Starter Motor,80,280,false,true,0
+electrical/ignition-switches,electrical,Ignition Switch,25,110,false,false,0
+electrical/relays,electrical,Relay,6,30,false,false,1
+electrical/fuses,electrical,Fuse Assortment,3,15,true,false,2
+electrical/wiring-harnesses,electrical,Wiring Harness,40,200,false,false,0
+batteries/car-batteries,electrical,Car Battery,90,240,false,false,1
+batteries/battery-cables,electrical,Battery Cable,12,60,true,false,1
+batteries/battery-terminals,electrical,Battery Terminal,4,20,true,false,1
+batteries/battery-chargers,electrical,Battery Charger,25,120,true,false,1
+batteries/jump-starters,electrical,Jump Starter,60,220,true,false,0
+lighting/headlight-bulbs,lighting,Headlight Bulb,8,60,false,false,2
+lighting/headlight-assemblies,lighting,Headlight Assembly,70,320,false,false,0
+lighting/tail-lights,lighting,Tail Light,40,220,false,false,0
+lighting/fog-lights,lighting,Fog Light,30,150,false,false,0
+lighting/turn-signal-bulbs,lighting,Turn Signal Bulb,4,15,false,false,2
+lighting/interior-bulbs,lighting,Interior Bulb,3,12,true,false,2
+cooling/radiators,chassis,Radiator,90,380,false,false,0
+cooling/water-pumps,chassis,Water Pump,30,150,false,true,1
+cooling/thermostats,chassis,Thermostat,8,40,false,true,1
+cooling/radiator-hoses,chassis,Radiator Hose,12,60,false,false,1
+cooling/coolant-and-antifreeze,fluid,Coolant,12,35,true,false,2
+cooling/cooling-fans,chassis,Cooling Fan,50,220,false,false,0
+cooling/radiator-caps,chassis,Radiator Cap,5,18,false,false,1
+cooling/overflow-tanks,chassis,Overflow Tank,20,80,false,false,0
+suspension/shocks-and-struts,chassis,Shock Absorber,45,220,false,false,1
+suspension/control-arms,chassis,Control Arm,40,190,false,false,0
+suspension/ball-joints,chassis,Ball Joint,15,80,false,false,1
+suspension/tie-rod-ends,chassis,Tie Rod End,12,60,false,false,1
+suspension/sway-bar-links,chassis,Sway Bar Link,10,45,false,false,1
+suspension/coil-springs,chassis,Coil Spring,40,160,false,false,0
+suspension/wheel-bearings,chassis,Wheel Bearing,25,130,false,false,1
+suspension/bushings,chassis,Bushing Kit,8,60,false,false,1
+exhaust/mufflers,chassis,Muffler,45,210,false,false,0
+exhaust/catalytic-converters,chassis,Catalytic Converter,120,650,false,true,0
+exhaust/exhaust-pipes,chassis,Exhaust Pipe,35,190,false,false,0
+exhaust/exhaust-gaskets,chassis,Exhaust Gasket,5,30,false,false,1
+exhaust/exhaust-manifolds,chassis,Exhaust Manifold,80,380,false,true,0
+exhaust/flex-pipes,chassis,Flex Pipe,25,90,false,false,0
+exhaust/exhaust-hangers,chassis,Exhaust Hanger,5,25,false,false,1
+oil-and-fluids/motor-oil,fluid,Motor Oil,20,45,true,false,2
+oil-and-fluids/synthetic-oil,fluid,Synthetic Motor Oil,28,65,true,false,2
+oil-and-fluids/transmission-fluid,fluid,Transmission Fluid,10,40,true,false,2
+oil-and-fluids/gear-oil,fluid,Gear Oil,10,35,true,false,1
+oil-and-fluids/power-steering-fluid,fluid,Power Steering Fluid,7,20,true,false,1
+oil-and-fluids/fuel-additives,fluid,Fuel Additive,6,18,true,false,2
+oil-and-fluids/grease,fluid,Grease,5,20,true,false,1
+wipers/wiper-blades,wiper,Wiper Blade,8,35,false,false,2
+wipers/wiper-arms,wiper,Wiper Arm,10,45,false,false,1
+wipers/washer-pumps,chassis,Washer Pump,12,50,false,false,1
+wipers/washer-fluid,fluid,Washer Fluid,3,10,true,false,2
+wipers/wiper-motors,electrical,Wiper Motor,45,190,false,false,0
+accessories/floor-mats,accessory,Floor Mats,25,120,true,false,1
+accessories/seat-covers,accessory,Seat Covers,30,150,true,false,1
+accessories/cargo-liners,accessory,Cargo Liner,30,130,true,false,1
+accessories/phone-mounts,accessory,Phone Mount,8,40,true,false,2
+accessories/tire-gauges,accessory,Tire Gauge,5,25,true,false,2
+accessories/car-covers,accessory,Car Cover,35,140,true,false,0
+accessories/tow-straps,accessory,Tow Strap,10,45,true,false,1
+accessories/air-fresheners,accessory,Air Freshener,2,9,true,false,2

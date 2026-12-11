@@ -3,9 +3,9 @@
 A product search proof of concept for 50,000 auto-part SKUs. All data is synthetic.
 The exercise text is in [Requirements.md](Requirements.md).
 
-**Status:** The project set-up is complete. One command starts the system, and all
-components report healthy. The catalog data, the search endpoints and the search screen
-are not built yet.
+**Status:** The project set-up and the catalog data are complete. One command starts the system,
+creates the schema and loads 50,000 synthetic SKUs. The Elasticsearch index, the search
+endpoints and the search screen are not built yet.
 
 ## Setup instructions
 
@@ -74,8 +74,9 @@ Decisions marked *planned* are not built yet.
   API address, and there is no CORS set-up.
 - **Real databases in tests.** The API tests use Testcontainers with Elasticsearch and
   PostgreSQL. They do not use mocks.
-- **Fixed synthetic data (planned).** A seeded generator makes the catalog. The output is committed,
-  so every run uses the same data.
+- **Fixed synthetic data.** A seeded generator makes the catalog: 50,000 SKUs in groups of one
+  OEM part and its aftermarket alternatives, with vehicle fitment and stock. The output is
+  committed, so every run uses the same data.
 - **Relevance before features (planned).** The exercise rates search relevance above the number of
   features. The relevance test measures the ranking.
 

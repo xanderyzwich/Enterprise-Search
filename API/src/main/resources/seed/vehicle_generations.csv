@@ -1,0 +1,96 @@
+make,model,generation,year_from,year_to,engines
+Toyota,Camry,XV40,2010,2011,2.5L I4;3.5L V6
+Toyota,Camry,XV50,2012,2017,2.5L I4;3.5L V6
+Toyota,Camry,XV70,2018,2024,2.5L I4;3.5L V6
+Toyota,Corolla,E140,2010,2013,1.8L I4
+Toyota,Corolla,E170,2014,2019,1.8L I4
+Toyota,Corolla,E210,2020,2024,1.8L I4;2.0L I4
+Toyota,RAV4,XA30,2010,2012,2.5L I4;3.5L V6
+Toyota,RAV4,XA40,2013,2018,2.5L I4
+Toyota,RAV4,XA50,2019,2024,2.5L I4
+Toyota,Tacoma,N220,2010,2015,2.7L I4;4.0L V6
+Toyota,Tacoma,N300,2016,2023,2.7L I4;3.5L V6
+Toyota,Tacoma,N400,2024,2024,2.4L I4 Turbo
+Honda,Civic,FA,2010,2011,1.8L I4
+Honda,Civic,FB,2012,2015,1.8L I4;2.4L I4
+Honda,Civic,FC,2016,2021,2.0L I4;1.5L I4 Turbo
+Honda,Civic,FE,2022,2024,2.0L I4;1.5L I4 Turbo
+Honda,Accord,CP,2010,2012,2.4L I4;3.5L V6
+Honda,Accord,CR,2013,2017,2.4L I4;3.5L V6
+Honda,Accord,CV,2018,2022,1.5L I4 Turbo;2.0L I4 Turbo
+Honda,Accord,CY,2023,2024,1.5L I4 Turbo
+Honda,CR-V,RE,2010,2011,2.4L I4
+Honda,CR-V,RM,2012,2016,2.4L I4
+Honda,CR-V,RW,2017,2022,2.4L I4;1.5L I4 Turbo
+Honda,CR-V,RS,2023,2024,1.5L I4 Turbo
+Honda,Pilot,YF4,2010,2015,3.5L V6
+Honda,Pilot,YF6,2016,2022,3.5L V6
+Honda,Pilot,YG1,2023,2024,3.5L V6
+Ford,F-150,P415,2010,2014,3.7L V6;5.0L V8;3.5L V6 EcoBoost
+Ford,F-150,P552,2015,2020,2.7L V6 EcoBoost;5.0L V8;3.5L V6 EcoBoost
+Ford,F-150,P702,2021,2024,2.7L V6 EcoBoost;5.0L V8;3.5L V6 EcoBoost
+Ford,Mustang,S197,2010,2014,3.7L V6;5.0L V8
+Ford,Mustang,S550,2015,2023,2.3L I4 EcoBoost;5.0L V8
+Ford,Mustang,S650,2024,2024,2.3L I4 EcoBoost;5.0L V8
+Ford,Explorer,U502,2011,2019,3.5L V6;2.0L I4 EcoBoost
+Ford,Explorer,U625,2020,2024,2.3L I4 EcoBoost;3.0L V6 EcoBoost
+Ford,Escape,C520,2010,2012,2.5L I4;3.0L V6
+Ford,Escape,C520B,2013,2019,2.5L I4;1.6L I4 EcoBoost
+Ford,Escape,CX482,2020,2024,1.5L I3 EcoBoost;2.5L I4
+Chevrolet,Silverado 1500,GMT900,2010,2013,4.8L V8;5.3L V8
+Chevrolet,Silverado 1500,K2XX,2014,2018,4.3L V6;5.3L V8
+Chevrolet,Silverado 1500,T1XX,2019,2023,5.3L V8;6.2L V8
+Chevrolet,Silverado 1500,T2XX,2024,2024,2.7L I4 Turbo;5.3L V8
+Chevrolet,Malibu,E2XX,2010,2012,2.4L I4;3.6L V6
+Chevrolet,Malibu,E2XXB,2013,2015,2.5L I4
+Chevrolet,Malibu,E2XXC,2016,2024,1.5L I4 Turbo;2.0L I4 Turbo
+Chevrolet,Equinox,GMT2XX,2010,2017,2.4L I4;3.6L V6
+Chevrolet,Equinox,D2UX,2018,2024,1.5L I4 Turbo;2.0L I4 Turbo
+Chevrolet,Tahoe,GMT900,2010,2014,5.3L V8
+Chevrolet,Tahoe,K2XX,2015,2020,5.3L V8;6.2L V8
+Chevrolet,Tahoe,T1XX,2021,2024,5.3L V8;6.2L V8
+Nissan,Altima,L32,2010,2012,2.5L I4;3.5L V6
+Nissan,Altima,L33,2013,2018,2.5L I4;3.5L V6
+Nissan,Altima,L34,2019,2024,2.5L I4;2.0L I4 Turbo
+Nissan,Rogue,S35,2010,2013,2.5L I4
+Nissan,Rogue,T32,2014,2020,2.5L I4
+Nissan,Rogue,T33,2021,2024,1.5L I3 Turbo
+Nissan,Sentra,B16,2010,2012,2.0L I4
+Nissan,Sentra,B17,2013,2019,1.8L I4
+Nissan,Sentra,B18,2020,2024,2.0L I4
+Nissan,Frontier,D40,2010,2021,2.5L I4;4.0L V6
+Nissan,Frontier,D41,2022,2024,3.8L V6
+Subaru,Outback,BR,2010,2014,2.5L H4;3.6L H6
+Subaru,Outback,BS,2015,2019,2.5L H4;3.6L H6
+Subaru,Outback,BT,2020,2024,2.5L H4;2.4L H4 Turbo
+Subaru,Forester,SH,2010,2013,2.5L H4
+Subaru,Forester,SJ,2014,2018,2.5L H4;2.0L H4 Turbo
+Subaru,Forester,SK,2019,2024,2.5L H4
+Subaru,Impreza,GH,2010,2011,2.5L H4
+Subaru,Impreza,GJ,2012,2016,2.0L H4
+Subaru,Impreza,GK,2017,2024,2.0L H4
+Subaru,Crosstrek,GP,2013,2017,2.0L H4
+Subaru,Crosstrek,GT,2018,2023,2.0L H4;2.5L H4
+Subaru,Crosstrek,GU,2024,2024,2.0L H4;2.5L H4
+Jeep,Wrangler,JK,2010,2017,3.8L V6;3.6L V6
+Jeep,Wrangler,JL,2018,2024,3.6L V6;2.0L I4 Turbo
+Jeep,Grand Cherokee,WK,2010,2010,3.7L V6;5.7L V8
+Jeep,Grand Cherokee,WK2,2011,2021,3.6L V6;5.7L V8
+Jeep,Grand Cherokee,WL,2022,2024,3.6L V6;5.7L V8
+Jeep,Cherokee,KL,2014,2023,2.4L I4;3.2L V6
+Jeep,Compass,MK,2011,2016,2.0L I4;2.4L I4
+Jeep,Compass,MP,2017,2024,2.4L I4;2.0L I4 Turbo
+Hyundai,Elantra,HD,2010,2010,2.0L I4
+Hyundai,Elantra,MD,2011,2016,1.8L I4
+Hyundai,Elantra,AD,2017,2020,2.0L I4
+Hyundai,Elantra,CN7,2021,2024,2.0L I4
+Hyundai,Sonata,YF,2010,2014,2.4L I4;2.0L I4 Turbo
+Hyundai,Sonata,LF,2015,2019,2.4L I4;2.0L I4 Turbo
+Hyundai,Sonata,DN8,2020,2024,2.5L I4;1.6L I4 Turbo
+Hyundai,Tucson,LM,2010,2015,2.0L I4;2.4L I4
+Hyundai,Tucson,TL,2016,2021,2.0L I4;1.6L I4 Turbo
+Hyundai,Tucson,NX4,2022,2024,2.5L I4
+Hyundai,Santa Fe,CM,2010,2012,2.4L I4;3.5L V6
+Hyundai,Santa Fe,DM,2013,2018,2.4L I4;3.3L V6
+Hyundai,Santa Fe,TM,2019,2023,2.4L I4;2.0L I4 Turbo
+Hyundai,Santa Fe,MX5,2024,2024,2.5L I4

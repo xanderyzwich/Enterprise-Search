@@ -1,15 +1,19 @@
 name: API
 
-# Runs only when the API or this workflow changes.
+# Runs only when the API, the database migrations or seed data (the tests read them) or this workflow change.
 on:
   pull_request:
     paths:
       - "API/**"
+      - "DataSources/Postgres/migrations/**"
+      - "DataSources/Postgres/seed/**"
       - ".github/workflows/api.yml"
   push:
     branches: [main]
     paths:
       - "API/**"
+      - "DataSources/Postgres/migrations/**"
+      - "DataSources/Postgres/seed/**"
       - ".github/workflows/api.yml"
 
 # Cancel an older run of the same branch when a new commit arrives.

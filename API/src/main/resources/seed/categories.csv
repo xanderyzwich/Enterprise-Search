@@ -1,0 +1,94 @@
+path,name
+brakes,Brakes
+brakes/brake-pads,Brake Pads
+brakes/brake-rotors,Brake Rotors
+brakes/brake-calipers,Brake Calipers
+brakes/brake-drums,Brake Drums
+brakes/brake-shoes,Brake Shoes
+brakes/brake-hoses,Brake Hoses
+brakes/brake-fluid,Brake Fluid
+brakes/brake-hardware-kits,Brake Hardware Kits
+engine,Engine
+engine/spark-plugs,Spark Plugs
+engine/ignition-coils,Ignition Coils
+engine/timing-belts,Timing Belts
+engine/drive-belts,Drive Belts
+engine/gaskets-and-seals,Gaskets and Seals
+engine/engine-mounts,Engine Mounts
+engine/oxygen-sensors,Oxygen Sensors
+engine/fuel-pumps,Fuel Pumps
+filters,Filters
+filters/oil-filters,Oil Filters
+filters/air-filters,Air Filters
+filters/cabin-air-filters,Cabin Air Filters
+filters/fuel-filters,Fuel Filters
+filters/transmission-filters,Transmission Filters
+electrical,Electrical
+electrical/alternators,Alternators
+electrical/starters,Starters
+electrical/ignition-switches,Ignition Switches
+electrical/relays,Relays
+electrical/fuses,Fuses
+electrical/wiring-harnesses,Wiring Harnesses
+batteries,Batteries and Charging
+batteries/car-batteries,Car Batteries
+batteries/battery-cables,Battery Cables
+batteries/battery-terminals,Battery Terminals
+batteries/battery-chargers,Battery Chargers
+batteries/jump-starters,Jump Starters
+lighting,Lighting
+lighting/headlight-bulbs,Headlight Bulbs
+lighting/headlight-assemblies,Headlight Assemblies
+lighting/tail-lights,Tail Lights
+lighting/fog-lights,Fog Lights
+lighting/turn-signal-bulbs,Turn Signal Bulbs
+lighting/interior-bulbs,Interior Bulbs
+cooling,Cooling
+cooling/radiators,Radiators
+cooling/water-pumps,Water Pumps
+cooling/thermostats,Thermostats
+cooling/radiator-hoses,Radiator Hoses
+cooling/coolant-and-antifreeze,Coolant and Antifreeze
+cooling/cooling-fans,Cooling Fans
+cooling/radiator-caps,Radiator Caps
+cooling/overflow-tanks,Overflow Tanks
+suspension,Suspension and Steering
+suspension/shocks-and-struts,Shocks and Struts
+suspension/control-arms,Control Arms
+suspension/ball-joints,Ball Joints
+suspension/tie-rod-ends,Tie Rod Ends
+suspension/sway-bar-links,Sway Bar Links
+suspension/coil-springs,Coil Springs
+suspension/wheel-bearings,Wheel Bearings
+suspension/bushings,Bushings
+exhaust,Exhaust
+exhaust/mufflers,Mufflers
+exhaust/catalytic-converters,Catalytic Converters
+exhaust/exhaust-pipes,Exhaust Pipes
+exhaust/exhaust-gaskets,Exhaust Gaskets
+exhaust/exhaust-manifolds,Exhaust Manifolds
+exhaust/flex-pipes,Flex Pipes
+exhaust/exhaust-hangers,Exhaust Hangers
+oil-and-fluids,Oil and Fluids
+oil-and-fluids/motor-oil,Motor Oil
+oil-and-fluids/synthetic-oil,Synthetic Oil
+oil-and-fluids/transmission-fluid,Transmission Fluid
+oil-and-fluids/gear-oil,Gear Oil
+oil-and-fluids/power-steering-fluid,Power Steering Fluid
+oil-and-fluids/fuel-additives,Fuel Additives
+oil-and-fluids/grease,Grease
+wipers,Wipers and Washers
+wipers/wiper-blades,Wiper Blades
+wipers/wiper-arms,Wiper Arms
+wipers/washer-pumps,Washer Pumps
+wipers/washer-fluid,Washer Fluid
+wipers/wiper-motors,Wiper Motors
+accessories,Accessories
+accessories/floor-mats,Floor Mats
+accessories/seat-covers,Seat Covers
+accessories/cargo-liners,Cargo Liners
+accessories/phone-mounts,Phone Mounts
+accessories/tire-gauges,Tire Gauges
+accessories/car-covers,Car Covers
+accessories/tow-straps,Tow Straps
+accessories/air-fresheners,Air Fresheners

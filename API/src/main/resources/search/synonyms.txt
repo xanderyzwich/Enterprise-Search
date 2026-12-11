@@ -1,0 +1,14 @@
+# One rule for each line. Terms before => are replaced; a plain list means "all mean the same".
+# Lower case. Keep it to terms a shopper really uses for the same part.
+brake pad, brake pads, brake shoe
+rotor, brake rotor, brake disc, brake disk
+alternator, generator
+wiper blade, wiper, windshield wiper
+spark plug, sparkplug
+motor oil, engine oil
+air filter, engine air filter
+headlight, head lamp, headlamp
+tail light, taillight, tail lamp
+shock, shock absorber, strut
+ac, a/c, air conditioning
+battery, car battery

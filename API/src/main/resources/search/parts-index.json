@@ -1,0 +1,84 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "filter": {
+        "english_stop": { "type": "stop", "stopwords": "_english_" },
+        "english_stemmer": { "type": "stemmer", "language": "light_english" },
+        "part_synonyms": { "type": "synonym_graph", "synonyms": __SYNONYMS__ },
+        "prefix_2_15": { "type": "edge_ngram", "min_gram": 2, "max_gram": 15 }
+      },
+      "analyzer": {
+        "part_text": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "english_stop", "english_stemmer"]
+        },
+        "part_text_search": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "part_synonyms", "english_stop", "english_stemmer"]
+        },
+        "prefix_index": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "prefix_2_15"]
+        },
+        "prefix_search": {
+          "tokenizer": "standard",
+          "filter": ["lowercase"]
+        }
+      },
+      "normalizer": {
+        "lowercase_keyword": { "type": "custom", "filter": ["lowercase"] }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": { "type": "long" },
+      "sku_code": {
+        "type": "keyword",
+        "normalizer": "lowercase_keyword",
+        "fields": {
+          "prefix": { "type": "text", "analyzer": "prefix_index", "search_analyzer": "prefix_search" }
+        }
+      },
+      "name": {
+        "type": "text",
+        "analyzer": "part_text",
+        "search_analyzer": "part_text_search",
+        "fields": {
+          "prefix": { "type": "text", "analyzer": "prefix_index", "search_analyzer": "prefix_search" }
+        }
+      },
+      "description": { "type": "text", "analyzer": "part_text", "search_analyzer": "part_text_search" },
+      "brand": {
+        "type": "keyword",
+        "fields": { "text": { "type": "text", "analyzer": "part_text" } }
+      },
+      "brand_type": { "type": "keyword" },
+      "category": {
+        "type": "keyword",
+        "fields": { "text": { "type": "text", "analyzer": "part_text", "search_analyzer": "part_text_search" } }
+      },
+      "category_path": { "type": "keyword" },
+      "category_group": { "type": "keyword" },
+      "attributes": { "type": "flattened" },
+      "attributes_text": { "type": "text", "analyzer": "part_text" },
+      "price": { "type": "scaled_float", "scaling_factor": 100 },
+      "status": { "type": "keyword" },
+      "universal": { "type": "boolean" },
+      "interchange_group_id": { "type": "long" },
+      "fitment": {
+        "type": "nested",
+        "properties": {
+          "make": { "type": "keyword" },
+          "model": { "type": "keyword" },
+          "generation": { "type": "keyword" },
+          "year": { "type": "short" },
+          "engine": { "type": "keyword" }
+        }
+      }
+    }
+  }
+}

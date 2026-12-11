@@ -19,6 +19,7 @@ environment variable; the default is [local.env](local.env).
 | `POSTGRES_MIGRATE_USER`, `POSTGRES_MIGRATE_PASSWORD` | The account that applies the schema migrations. It needs rights to change the schema. The API account does not. Locally both are the container user. |
 | `ELASTICSEARCH_URI` | Elasticsearch address. In local mode the container's published port is taken from it. |
 | `ELASTICSEARCH_API_KEY` | API key for a remote cluster (empty locally). |
+| `SEARCH_INDEX_ON_STARTUP` | When the API builds the search index at startup: `if-missing` (default), `always` or `never`. |
 | `ELASTICSEARCH_JAVA_OPTS` | JVM options for the local container (heap size). |
 | `API_PORT`, `API_MANAGEMENT_PORT`, `FRONTEND_PORT` | Ports on your machine for the API, the API management port (metrics, health details) and the frontend. |
 

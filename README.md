@@ -3,37 +3,48 @@
 A proof-of-concept product search over a synthetic catalog of 50,000 unique SKUs
 (auto parts). See [Requirements.md](Requirements.md) for the exercise requirements.
 
-> Status: skeleton. Sections marked _TODO_ are filled in as the project is built.
+> Status: design settled, implementation not started. Architecture and decisions below
+> describe the plan. Sections marked _TODO_ are filled in as the project is built.
 
 All data is synthetic. No real company data, names or part numbers are used.
 
 ## Setup instructions
 
-_TODO: prerequisites, one-command start, seeding, running tests._
+_TODO: filled in once the Compose stack exists._ The goal is that Docker is the only
+prerequisite and one command starts everything from a clean clone.
 
 ```bash
-# Example shape (to be confirmed):
+# Planned shape:
 # docker compose up
 ```
 
-- Prerequisites: _TODO_
+- Prerequisites: Docker and Docker Compose
 - Start everything: _TODO_
-- Seed the catalog: _TODO_
+- Seed data: loaded automatically from committed data files on first start
 - Run tests: _TODO_
-- Configuration (environment variables): _TODO_
+- Configuration (environment variables): _TODO_ (defaults provided in `.env.example`)
+- Troubleshooting: Elasticsearch on Linux and WSL2 needs `vm.max_map_count` of at
+  least 262144 _(TODO: confirm and document the exact fix)_
 
 ## Architecture
 
-_TODO: diagram and a few lines per tier._
-
 | Tier | Technology | Responsibility |
 |---|---|---|
-| Front end | _TODO_ | Search UI, results, filters |
-| Middleware | _TODO_ | REST API: accepts search requests, queries the back end, returns results |
-| Search index | _TODO_ | Full-text search, facets, suggestions |
-| Database | _TODO_ | System of record for SKU data |
+| Front end | Vue 3 with Nuxt (SPA mode) | Search UI, results, filters, vehicle selector |
+| Middleware | Spring Boot REST API (JPA/Hibernate) | Accepts search requests, queries the index, hydrates results from the database |
+| Search index | Elasticsearch | Full-text search, facets, suggestions, highlighting |
+| Database | PostgreSQL | System of record for SKUs, categories, vehicles and fitment |
 
-Request flow: _TODO_
+Request flow (planned):
+
+1. The SPA sends a search request (text, filters, selected vehicle, sort, page) to the API.
+2. The API builds an Elasticsearch query and receives ranked SKU ids, facet counts and
+   highlights.
+3. The API loads the full records for that page of ids from PostgreSQL in one batched
+   query, keeps the search order, and skips any id no longer in the database.
+4. The API returns the combined result to the SPA.
+
+The SPA never talks to Elasticsearch directly.
 
 ## Sample queries
 
@@ -45,12 +56,36 @@ _TODO: queries that demonstrate relevance, with what each should show._
 
 ## Key technical decisions
 
-_TODO: one short entry per decision, with the alternative considered and why._
-
-- Search engine: _TODO_
-- Index versus system of record: _TODO_
-- Relevance tuning: _TODO_
-- Data generation: _TODO_
+- **Elasticsearch plus PostgreSQL, not Elasticsearch alone.** The index is derived data
+  and can be rebuilt from the database. Elasticsearch is not designed as a system of
+  record: no multi-document transactions, eventual consistency, and mapping changes
+  require a reindex. Keeping PostgreSQL as the source of truth also gives a natural
+  place for JPA/Hibernate.
+- **Search returns ids; the database supplies detail.** Price-like and frequently
+  changing fields stay fresh, and the index holds only what search, facets and the
+  result list need. Cost: one extra batched query per page, and the index can lag the
+  database slightly.
+- **Versioned indices behind an alias.** A new index is built and the alias is swapped,
+  so rebuilding the index causes no downtime. The same indexer is used for seeding and
+  for reindexing.
+- **Real PostgreSQL in Docker Compose** rather than an embedded database, so the
+  dialect matches what a production deployment would use. Schema is managed with Flyway.
+- **Official Elasticsearch Java client** (planned), for explicit control over the query
+  DSL during relevance tuning. _TODO: confirm._
+- **Nuxt in SPA mode.** Familiar tooling, built on Vite, and the exercise allows any
+  modern framework.
+- **Fitment as vehicle ids.** Each SKU stores the vehicle configurations it fits.
+  Storing year, make and model as separate arrays would lose the pairing and produce
+  false matches. A fixed vehicle set is used, and fitment follows vehicle generations.
+- **Hierarchical categories.** Each SKU stores its full category path so facets can
+  drill down level by level.
+- **Seed data is generated once and committed.** The generator lives in this repository
+  and is deterministic (fixed seed, no random ids or timestamps). Its output is
+  committed as gzipped data files, and a test checks that regenerating produces the same
+  data. A clean clone loads the files instead of generating them.
+- **Relevance over feature count.** The exercise weights relevance, architecture and
+  reasoning above the number of features. A small query set with expected top results
+  will be used to measure ranking.
 
 ## Trade-offs and what was cut
 
@@ -58,7 +93,9 @@ _TODO_
 
 ## Search relevance evaluation
 
-_TODO: how relevance was measured (query set, expected results, rank reported)._
+Planned: about 20 queries with the SKUs expected near the top (including a part number,
+a misspelling and a vehicle-specific query), run by a script that reports the rank of
+each expected result. _TODO: results._
 
 ## Moving to Google Cloud (optional)
 

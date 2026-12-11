@@ -1,7 +1,6 @@
 package com.example.partsearch.elasticsearch;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -9,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.aggregations.Aggregation;
@@ -56,7 +56,16 @@ public class PartSearcher {
 			response = client.search(request, Void.class);
 		}
 		catch (IOException e) {
-			throw new UncheckedIOException("Elasticsearch search failed: " + e.getMessage(), e);
+			throw new IndexUnavailableException("Elasticsearch cannot be reached: " + e.getMessage(), e);
+		}
+		catch (ElasticsearchException e) {
+			// Down or overloaded (5xx, 429) or no index yet (404): retry can work. Anything else
+			// (such as 400 for a rejected query) is our bug and must stay a plain error.
+			if (e.status() >= 500 || e.status() == 429 || e.status() == 404) {
+				throw new IndexUnavailableException(
+						"Elasticsearch answered " + e.status() + ": " + e.getMessage(), e);
+			}
+			throw e;
 		}
 		List<PartSearchResult.Hit> hits = new ArrayList<>();
 		for (Hit<Void> hit : response.hits().hits()) {

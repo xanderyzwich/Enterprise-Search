@@ -176,7 +176,16 @@ price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a desc
 `snippet` and `interchangeGroupId`. Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
 
 A facet counts its values without its own filter, so choosing one brand still shows the
-other brands. Wrong input gives status 400 with a problem-details body. An unknown part gives 404.
+other brands.
+
+Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`):
+
+| Status | When | Notes |
+|---|---|---|
+| 400 | Wrong input | `detail` says which parameter |
+| 404 | Unknown part | |
+| 503 | Elasticsearch or Postgres cannot answer, or the index does not exist yet | Has a `Retry-After: 5` header, `code` (`search-unavailable` or `catalog-unavailable`) and `retryable: true`. The frontend can show "try again" and retry. The body names no hosts; the log has the cause |
+| 500 | A bug, for example Elasticsearch rejecting a query | Not hidden as 503 |
 
 ```bash
 curl 'localhost:8080/search?q=brake+pads&make=Honda&model=Civic&year=2015'
@@ -198,8 +207,10 @@ curl 'localhost:8080/sku/warehouse-check/HON-BP-10001'
 
 - `debug=true` returns the Elasticsearch request.
 - Each search writes one log line with the text, vehicle, filters, hit count and times.
-- Metrics on the management port: `search.requests` (a timer), `search.zero.results` and
-  `search.stale.hits` (hits that are in the index but not in Postgres).
+- Metrics on the management port: `search.requests` (a timer), `search.zero.results`,
+  `search.stale.hits` (hits that are in the index but not in Postgres) and `api.unavailable`
+  (tagged with `code`, counts every 503).
+- Every 503 writes one error line, for example `search-unavailable for GET /search?q=pads: ConnectTimeoutException ...`.
 
 ```bash
 curl localhost:8081/actuator/metrics/search.requests

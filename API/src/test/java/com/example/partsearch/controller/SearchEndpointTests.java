@@ -20,8 +20,11 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
@@ -31,6 +34,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * The HTTP contract: paths, parameters, JSON shape and error responses. The frontend proxy
  * removes {@code /api}, so these paths have no prefix.
  */
+@ExtendWith(OutputCaptureExtension.class)
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "management.server.port=0")
 class SearchEndpointTests {
@@ -164,9 +168,42 @@ class SearchEndpointTests {
 		assertThat(get("/skus/CAL-BP-20002/warehouse").status()).isEqualTo(404);
 	}
 
+	@Test
+	void searchIs503WithRetryInfoWhenThereIsNoIndex(CapturedOutput output) throws Exception {
+		catalog.deleteIndices();
+
+		Response response = get("/search?q=pads");
+
+		assertThat(response.status()).isEqualTo(503);
+		assertThat(response.contentType()).contains("application/problem+json");
+		assertThat(response.retryAfter()).isEqualTo("5");
+		assertThat(json(response, "$.code", String.class)).isEqualTo("search-unavailable");
+		assertThat(json(response, "$.retryable", Boolean.class)).isTrue();
+		assertThat(json(response, "$.type", String.class)).isEqualTo("urn:partsearch:problem:search-unavailable");
+		assertThat(json(response, "$.status", Integer.class)).isEqualTo(503);
+		// The answer does not leak internals; the log has them.
+		assertThat(response.body()).doesNotContain("Elasticsearch").doesNotContain("index_not_found");
+		assertThat(output.getOut()).contains("search-unavailable for GET /search?q=pads");
+	}
+
+	@Test
+	void theWarehouseCheckStillWorksWhenSearchIsDown() throws Exception {
+		catalog.deleteIndices();
+		assertThat(get("/search?q=pads").status()).isEqualTo(503);
+		assertThat(get("/sku/warehouse-check/CAL-BP-20002").status()).isEqualTo(200);
+	}
+
+	@Test
+	void searchWorksAgainAfterTheIndexIsBuilt() throws Exception {
+		catalog.deleteIndices();
+		assertThat(get("/search?q=pads").status()).isEqualTo(503);
+		indexService.rebuild();
+		assertThat(get("/search?q=pads").status()).isEqualTo(200);
+	}
+
 	// ---- helpers
 
-	private record Response(int status, String contentType, String body) {
+	private record Response(int status, String contentType, String retryAfter, String body) {
 	}
 
 	private Response get(String path) throws IOException, InterruptedException {
@@ -174,7 +211,7 @@ class SearchEndpointTests {
 				HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build(),
 				HttpResponse.BodyHandlers.ofString());
 		return new Response(response.statusCode(), response.headers().firstValue("content-type").orElse(""),
-				response.body());
+				response.headers().firstValue("retry-after").orElse(null), response.body());
 	}
 
 	private static <T> T json(Response response, String path, Class<T> type) {

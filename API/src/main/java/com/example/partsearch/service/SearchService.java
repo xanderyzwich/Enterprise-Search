@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import com.example.partsearch.elasticsearch.IndexUnavailableException;
 import com.example.partsearch.elasticsearch.PartSearchQuery;
 import com.example.partsearch.elasticsearch.PartSearchResult;
 import com.example.partsearch.elasticsearch.PartSearcher;
@@ -37,7 +38,13 @@ public class SearchService {
 
 	public SearchPage search(SearchCriteria criteria, boolean debug) {
 		long start = System.nanoTime();
-		PartSearchResult result = searcher.search(toQuery(criteria));
+		PartSearchResult result;
+		try {
+			result = searcher.search(toQuery(criteria));
+		}
+		catch (IndexUnavailableException e) {
+			throw new SearchUnavailableException(e.getMessage(), e);
+		}
 
 		List<Long> ids = result.hits().stream().map(PartSearchResult.Hit::id).toList();
 		Map<Long, SkuEntity> records = skus.findAllWithDetails(ids).stream()

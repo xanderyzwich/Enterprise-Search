@@ -31,4 +31,28 @@ JAVA_HOME=/path/to/jdk-21 ./mvnw verify
 
 Tests use Testcontainers, so the Docker daemon must be reachable by your user.
 
-Status: scaffolded, no application code yet.
+## Configuration
+
+The API reads its data store locations from environment variables, with defaults that
+match `config/local.env`: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_SSLMODE`, `ELASTICSEARCH_URI`,
+`ELASTICSEARCH_API_KEY` (see `src/main/resources/application.properties`). The API does
+not run database migrations; that is a separate step.
+
+## Run locally with watch
+
+Start the data stores first (`./run.sh` from the repository root, or skip it when using
+remote stores), then:
+
+```bash
+API/dev.sh              # from the repository root
+API/dev.sh --no-watch   # let your IDE do the building
+```
+
+`dev.sh` reads the config file (`CONFIG_FILE`, default `config/local.env`), finds a JDK 21+
+without changing your default Java, and runs the API on port 8080. DevTools restarts the
+app when compiled classes change, and a loop recompiles when a source file changes.
+Check it with `curl localhost:8080/actuator/health`, which lists the status of Postgres
+and Elasticsearch.
+
+Status: scaffolded and configurable; no application code yet.

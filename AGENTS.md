@@ -111,3 +111,9 @@ Add one line per notable change or decision, newest last.
 - 2026-12-11: Added root `run.sh` and `stop.sh` (`--config FILE`, `--volumes`). They call
   each store's scripts and skip remote stores. Tested start and stop with `--volumes`.
   The API and front end will be added to them as their scripts land.
+- 2026-12-11: API reads `POSTGRES_*` and `ELASTICSEARCH_*` env vars (defaults match
+  `config/local.env`); Flyway disabled in the API; `open-in-view` off; health shows
+  component status. Added `API/dev.sh` (finds JDK 21+, polling recompile loop plus
+  DevTools restart). Tested against local stores: health UP for db and Elasticsearch,
+  a source edit triggered recompile and restart in under a second. The Flyway starter is
+  still a dependency and can be removed when the migrate step exists.

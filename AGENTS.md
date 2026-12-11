@@ -131,3 +131,7 @@ Add one line per notable change or decision, newest last.
   placeholder page that checks `/api/actuator/health` through the `/api` proxy. Tested
   against the running API container: the page serves and `/api/...` reaches the API with
   the prefix stripped. Lint is not set up yet.
+- 2026-12-11: Added `Frontend/dev.sh` (Node version check, `npm ci` on first run, proxy to
+  the API, `FRONTEND_PORT` in the config). Tested against the running API container:
+  `/api/...` reached the API and editing `app.vue` triggered an HMR update. The front end
+  container and nginx are the next commit.

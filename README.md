@@ -46,6 +46,9 @@ prerequisite and one command starts everything from a clean clone.
   Stop them with the matching `stop.sh` (add `--volumes` to delete the data).
 - Run the API locally with watch, against whichever stores the config file names:
   `API/dev.sh` (see [API](API/README.md)). Health: `curl localhost:8080/actuator/health`.
+- Run the front end locally with hot reload: `Frontend/dev.sh` (see
+  [Frontend](Frontend/README.md)), then open http://localhost:3000. It proxies `/api` to
+  the API, so start the API first.
 - Docker credential errors on pull (WSL with a missing `docker-credential-desktop`
   helper): remove the `credsStore` entry from `~/.docker/config.json`, or run with a
   `DOCKER_CONFIG` directory that has none. Public images need no login.

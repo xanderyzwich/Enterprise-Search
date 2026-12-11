@@ -17,6 +17,19 @@ server does the proxying (`nitro.devProxy` in `nuxt.config.ts`, target `API_URL`
 deployed, nginx will do the same. Either way the front end has no API address baked in
 and needs no CORS setup.
 
+## Run locally with watch
+
+Start the data stores and the API first (`./run.sh`, or `./run.sh --dev` plus
+`API/dev.sh`), then, from the repository root:
+
+```bash
+Frontend/dev.sh
+```
+
+It reads the config file (`CONFIG_FILE`, default `config/local.env`), installs
+dependencies on first run, proxies `/api` to `http://localhost:$API_PORT`, and serves on
+`FRONTEND_PORT` (default 3000) with hot reload. Needs Node 20.19+ or 22.12+.
+
 ## Version note
 
 Nuxt 3.21 was chosen because it matches the Nuxt version used elsewhere and runs on the
@@ -24,4 +37,4 @@ installed Node (22.12). Current Nuxt 4.7 requires Node 22.22.3 or newer. Upgradi
 means moving Node first.
 
 Status: scaffolded with a placeholder page showing whether the API answers through the
-proxy (run it with `npx nuxt dev`). No search UI yet. Linting is not configured yet.
+proxy. No search UI yet. Linting is not configured yet.

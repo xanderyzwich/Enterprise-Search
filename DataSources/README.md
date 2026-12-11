@@ -10,4 +10,19 @@ Everything that defines the two data stores. Each store has its own directory.
 Data flow: seed files load into Postgres, then an indexer builds a versioned
 Elasticsearch index from Postgres and swaps the alias.
 
+## Running a single store
+
+From the repository root:
+
+```bash
+DataSources/Postgres/start.sh              # start and wait until healthy
+DataSources/Postgres/stop.sh               # stop, keep the data
+DataSources/Postgres/stop.sh --volumes     # stop and delete the data (a reset)
+```
+
+`DataSources/Elasticsearch/` has the same three scripts. Both read `config/local.env`
+unless `CONFIG_FILE` names another file, and do nothing for a store whose mode is
+`remote` (see [config/README.md](../config/README.md)). Details, ports and troubleshooting
+are in each store's README.
+
 Status: both containers and their start/stop scripts work; no schema, seed data or index yet.

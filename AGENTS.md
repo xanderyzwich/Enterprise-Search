@@ -190,3 +190,5 @@ Add one line per notable change or decision, newest last.
 - 2026-12-11: Audit of config, READMEs and ignore files: config keys, doc links and script
   names all resolve, no generated or secret files are tracked. Added editor and OS entries
   to the root `.gitignore` and noted in the API README that Flyway is switched off.
+- 2026-12-11: Simplified the root README setup to the default run plus a table pointing to
+  each project's README. Configuration and remote-store details moved to `config/README.md`.

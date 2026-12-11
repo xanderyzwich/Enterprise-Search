@@ -32,8 +32,8 @@ and reasoning, not the number of optional features.
 - **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
   `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
   Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
-  workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/`,
-  because its tests apply them), so a change to one project does not run the other's checks. CI is
+  workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/` and
+  `seed/`, because its tests read them), so a change to one project does not run the other's checks. CI is
   deliberately light: it has no smoke test of the whole stack. Keep these commands
   the same as the local ones. When you add a check to the lint rule or a new test command, add it to
   the workflow in the same commit.
@@ -86,7 +86,7 @@ and reasoning, not the number of optional features.
 | Migrations | `DataSources/Postgres/migrate.sh` runs the Flyway container (12.11.0, same as the API's test dependency) as `POSTGRES_MIGRATE_USER`; `run.sh` runs it for a local database only. The API has Flyway as a test dependency only | API runs as a restricted user against remote stores. Constraints cover one row or key; rules across rows are checked by the validation test. One migration file in the project so far (`V1`); new changes get a new file, never an edit |
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
-| Seed generator | Java command-line runner inside `API/`; output written to `DataSources/Postgres/` | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Seed generator | Built. Java command-line program inside `API/` (`API/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
 | Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
 | Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /skus/{code}/warehouse`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
@@ -100,7 +100,7 @@ and reasoning, not the number of optional features.
 
 - `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
 - `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
-- `DataSources/Postgres/` container scripts, compose file, `migrate.sh` and `migrations/`; later seed data
+- `DataSources/Postgres/` container scripts, compose file, `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/Elasticsearch/` container scripts and compose file; later index settings,
   mappings, synonyms
 - `docs/` data rules (`data-rules.md`)
@@ -114,9 +114,12 @@ Roughly in order:
 
 1. ~~Settle the fixed vehicle set and category tree.~~ Done: see `API/src/main/resources/seed/`.
 2. ~~Data schema.~~ Done: `V1__create_schema.sql`, `migrate.sh`, Flyway starter removed from the API.
-   Next in this area: `fitment_groups.csv`, then the validation test for the rules that span rows
-   (including the interchange group rules IG1 to IG7).
-3. Seed generator (command-line runner in `API/`), committed output, load script.
+3. ~~Seed generator.~~ Done: `API/seed.sh` makes 50,000 SKUs in about 3 seconds, as gzipped CSV in
+   `DataSources/Postgres/seed`; `load.sh` loads them (`run.sh` does it for a local database);
+   `SeedRules` and `CommittedSeedDataTests` check the cross-row rules. Cut from the first version to
+   keep the project on schedule: `fitment_groups.csv` (cross-model fitment), aftermarket SKUs that
+   fit more than the OEM part, and the range checks (F8, I2 to I4). Plant the hand-written golden
+   groups when the relevance tests are written.
 4. Elasticsearch mapping and analyzers, index creation script, indexer with alias swap.
 5. API endpoints: search, single SKU, facets, suggestions. Build these observability items
    with the search endpoint, because they need it:
@@ -295,3 +298,11 @@ Add one line per notable change or decision, newest last.
   `sku.interchange_group_id`, not a table: a group is one OEM SKU and its aftermarket alternatives.
   Added rules IG1 to IG7 and changed S3 to a group-level price rule. Alternatives of a SKU are the
   other SKUs in its group. Amended the schema commit.
+- 2026-12-11: Built the seed generator (`API/seed.sh`, `SeedGenerator`) and part specs
+  (`part_specs.csv`, `part_archetypes.csv`, `brands.csv`). Generating 50,000 SKUs takes about 3
+  seconds, and a 500-SKU set was too sparse for vehicle search (a 2015 Civic matched no filters), so
+  the committed data is the full 50,000 SKUs, 440,000 fitment rows, as gzipped CSV (2.6 MB). Added
+  `load.sh` and the `seed` compose service; `run.sh` loads an empty local database. Cut
+  `fitment_groups.csv` from the first version. The validation test (`SeedRules`) checks the
+  cross-row rules on generated and committed data. Fitted SKUs average about 10 vehicles, so
+  rule F8 now says 5 to 40.

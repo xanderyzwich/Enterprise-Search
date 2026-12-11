@@ -29,6 +29,7 @@ echo "Config: $CONFIG_FILE"
 # run DataSources/Postgres/migrate.sh yourself.
 if [[ "$(set -a; source "$CONFIG_FILE"; echo "${POSTGRES_MODE:-local}")" == "local" ]]; then
   "$root/DataSources/Postgres/migrate.sh"
+  "$root/DataSources/Postgres/load.sh" --if-empty
 fi
 "$root/DataSources/Elasticsearch/start.sh"
 

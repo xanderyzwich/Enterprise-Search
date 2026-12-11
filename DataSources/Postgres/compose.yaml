@@ -29,5 +29,21 @@ services:
     volumes:
       - ./migrations:/flyway/sql:ro
 
+  # Loads the seed data (psql). Runs only when asked: load.sh runs it.
+  seed:
+    image: postgres:17
+    profiles: ["seed"]
+    entrypoint: ["psql"]
+    command: ["-f", "/seed/load.sql"]
+    environment:
+      PGHOST: ${MIGRATE_HOST:-postgres}
+      PGPORT: ${MIGRATE_PORT:-5432}
+      PGDATABASE: ${POSTGRES_DB:-partsearch}
+      PGUSER: ${MIGRATE_USER:-partsearch}
+      PGPASSWORD: ${MIGRATE_PASSWORD:-partsearch}
+      PGSSLMODE: ${POSTGRES_SSLMODE:-disable}
+    volumes:
+      - ./seed:/seed:ro
+
 volumes:
   postgres-data:

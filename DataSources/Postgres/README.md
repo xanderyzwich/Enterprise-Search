@@ -9,6 +9,7 @@ System of record.
 ./DataSources/Postgres/stop.sh             # keeps the data
 ./DataSources/Postgres/stop.sh --volumes   # deletes the data volume
 ./DataSources/Postgres/migrate.sh          # creates or updates the schema
+./DataSources/Postgres/load.sh             # loads the seed data (replaces the catalog)
 ```
 
 The scripts read `config/local.env` by default. Use another file with
@@ -68,8 +69,21 @@ erDiagram
 
 The rules for the data are in [docs/data-rules.md](../../docs/data-rules.md).
 
-## Planned contents
+## Seed data
 
-- Committed seed data files (gzipped CSV or JSONL) and a script that loads them
+The directory [seed](seed) holds the generated catalog as gzipped CSV files (50,000 SKUs)
+and `load.sql`. Make new files with `API/seed.sh`.
 
-Status: container scripts and the schema are done. The tables are empty.
+```bash
+./DataSources/Postgres/load.sh             # replace all catalog data with the seed files
+./DataSources/Postgres/load.sh --if-empty  # do nothing when SKUs are already loaded
+```
+
+- `./run.sh` runs `load.sh --if-empty` for a local database, after the migration. A remote
+  database is never loaded by `run.sh`.
+- The load is one transaction. It replaces all catalog data, then moves the id sequences
+  past the loaded ids.
+- The script runs `psql` in a `postgres:17` container, as the migrate account. Loading about
+  50,000 SKUs and 440,000 fitment rows takes a few seconds.
+
+Status: container scripts, schema and seed data are done.

@@ -57,7 +57,16 @@ and reasoning, not the number of optional features.
 | Priority | Relevance over feature count | Build an evaluation query set with expected top results |
 | Stretch | Hybrid or vector search | Only after lexical search is measured |
 
+## Repository layout
+
+- `Frontend/` Vue 3 / Nuxt app
+- `API/` Spring Boot app
+- `DataSources/Postgres/` migrations and seed data
+- `DataSources/Elasticsearch/` index settings, mappings, synonyms
+
 ## Open questions
+
+- Where do the seed data generator and its resource files (vehicles, categories) live?
 
 - Which vehicle makes, models and year range go in the fixed vehicle set?
 - What does the fixed category tree contain (top-level, mid-level, depth)?
@@ -71,3 +80,4 @@ Add one line per notable change or decision, newest last.
 
 - 2026-12-11: Repository created; requirements, README skeleton and this file added.
 - 2026-12-11: README updated with the planned architecture, request flow and key decisions.
+- 2026-12-11: Added Frontend, API and DataSources (Postgres, Elasticsearch) directories.

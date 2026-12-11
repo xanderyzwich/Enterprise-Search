@@ -8,6 +8,15 @@ A proof-of-concept product search over a synthetic catalog of 50,000 unique SKUs
 
 All data is synthetic. No real company data, names or part numbers are used.
 
+## Repository layout
+
+| Directory | Contents |
+|---|---|
+| [Frontend](Frontend) | Vue 3 / Nuxt single-page app |
+| [API](API) | Spring Boot REST API |
+| [DataSources/Postgres](DataSources/Postgres) | Schema migrations and seed data |
+| [DataSources/Elasticsearch](DataSources/Elasticsearch) | Index settings, mappings and synonyms |
+
 ## Setup instructions
 
 _TODO: filled in once the Compose stack exists._ The goal is that Docker is the only

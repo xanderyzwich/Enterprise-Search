@@ -34,7 +34,7 @@ fi
 compose=(docker compose --project-name enterprise-search --env-file "$CONFIG_FILE" -f "$here/compose.yaml")
 
 if [[ "$if_empty" == 1 ]]; then
-  rows="$("${compose[@]}" run --rm --entrypoint psql seed -Atc "select count(*) from sku" | tr -d '[:space:]')"
+  rows="$("${compose[@]}" run --rm -T --entrypoint psql seed -Atc "select count(*) from sku" | tr -d '[:space:]')"
   if [[ "$rows" != "0" ]]; then
     echo "Postgres: seed data already loaded ($rows SKUs), skipping"
     exit 0
@@ -42,4 +42,4 @@ if [[ "$if_empty" == 1 ]]; then
 fi
 
 echo "Postgres: loading seed data as ${MIGRATE_USER}"
-"${compose[@]}" run --rm seed
+"${compose[@]}" run --rm -T seed

@@ -2,6 +2,33 @@
 
 System of record.
 
+## Set up everything in one command
+
+```bash
+./DataSources/Postgres/setup.sh            # container, schema and catalog
+./DataSources/Postgres/setup.sh --reload   # load the catalog again
+```
+
+`./run.sh` runs this script. It does three steps and shows each one:
+
+```
+Postgres: setting up the local database (3 steps)
+  [ok] [1/3] Postgres is running (6s)  (port 5432)
+  [ok] [2/3] Schema is ready (3s)  schema is at version v1
+  | [3/3] Loading the catalog [####################----] 6/7 loading fitment (4s)
+```
+
+- On a terminal, each slow step shows a spinner and the elapsed time. The load shows a
+  progress bar, one mark for each table (the bar follows the real load, not a timer).
+- Without a terminal (CI, a log file), it prints plain lines with no control characters.
+- The first run downloads two images (Postgres and the migration tool), so a step can take
+  a few minutes. The spinner keeps running during the download.
+- If a step fails, the script stops, shows the output of that step and exits with an error.
+- It skips the load when SKUs are already there. Use `--reload` to load again.
+- In remote mode it does nothing. Use `migrate.sh` and `load.sh` for a remote database.
+
+The steps are also separate scripts, for when you need only one of them.
+
 ## Running
 
 ```bash
@@ -79,7 +106,7 @@ and `load.sql`. Make new files with `API/seed.sh`.
 ./DataSources/Postgres/load.sh --if-empty  # do nothing when SKUs are already loaded
 ```
 
-- `./run.sh` runs `load.sh --if-empty` for a local database, after the migration. A remote
+- `./run.sh` runs `setup.sh`, which runs `load.sh --if-empty` after the migration. A remote
   database is never loaded by `run.sh`.
 - The load is one transaction. It replaces all catalog data, then moves the id sequences
   past the loaded ids.

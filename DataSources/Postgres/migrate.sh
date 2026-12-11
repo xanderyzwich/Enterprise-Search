@@ -31,4 +31,4 @@ else
 fi
 
 docker compose --project-name enterprise-search --env-file "$CONFIG_FILE" \
-  -f "$here/compose.yaml" run --rm migrate
+  -f "$here/compose.yaml" run --rm -T migrate

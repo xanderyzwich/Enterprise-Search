@@ -15,6 +15,7 @@ Elasticsearch index from Postgres and swaps the alias.
 From the repository root:
 
 ```bash
+DataSources/Postgres/setup.sh              # Postgres: start, create the schema, load the catalog
 DataSources/Postgres/start.sh              # start and wait until healthy
 DataSources/Postgres/stop.sh               # stop, keep the data
 DataSources/Postgres/stop.sh --volumes     # stop and delete the data (a reset)

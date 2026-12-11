@@ -6,12 +6,19 @@ BEGIN;
 
 TRUNCATE fitment, inventory, sku, vehicle, category, brand_make, brand RESTART IDENTITY;
 
+\echo LOAD brand
 \copy brand (id, name, type) FROM PROGRAM 'gunzip -c /seed/brand.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD brand_make
 \copy brand_make (brand_id, make) FROM PROGRAM 'gunzip -c /seed/brand_make.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD category
 \copy category (id, parent_id, path, name, depth, is_leaf) FROM PROGRAM 'gunzip -c /seed/category.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD vehicle
 \copy vehicle (id, make, model, generation, year, engine) FROM PROGRAM 'gunzip -c /seed/vehicle.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD sku
 \copy sku (id, sku_code, name, description, brand_id, category_id, price, status, universal, attributes, interchange_group_id) FROM PROGRAM 'gunzip -c /seed/sku.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD fitment
 \copy fitment (sku_id, vehicle_id) FROM PROGRAM 'gunzip -c /seed/fitment.csv.gz' WITH (FORMAT csv, HEADER true)
+\echo LOAD inventory
 \copy inventory (sku_id, on_hand, warehouse) FROM PROGRAM 'gunzip -c /seed/inventory.csv.gz' WITH (FORMAT csv, HEADER true)
 
 -- The ids came from the files, so move each sequence past the largest id.

@@ -117,3 +117,12 @@ Add one line per notable change or decision, newest last.
   DevTools restart). Tested against local stores: health UP for db and Elasticsearch,
   a source edit triggered recompile and restart in under a second. The Flyway starter is
   still a dependency and can be removed when the migrate step exists.
+- 2026-12-11: Added the API Dockerfile (multi-stage, JDK 21 build, JRE 21 run, non-root),
+  `API/compose.yaml`, `API/start.sh`/`stop.sh`, and `API_PORT` in the config. Root
+  `run.sh` now starts the API after the stores (`--dev` stops after the stores);
+  `stop.sh` stops it first. Tested: full `./run.sh` gives a healthy API with db and
+  Elasticsearch UP; a mixed config (Postgres "remote" at the Docker host address,
+  Elasticsearch local) also works; `./stop.sh --volumes` leaves no containers or volumes.
+  The built `enterprise-search-api:local` image (398 MB) is kept as a build cache.
+  Set `COMPOSE_IGNORE_ORPHANS` in the scripts since each component runs its own compose
+  file in one project.

@@ -55,4 +55,18 @@ app when compiled classes change, and a loop recompiles when a source file chang
 Check it with `curl localhost:8080/actuator/health`, which lists the status of Postgres
 and Elasticsearch.
 
-Status: scaffolded and configurable; no application code yet.
+## Run as a container
+
+```bash
+API/start.sh   # builds the image, starts the container, waits until healthy
+API/stop.sh
+```
+
+The [Dockerfile](Dockerfile) builds with Maven in a JDK 21 image and runs the jar on a
+JRE 21 image as a non-root user. Tests are not run during the image build (they need
+Docker); run `./mvnw verify` separately. `start.sh` reaches a local store by its Compose
+service name and a remote store at the host or URI in the config file, so any mix works.
+The container listens on `API_PORT` (default 8080), bound to localhost.
+
+Status: scaffolded, configurable, runs in dev mode and as a container; no application
+code yet.

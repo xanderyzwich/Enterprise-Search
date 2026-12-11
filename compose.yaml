@@ -4,3 +4,4 @@ name: enterprise-search
 include:
   - DataSources/Postgres/compose.yaml
   - DataSources/Elasticsearch/compose.yaml
+  - API/compose.yaml

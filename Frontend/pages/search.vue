@@ -83,16 +83,15 @@ const warehousePart = ref<SearchItem | null>(null)
           </h1>
           <div class="flex items-center gap-2">
             <Label for="sort" class="text-sm">Sort by</Label>
-            <select
+            <NativeSelect
               id="sort"
-              class="h-9 rounded-md border bg-background px-3 text-sm"
-              :value="params.sort"
-              @change="update({ sort: ($event.target as HTMLSelectElement).value })"
+              :model-value="params.sort"
+              @update:model-value="update({ sort: String($event) })"
             >
-              <option v-for="sort in SORTS" :key="sort.value" :value="sort.value">
+              <NativeSelectOption v-for="sort in SORTS" :key="sort.value" :value="sort.value">
                 {{ sort.label }}
-              </option>
-            </select>
+              </NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
 

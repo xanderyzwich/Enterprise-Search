@@ -24,8 +24,14 @@ The button opens a dialog. The dialog loads the warehouse count when it opens.
 - **Filters** come from the facets of the current results: only values that exist, with
   counts. A chosen value stays in the list so it can be unchosen. Long lists show eight values
   and "Show all". Price ranges are single choice; the other filters allow several values.
+- **Vehicle:** make, model and engine are dropdowns filled by the API. Each list shows only what
+  fits the other choices, and a choice that no longer fits is cleared. A model year of four
+  digits narrows the lists too. If the lists cannot load, the form says so and you can still search.
 - **Model year** accepts only four digits (the box removes other characters, and the browser
   refuses a shorter year).
+- **Type-ahead** on the search box: categories, brands and parts, after a short pause in typing.
+  Enter searches the typed text, unless you moved to a suggestion with the arrow keys. Clicking a
+  suggestion searches for it. If the request fails, the box works as a plain text box.
 - **States:** loading skeletons, no results (with "Clear filters" and "Remove vehicle"), and a
   failure alert. A 503 from the API shows its message and "Try again".
 
@@ -56,17 +62,16 @@ only when neither fits.
   checkboxes or radios for the filters. The warehouse count uses `<dialog>`, which brings focus
   handling, the Escape key and the backdrop.
 - **shadcn-vue** (Tailwind 4) for styled building blocks: `Button`, `Input`, `Label`, `Badge`,
-  `Card`, `Alert` and `Skeleton`. They live in `components/ui`. Add one with
+  `Card`, `Alert`, `Skeleton`, `NativeSelect` and `Combobox`. `NativeSelect` is a styled `<select>`.
+  `Combobox` is the type-ahead list: a native `<datalist>` cannot group lines or match part numbers. They live in `components/ui`. Add one with
   `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
   than 22.12. These files are vendored, so lint skips them.
-- **Our components** are page parts, not a UI kit: `SearchForm`, `PartCard`, `FilterPanel` and
-  `WarehouseDialog`.
+- **Our components** are page parts, not a UI kit: `SearchForm`, `SuggestInput`, `PartCard`,
+  `FilterPanel` and `WarehouseDialog`.
 - Highlights from the API are rendered as HTML (`v-html`). This is safe because the API escapes
   the part text, and the only tags it adds are `<mark>`.
 
-Not built yet: type-ahead and dropdowns for make, model and engine (they need two API endpoints:
-suggestions and a vehicle list; until then the vehicle fields are text boxes), a part detail
-page, and the alternatives of a part.
+Not built yet: a part detail page, and the alternatives of a part.
 
 The frontend calls only the API in [API](../API/README.md). It never contacts
 Elasticsearch.

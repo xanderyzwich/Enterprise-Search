@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggest searches for the text typed so far
+         * @description Categories first, then brands, then parts. Fewer than two characters give an empty list.
+         */
+        get: operations["suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sku/warehouse-check/{code}": {
         parameters: {
             query?: never;
@@ -33,6 +53,26 @@ export interface paths {
         };
         /** Count the units in the warehouse */
         get: operations["warehouseCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicle/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the vehicle values a shopper can pick
+         * @description Each list leaves out its own field and narrows by the other fields that are given.
+         */
+        get: operations["vehicleOptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -107,6 +147,22 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        Suggestion: {
+            /** @description The part number. Only for a PART. */
+            skuCode?: string;
+            /** @description The text to put in the search box. */
+            text: string;
+            /** @enum {string} */
+            type: "CATEGORY" | "BRAND" | "PART";
+        };
+        SuggestionsResponse: {
+            suggestions: components["schemas"]["Suggestion"][];
+        };
+        VehicleOptionsResponse: {
+            engines: string[];
+            makes: string[];
+            models: string[];
+        };
         WarehouseCheckResponse: {
             name: string;
             skuCode: string;
@@ -175,6 +231,37 @@ export interface operations {
             };
         };
     };
+    suggest: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The suggestions, possibly none. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsResponse"];
+                };
+            };
+            /** @description Elasticsearch is down. Retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     warehouseCheck: {
         parameters: {
             query?: never;
@@ -197,6 +284,49 @@ export interface operations {
             };
             /** @description No part has this code. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The catalog is down. Retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    vehicleOptions: {
+        parameters: {
+            query?: {
+                make?: string;
+                model?: string;
+                year?: number;
+                engine?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The makes, models and engines that fit what is chosen. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleOptionsResponse"];
+                };
+            };
+            /** @description The year is not valid. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

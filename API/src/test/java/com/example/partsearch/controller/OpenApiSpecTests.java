@@ -11,6 +11,8 @@ import java.nio.file.Path;
 
 import com.example.partsearch.service.InventoryService;
 import com.example.partsearch.service.SearchService;
+import com.example.partsearch.service.SuggestionService;
+import com.example.partsearch.service.VehicleService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
@@ -38,7 +40,9 @@ import tools.jackson.databind.json.JsonMapper;
  * this). It needs no database and no Elasticsearch: the services are mocks, because the
  * description comes from the controllers and the response records only.
  */
-@WebMvcTest({ SearchController.class, SkuController.class })
+// No controller list: every controller is part of the description. A new controller needs its
+// service mocked below, and the test fails until it is, so an endpoint cannot be left out by mistake.
+@WebMvcTest
 @ImportAutoConfiguration({ SpringDocConfiguration.class, SpringDocConfigProperties.class,
 		SpringDocWebMvcConfiguration.class })
 @Import({ OpenApiConfig.class, ApiExceptionHandler.class, OpenApiSpecTests.Meters.class })
@@ -68,6 +72,12 @@ class OpenApiSpecTests {
 
 	@MockitoBean
 	private InventoryService inventoryService;
+
+	@MockitoBean
+	private VehicleService vehicleService;
+
+	@MockitoBean
+	private SuggestionService suggestionService;
 
 	@Test
 	void theCheckedInSpecMatchesTheControllers() throws Exception {

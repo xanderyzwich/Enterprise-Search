@@ -1,0 +1,11 @@
+package com.example.partsearch.elasticsearch;
+
+import java.util.List;
+
+/** What the index offers for the start of a search text. Parts are in rank order. */
+public record PartSuggestions(List<Part> parts, List<String> categories, List<String> brands) {
+
+	public record Part(String name, String skuCode) {
+	}
+
+}

@@ -29,6 +29,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * The inputs of the search form: the vehicle choices for the dropdowns and the type-ahead list.
+ * The vehicle form is filled from the top down: make, then model, then engine.
  * The standard catalog has four vehicles: Honda Civic 2015 (1.8L I4), Honda Civic 2016 (1.5L I4),
  * Honda Accord 2017 (2.4L I4) and Toyota Camry 2015 (2.5L I4).
  */
@@ -69,7 +70,7 @@ class VehicleAndSuggestionEndpointTests {
 		catalog.clear();
 	}
 
-	// ---- vehicle options
+	// ---- vehicle options (a form filled from the top down)
 
 	@Test
 	void withNothingChosenEveryValueIsListedInOrder() throws Exception {
@@ -83,7 +84,7 @@ class VehicleAndSuggestionEndpointTests {
 	}
 
 	@Test
-	void aMakeNarrowsTheModelsAndEnginesButNotTheMakes() throws Exception {
+	void aMakeNarrowsTheModelsAndEnginesButNeverTheMakes() throws Exception {
 		Response r = get("/vehicle/options?make=Honda");
 
 		assertThat(list(r, "$.makes")).containsExactly("Honda", "Toyota");
@@ -92,29 +93,34 @@ class VehicleAndSuggestionEndpointTests {
 	}
 
 	@Test
-	void aFullVehicleLeavesOneChoiceInEachList() throws Exception {
+	void aModelNarrowsTheEnginesButNotTheMakesOrModels() throws Exception {
+		Response r = get("/vehicle/options?make=Honda&model=Civic");
+
+		assertThat(list(r, "$.makes")).containsExactly("Honda", "Toyota");
+		assertThat(list(r, "$.models")).containsExactly("Accord", "Civic");
+		assertThat(list(r, "$.engines")).containsExactly("1.5L I4", "1.8L I4");
+	}
+
+	@Test
+	void aYearNarrowsEveryList() throws Exception {
 		Response r = get("/vehicle/options?make=Honda&model=Civic&year=2015");
 
-		assertThat(list(r, "$.makes")).containsExactly("Honda");
+		assertThat(list(r, "$.makes")).containsExactly("Honda", "Toyota");
 		assertThat(list(r, "$.models")).containsExactly("Civic");
 		assertThat(list(r, "$.engines")).containsExactly("1.8L I4");
 	}
 
 	@Test
-	void anEngineNarrowsTheMakesAndModels() throws Exception {
-		Response r = get("/vehicle/options?engine=2.5L+I4");
+	void aYearAloneNarrowsTheMakes() throws Exception {
+		Response r = get("/vehicle/options?year=2017");
 
-		assertThat(list(r, "$.makes")).containsExactly("Toyota");
-		assertThat(list(r, "$.models")).containsExactly("Camry");
+		assertThat(list(r, "$.makes")).containsExactly("Honda");
+		assertThat(list(r, "$.models")).containsExactly("Accord");
 	}
 
 	@Test
-	void aYearNarrowsEveryList() throws Exception {
-		Response r = get("/vehicle/options?year=2015");
-
-		assertThat(list(r, "$.makes")).containsExactly("Honda", "Toyota");
-		assertThat(list(r, "$.models")).containsExactly("Camry", "Civic");
-		assertThat(list(r, "$.engines")).containsExactly("1.8L I4", "2.5L I4");
+	void theModelsOfAnotherMakeAreNotOffered() throws Exception {
+		assertThat(list(get("/vehicle/options?make=Toyota"), "$.models")).containsExactly("Camry");
 	}
 
 	@Test
@@ -127,7 +133,9 @@ class VehicleAndSuggestionEndpointTests {
 
 	@Test
 	void aBlankValueCountsAsNotChosen() throws Exception {
-		assertThat(list(get("/vehicle/options?make=&model="), "$.makes")).containsExactly("Honda", "Toyota");
+		Response r = get("/vehicle/options?make=&model=");
+
+		assertThat(list(r, "$.models")).containsExactly("Accord", "Camry", "Civic");
 	}
 
 	@Test
@@ -142,7 +150,9 @@ class VehicleAndSuggestionEndpointTests {
 	void aValueFromTheListFindsPartsInTheSearch() throws Exception {
 		// The point of the dropdowns: what they offer is what the search filter understands.
 		String make = list(get("/vehicle/options"), "$.makes").get(0);
-		Response search = get("/search?make=" + make + "&model=Civic&year=2015&engine=1.8L+I4&q=brake+pads");
+		String engine = list(get("/vehicle/options?make=Honda&model=Civic&year=2015"), "$.engines").get(0);
+		Response search = get("/search?make=" + make + "&model=Civic&year=2015&engine="
+				+ engine.replace(" ", "+") + "&q=brake+pads");
 
 		assertThat(json(search, "$.total", Integer.class)).isPositive();
 	}

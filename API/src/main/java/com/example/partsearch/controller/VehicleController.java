@@ -20,7 +20,7 @@ class VehicleController {
 	private final VehicleService service;
 
 	@Operation(operationId = "vehicleOptions", summary = "List the vehicle values a shopper can pick",
-			description = "Each list leaves out its own field and narrows by the other fields that are given.")
+			description = "For a form filled from the top down: all makes, the models of the make, the engines of the make and model. A year narrows all three.")
 	@ApiResponse(responseCode = "200", description = "The makes, models and engines that fit what is chosen.",
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = VehicleOptionsResponse.class)))
 	@ApiResponse(responseCode = "400", description = "The year is not valid.",
@@ -31,9 +31,8 @@ class VehicleController {
 	VehicleOptionsResponse options(
 			@RequestParam(required = false) String make,
 			@RequestParam(required = false) String model,
-			@RequestParam(required = false) Integer year,
-			@RequestParam(required = false) String engine) {
-		VehicleOptions options = service.options(make, model, year, engine);
+			@RequestParam(required = false) Integer year) {
+		VehicleOptions options = service.options(make, model, year);
 		return new VehicleOptionsResponse(options.makes(), options.models(), options.engines());
 	}
 

@@ -70,7 +70,7 @@ export interface paths {
         };
         /**
          * List the vehicle values a shopper can pick
-         * @description Each list leaves out its own field and narrows by the other fields that are given.
+         * @description For a form filled from the top down: all makes, the models of the make, the engines of the make and model. A year narrows all three.
          */
         get: operations["vehicleOptions"];
         put?: never;
@@ -308,7 +308,6 @@ export interface operations {
                 make?: string;
                 model?: string;
                 year?: number;
-                engine?: string;
             };
             header?: never;
             path?: never;

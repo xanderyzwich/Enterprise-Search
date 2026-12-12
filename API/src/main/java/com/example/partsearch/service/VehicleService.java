@@ -6,10 +6,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * The choices for the vehicle form. A list leaves out its own field and narrows by the other
- * fields, so picking a make shows only its models, and picking an engine shows only the
- * makes that have it. The values come from the {@code vehicle} table, so they match the
- * fitment filter of the search exactly.
+ * The choices for the vehicle form, which is filled from the top down. The makes are always
+ * all makes. The models are those of the chosen make, and the engines those of the chosen
+ * make and model. A model year narrows all three lists. The values come from the
+ * {@code vehicle} table, so they match the fitment filter of the search exactly.
  */
 @Service
 @RequiredArgsConstructor
@@ -21,15 +21,14 @@ public class VehicleService {
 
 	private final VehicleRepository vehicles;
 
-	public VehicleOptions options(String make, String model, Integer year, String engine) {
+	public VehicleOptions options(String make, String model, Integer year) {
 		if (year != null && (year < FIRST_YEAR || year > LAST_YEAR)) {
 			throw new IllegalArgumentException("year must be between " + FIRST_YEAR + " and " + LAST_YEAR);
 		}
 		Short y = year == null ? null : year.shortValue();
 		String mk = blankToNull(make);
 		String md = blankToNull(model);
-		String en = blankToNull(engine);
-		return new VehicleOptions(vehicles.makes(md, y, en), vehicles.models(mk, y, en), vehicles.engines(mk, md, y));
+		return new VehicleOptions(vehicles.makes(y), vehicles.models(mk, y), vehicles.engines(mk, md, y));
 	}
 
 	private static String blankToNull(String value) {

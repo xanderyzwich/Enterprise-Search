@@ -474,7 +474,7 @@
     },
     "/vehicle/options" : {
       "get" : {
-        "description" : "Each list leaves out its own field and narrows by the other fields that are given.",
+        "description" : "For a form filled from the top down: all makes, the models of the make, the engines of the make and model. A year narrows all three.",
         "operationId" : "vehicleOptions",
         "parameters" : [ {
           "in" : "query",
@@ -497,13 +497,6 @@
           "schema" : {
             "format" : "int32",
             "type" : "integer"
-          }
-        }, {
-          "in" : "query",
-          "name" : "engine",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
           }
         } ],
         "responses" : {

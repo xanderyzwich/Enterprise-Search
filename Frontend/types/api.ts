@@ -10,5 +10,7 @@ export type Facet = Schemas['Facet']
 export type FacetValue = Schemas['FacetValue']
 export type SearchResponse = Schemas['SearchResponse']
 export type WarehouseCheck = Schemas['WarehouseCheckResponse']
+export type VehicleOptionsResponse = Schemas['VehicleOptionsResponse']
+export type SuggestionsResponse = Schemas['SuggestionsResponse']
 /** RFC 9457 problem details. A 503 also has `code` and `retryable`. */
 export type Problem = Schemas['ProblemResponse']

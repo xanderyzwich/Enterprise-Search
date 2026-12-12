@@ -156,6 +156,8 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 | Path | Purpose |
 |---|---|
 | `GET /search` | Search and facets |
+| `GET /search/suggestions` | Type-ahead for the search box |
+| `GET /vehicle/options` | The values for the vehicle dropdowns |
 | `GET /sku/warehouse-check/{code}` | Warehouse count of one part, loaded when the shopper asks |
 
 `GET /search` parameters (all optional):
@@ -178,6 +180,34 @@ price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a desc
 A facet counts its values without its own filter, so choosing one brand still shows the
 other brands.
 
+### Type-ahead: `GET /search/suggestions?q=brake+pa`
+
+Returns `{ "suggestions": [{ "type", "text", "skuCode" }] }`. The list has at most 3 categories,
+2 brands and 5 parts, in that order. `type` is `CATEGORY`, `BRAND` or `PART`. `skuCode` is only for
+a part. Text under two characters gives an empty list without asking Elasticsearch.
+
+- A part is found in one of two ways. Every typed word starts a word of its name (the last word
+  may be unfinished). Or its part number starts with the text.
+- Only active parts are offered. The search uses the prefix fields of the index, so it needs no
+  extra index.
+- A category or brand is offered only when each typed word starts a word of its own name.
+  Without this rule, `catal` would offer every brand that sells a catalytic converter.
+- A name shared by several parts appears once.
+
+### Vehicle dropdowns: `GET /vehicle/options?make=Honda&year=2015`
+
+Returns `{ "makes": [...], "models": [...], "engines": [...] }`, sorted, from the `vehicle` table.
+The lists are for a form that is filled from the top down:
+
+- `makes` are all makes.
+- `models` are the models of the given `make`.
+- `engines` are the engines of the given `make` and `model`.
+- A `year` narrows all three lists.
+
+The form calls this endpoint again each time a choice changes. The values are exact, so they match
+the `make`, `model` and `engine` filters of `/search`. A `year` outside 1900 to 2100 is a 400.
+A combination that matches nothing gives empty lists.
+
 Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`):
 
 | Status | When | Notes |
@@ -190,6 +220,8 @@ Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`applicati
 ```bash
 curl 'localhost:8080/search?q=brake+pads&make=Honda&model=Civic&year=2015'
 curl 'localhost:8080/search?q=hon-bp&brandType=OEM&sort=price-asc&debug=true'
+curl 'localhost:8080/search/suggestions?q=brake+pa'
+curl 'localhost:8080/vehicle/options?make=Honda&year=2015'
 curl 'localhost:8080/sku/warehouse-check/HON-BP-10001'
 ```
 

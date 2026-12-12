@@ -153,6 +153,60 @@
         "required" : [ "facets", "items", "page", "pageSize", "total" ],
         "type" : "object"
       },
+      "Suggestion" : {
+        "properties" : {
+          "skuCode" : {
+            "description" : "The part number. Only for a PART.",
+            "type" : "string"
+          },
+          "text" : {
+            "description" : "The text to put in the search box.",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "CATEGORY", "BRAND", "PART" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "text", "type" ],
+        "type" : "object"
+      },
+      "SuggestionsResponse" : {
+        "properties" : {
+          "suggestions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Suggestion"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "suggestions" ],
+        "type" : "object"
+      },
+      "VehicleOptionsResponse" : {
+        "properties" : {
+          "engines" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "makes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "models" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "engines", "makes", "models" ],
+        "type" : "object"
+      },
       "WarehouseCheckResponse" : {
         "properties" : {
           "name" : {
@@ -333,6 +387,44 @@
         "tags" : [ "search-controller" ]
       }
     },
+    "/search/suggestions" : {
+      "get" : {
+        "description" : "Categories first, then brands, then parts. Fewer than two characters give an empty list.",
+        "operationId" : "suggest",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuggestionsResponse"
+                }
+              }
+            },
+            "description" : "The suggestions, possibly none."
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Elasticsearch is down. Retry later."
+          }
+        },
+        "summary" : "Suggest searches for the text typed so far",
+        "tags" : [ "suggestion-controller" ]
+      }
+    },
     "/sku/warehouse-check/{code}" : {
       "get" : {
         "operationId" : "warehouseCheck",
@@ -378,6 +470,69 @@
         },
         "summary" : "Count the units in the warehouse",
         "tags" : [ "sku-controller" ]
+      }
+    },
+    "/vehicle/options" : {
+      "get" : {
+        "description" : "For a form filled from the top down: all makes, the models of the make, the engines of the make and model. A year narrows all three.",
+        "operationId" : "vehicleOptions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "make",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "model",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "year",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleOptionsResponse"
+                }
+              }
+            },
+            "description" : "The makes, models and engines that fit what is chosen."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "The year is not valid."
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "The catalog is down. Retry later."
+          }
+        },
+        "summary" : "List the vehicle values a shopper can pick",
+        "tags" : [ "vehicle-controller" ]
       }
     }
   },

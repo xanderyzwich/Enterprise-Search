@@ -1,82 +1,39 @@
 <script setup lang="ts">
-// The search form: free text plus an optional vehicle. It only collects the values; the page
-// decides what to do with them. Make, model and engine are text boxes until the API can list them.
-const props = defineProps<{
-  initial?: { q: string, make: string, model: string, year: string, engine: string }
-}>()
+// The search form: the search text and the vehicle, held together. Each part is its own
+// component and makes its own requests (suggestions, vehicle lists). This form only collects
+// the values and emits them; the page decides what to do with them.
+import type { Vehicle } from '~/utils/search'
 
-const emit = defineEmits<{
-  search: [values: { q: string, make: string, model: string, year: string, engine: string }]
-}>()
+type Values = { q: string } & Vehicle
 
-const blank = { q: '', make: '', model: '', year: '', engine: '' }
-const form = reactive({ ...blank, ...props.initial })
+const props = defineProps<{ initial?: Values }>()
+const emit = defineEmits<{ search: [values: Values] }>()
+
+const vehicleOf = (v?: Partial<Vehicle>): Vehicle => ({
+  make: v?.make ?? '',
+  model: v?.model ?? '',
+  year: v?.year ?? '',
+  engine: v?.engine ?? '',
+})
+
+const q = ref(props.initial?.q ?? '')
+const vehicle = ref<Vehicle>(vehicleOf(props.initial))
 
 // The URL can change (back button, a filter chip): show what it holds.
-watch(() => props.initial, value => Object.assign(form, blank, value))
-
-function onYearInput(event: Event) {
-  const input = event.target as HTMLInputElement
-  input.value = sanitizeYear(input.value)
-  form.year = input.value
-}
+watch(() => props.initial, (value) => {
+  q.value = value?.q ?? ''
+  vehicle.value = vehicleOf(value)
+})
 
 function submit() {
-  emit('search', {
-    q: form.q.trim(),
-    make: form.make.trim(),
-    model: form.model.trim(),
-    year: form.year,
-    engine: form.engine.trim(),
-  })
+  emit('search', { q: q.value.trim(), ...vehicle.value })
 }
 </script>
 
 <template>
   <form role="search" class="grid gap-5" @submit.prevent="submit">
-    <div class="grid gap-2">
-      <Label for="q">What are you looking for?</Label>
-      <Input
-        id="q"
-        v-model="form.q"
-        type="search"
-        placeholder="Part name, part number or brand"
-        autocomplete="off"
-      />
-    </div>
-
-    <fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <legend class="mb-3 text-sm font-medium">
-        Vehicle <span class="font-normal text-muted-foreground">(optional)</span>
-      </legend>
-      <div class="grid gap-2">
-        <Label for="year">Model year</Label>
-        <Input
-          id="year"
-          :model-value="form.year"
-          inputmode="numeric"
-          maxlength="4"
-          pattern="\d{4}"
-          title="Four digits, for example 2015"
-          placeholder="2015"
-          autocomplete="off"
-          @input="onYearInput"
-        />
-      </div>
-      <div class="grid gap-2">
-        <Label for="make">Make</Label>
-        <Input id="make" v-model="form.make" placeholder="Honda" autocomplete="off" />
-      </div>
-      <div class="grid gap-2">
-        <Label for="model">Model</Label>
-        <Input id="model" v-model="form.model" placeholder="Civic" autocomplete="off" />
-      </div>
-      <div class="grid gap-2">
-        <Label for="engine">Engine</Label>
-        <Input id="engine" v-model="form.engine" placeholder="1.8L I4" autocomplete="off" />
-      </div>
-    </fieldset>
-
+    <SearchTextField v-model="q" @pick="submit" />
+    <VehicleFields v-model="vehicle" />
     <div>
       <Button type="submit">
         Search

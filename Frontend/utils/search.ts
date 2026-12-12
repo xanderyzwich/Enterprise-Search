@@ -96,6 +96,11 @@ export function apiQueryFromParams(p: SearchParams): Record<string, string | num
   return query
 }
 
+/** The vehicle part of the search. All empty means no vehicle. */
+export type Vehicle = Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>
+
+export const emptyVehicle = (): Vehicle => ({ make: '', model: '', year: '', engine: '' })
+
 export const hasVehicle = (p: Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>): boolean =>
   !!(p.make || p.model || p.year || p.engine)
 

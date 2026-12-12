@@ -197,10 +197,16 @@ a part. Text under two characters gives an empty list without asking Elasticsear
 ### Vehicle dropdowns: `GET /vehicle/options?make=Honda&year=2015`
 
 Returns `{ "makes": [...], "models": [...], "engines": [...] }`, sorted, from the `vehicle` table.
-Each list leaves out its own field and is narrowed by the other fields that are given. So a
-chosen make narrows the models and engines, and a chosen engine narrows the makes and models.
-The values are exact, so they match the `make`, `model` and `engine` filters of `/search`.
-A `year` outside 1900 to 2100 is a 400. A combination that matches nothing gives empty lists.
+The lists are for a form that is filled from the top down:
+
+- `makes` are all makes.
+- `models` are the models of the given `make`.
+- `engines` are the engines of the given `make` and `model`.
+- A `year` narrows all three lists.
+
+The form calls this endpoint again each time a choice changes. The values are exact, so they match
+the `make`, `model` and `engine` filters of `/search`. A `year` outside 1900 to 2100 is a 400.
+A combination that matches nothing gives empty lists.
 
 Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`):
 

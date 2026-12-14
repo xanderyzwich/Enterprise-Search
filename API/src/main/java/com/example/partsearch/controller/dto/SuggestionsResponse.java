@@ -1,4 +1,4 @@
-package com.example.partsearch.controller;
+package com.example.partsearch.controller.dto;
 
 import java.util.List;
 

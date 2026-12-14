@@ -3,6 +3,8 @@ package com.example.partsearch.controller;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.example.partsearch.controller.dto.ProblemResponse;
+import com.example.partsearch.controller.dto.SearchResponse;
 import com.example.partsearch.service.SearchCriteria;
 import com.example.partsearch.service.SearchPage;
 import com.example.partsearch.service.SearchService;

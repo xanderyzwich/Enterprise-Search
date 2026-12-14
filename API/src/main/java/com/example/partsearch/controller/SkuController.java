@@ -1,5 +1,7 @@
 package com.example.partsearch.controller;
 
+import com.example.partsearch.controller.dto.ProblemResponse;
+import com.example.partsearch.controller.dto.WarehouseCheckResponse;
 import com.example.partsearch.service.InventoryService;
 import com.example.partsearch.service.WarehouseStock;
 

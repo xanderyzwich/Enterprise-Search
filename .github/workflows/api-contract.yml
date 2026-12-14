@@ -31,6 +31,21 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      # The wrapper downloads Maven from Maven Central and does not retry, and a short network failure
+      # has failed this check twice. Fetch Maven here, up to 3 times. The build itself is never retried,
+      # so a flaky or failing test still shows. The cache skips the download on most runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('API/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Download Maven
+        run: |
+          for attempt in 1 2 3; do
+            ./mvnw --version && exit 0
+            echo "Maven download failed (attempt $attempt of 3)"
+            sleep $((attempt * 10))
+          done
+          exit 1
       # No containers are needed: the test checks the web layer with mocked services.
       # If it fails, run ./sync-api-types.sh in the repository root and commit the result.
       - run: ./mvnw --batch-mode test -Dtest=OpenApiSpecTests

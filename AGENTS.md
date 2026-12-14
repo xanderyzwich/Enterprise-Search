@@ -568,4 +568,12 @@ Add one line per notable change or decision, newest last.
   (`IndexService` calls `refresh()`). A 10-minute cache was my first version: in the full suite another test class
   filled it with its small catalog and the golden test failed. (3) The weights (4 and 4) were not tuned: all 215
   golden lines passed at the first values. 381 API tests pass.
+- 2026-12-15: CI, Maven download retry (branch `ci/retry-maven-download`). Two runs of the API and API contract
+  checks failed once and passed on a re-run. The one log I could read says `wget: Failed to fetch
+  .../apache-maven-3.10.3-bin.zip`: the Maven wrapper downloads Maven itself and does not retry. Both workflows
+  (`api.yml`, `api-contract.yml`) have a step "Download Maven" that runs `./mvnw --version` up to 3 times (pauses of
+  10 and 20 s), and an `actions/cache` for `~/.m2/wrapper` (`setup-java` with `cache: maven` caches only
+  `~/.m2/repository`). Decision to review: the build and the tests are not retried, so a flaky or failing test
+  still shows. Maven's own dependency downloads retry 3 times by default and are unchanged. Tested here with the
+  loop only (flaky, always failing and the real wrapper); the workflows themselves can run only on GitHub.
 

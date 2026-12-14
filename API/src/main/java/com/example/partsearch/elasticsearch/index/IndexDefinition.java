@@ -3,7 +3,6 @@ package com.example.partsearch.elasticsearch.index;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.core.io.ClassPathResource;
@@ -17,6 +16,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndexDefinition {
 
+	private final SynonymRules synonyms;
+
+	public IndexDefinition(SynonymRules synonyms) {
+		this.synonyms = synonyms;
+	}
+
 	private static final String SYNONYMS_PLACEHOLDER = "__SYNONYMS__";
 
 	/** The index JSON with the synonym rules filled in. */
@@ -25,14 +30,8 @@ public class IndexDefinition {
 		if (!template.contains(SYNONYMS_PLACEHOLDER)) {
 			throw new IllegalStateException("parts-index.json has no " + SYNONYMS_PLACEHOLDER);
 		}
-		return template.replace(SYNONYMS_PLACEHOLDER, synonymRules().stream().map(IndexDefinition::quote)
+		return template.replace(SYNONYMS_PLACEHOLDER, synonyms.rules().stream().map(IndexDefinition::quote)
 				.collect(Collectors.joining(", ", "[", "]")));
-	}
-
-	/** The rules of {@code synonyms.txt}, without comments and blank lines. */
-	List<String> synonymRules() {
-		return read("search/synonyms.txt").lines().map(String::strip)
-				.filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
 	}
 
 	private static String quote(String rule) {

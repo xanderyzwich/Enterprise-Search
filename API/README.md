@@ -205,6 +205,14 @@ a part. Text under two characters gives an empty list without asking Elasticsear
   extra index.
 - A category or brand is offered only when each typed word starts a word of its own name.
   Without this rule, `catal` would offer every brand that sells a catalytic converter.
+- The names in [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) work here too, so a
+  counter rep who types the old name still gets the catalog's name. `windshield` offers the wiper
+  categories and parts. A part found only through an alias ranks below one that has the typed words.
+  An alias and more words work as well (`headlamp bul` finds the headlight bulbs). A category is also
+  offered when its name is inside an alias (`starting motor` means `starter motor`, and the
+  category is `Starters`). A brand never is.
+- A plural typed word finds a singular name (`shocks` finds `Shock Absorber`), and a plural ending
+  does not stop a category from fitting (`assembly` fits `Headlight Assemblies`).
 - A name shared by several parts appears once.
 
 ### Vehicle dropdowns: `GET /vehicle/options?make=Honda&year=2015`
@@ -264,8 +272,36 @@ builds its TypeScript types from that file. The running API also serves it at `/
 - A part number match ranks above name matches, and name matches rank above brand, category
   and description matches.
 - One or two words must all match. With more words, 75% must match. A synonym group such
-  as "brake pad, brake shoe" counts as one word.
+  as "brake pad, brake pads" counts as one word, so "ceramic brake pads" needs both clauses.
+- Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
+  shopper may use for a part, so a counter rep can type what the customer said. An old name
+  (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,
+  `silencer`) and a short form (`o2 sensor`) all find the catalog's part. See "Aliases" below.
 - Equal scores sort by price, then id, so the order does not change between calls.
+
+## Aliases
+
+`search/synonyms.txt` is the one list of alternative names. Search and type-ahead both read it
+through `SynonymRules`, so they cannot disagree. A line has one of two forms:
+
+```text
+alternator, generator                 # all the terms mean the same
+cam belt, cambelt => timing belt      # an alias: the left side finds the right side, not the reverse
+```
+
+- **Write an alias one way.** The left side is what is said, the right side is what the catalog
+  calls the part. An equal line makes a short term pull in a longer one: "wiper" would mean
+  "wiper blade", and a search for "windshield wiper motor" returned blades. Use an equal line only
+  when the catalog really uses every term.
+- **The right side is a catalog name.** Check the part names and categories in the seed data first
+  (an alias for a part the catalog does not have finds nothing).
+- **Longest left side wins.** "windshield wiper motor" is read as a whole, not as "windshield" and
+  "wiper motor".
+- **A term is on the left side of one alias line only.** A test fails when it is on two, or when it is
+  also in an equal line.
+- **After a change, rebuild the index** (`SEARCH_INDEX_ON_STARTUP=always`), because the rules are
+  part of the index analyzers. The unit tests of the file need no containers.
+- Not covered: misspellings ("brake pds"). They need fuzzy matching, which is a different feature.
 
 ## Observing a search
 

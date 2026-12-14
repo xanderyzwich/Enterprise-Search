@@ -498,3 +498,30 @@ Add one line per notable change or decision, newest last.
   A test with a name that holds HTML failed before the fix. The OpenAPI description of the field changed, so
   `API/openapi.json` and `Frontend/types/api.generated.ts` changed by one comment line. The frontend no longer
   trusts this either way (`HighlightedText`).
+- 2026-12-15: Type-ahead now reads the alias rules (branch `feature/search-aliases`, first commit). Cause: typing
+  "windshield" completed nothing, because the suggester used plain prefix fields and the synonym file only worked at search
+  time, and the category check required the typed words to start the category's own name. New class `SynonymRules` is the
+  one reader of `search/synonyms.txt`: the index gets the rules from it, and `alternatives(typed)` tells the suggester what
+  else the typed text may mean (a term, the start of a term, or a term plus more words). Alias hits rank below direct hits
+  (boost 0.5). `PartSuggestions` has a new `texts` field. The service offers a category when the typed words start its
+  name, or, for an alias, when its name is inside the alias; plural endings are ignored in that comparison. A typed
+  plural also tries the singular, because the prefix fields do not stem. Tests: `SynonymRulesTests` and
+  `SuggestionServiceTests` need no containers; the endpoint tests cover `windshield`, an alias with an unfinished word, and a plural.
+- 2026-12-15: Alias list expanded (branch `feature/search-aliases`, second commit). `search/synonyms.txt` now has about
+  150 lines in groups (brakes, engine, filters, electrical, batteries, lighting, cooling, suspension, exhaust, fluids,
+  wipers, accessories): old names (`generator`, `cam belt`, `sealed beam`, `fan belt`), counter slang (`blinker`, `jump box`),
+  UK spellings (`windscreen`, `silencer`, `tyre`), trade names and short forms (`atf`, `o2 sensor`, `ps fluid`). Method: wrote 157
+  aliases with the category each should reach, ran them against the running stack on the 50,000 parts, before and after:
+  144 of 159 had a problem in search or type-ahead before, 0 of 157 after. Decisions: (1) most lines are one way, since an
+  equal line made "wiper" mean "wiper blade" and "windshield wiper motor" returned blades, and "battery" mean "car battery";
+  I removed those two groups. (2) `brake shoe` used to be equal to `brake pad`, so a search for pads showed shoes. It is
+  now one way (shoe also shows pads, for an old timer; pads do not show shoes). (3) `brake pad, brake pads` stays as an
+  equal line on purpose: it keeps the words together as one clause, so "ceramic brake pads" still needs both clauses
+  (a test showed that removing the line returned all pads). (4) I did not add "tranny" (slang for a transmission, and
+  an offensive word in another sense): `trans`, `atf` and `trans fluid` cover it. (5) Misspellings are not covered.
+  Found and left for the relevance work: "synthetic oil" ranks Oil Filters first, because the filter names hold both words.
+  Tests: `SynonymFileTests` (the file follows its own rules) and alias cases in `PartSearcherTests` and the endpoint tests.
+- 2026-12-15: Browser tests after the alias change (branch `feature/search-aliases`). The test "a brand filter narrows the
+  results" failed because "brake pads" now returns only pads (806; it used to mix in shoes), so the first filter checkbox,
+  the "Brake Pads" category, no longer narrows anything. The test now picks a brand on purpose. Added a browser test for
+  "windshield" (an old name completes to Wiper Blades). All 29 browser tests pass against the rebuilt containers.

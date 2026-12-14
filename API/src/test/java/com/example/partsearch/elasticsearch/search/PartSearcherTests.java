@@ -87,13 +87,39 @@ class PartSearcherTests {
 	void wordsInTheNameMatchWithPluralsAndSynonyms() {
 		List<String> pads = codes(query("brake pads"));
 		assertThat(pads).containsExactlyInAnyOrder("HON-BP-10001", "CAL-BP-20002", "BRI-BP-20003", "TOY-BP-40001");
-		assertThat(codes(query("brake shoe"))).containsExactlyInAnyOrderElementsOf(pads);
 		assertThat(codes(query("windshield wiper"))).containsExactlyInAnyOrder("CAL-WB-50001", "BRI-WB-50002");
 	}
 
 	@Test
+	void anOldOrUnusualNameFindsThePartTheCatalogCallsByAnotherName() {
+		List<String> pads = codes(query("brake pads"));
+		assertThat(codes(query("brake lining"))).containsExactlyInAnyOrderElementsOf(pads);
+		assertThat(codes(query("disc pads"))).containsExactlyInAnyOrderElementsOf(pads);
+		assertThat(codes(query("brake disk"))).containsExactly("CAL-BR-30001");
+		assertThat(codes(query("disc rotor"))).containsExactly("CAL-BR-30001");
+		assertThat(codes(query("windscreen wipers"))).containsExactlyInAnyOrder("CAL-WB-50001", "BRI-WB-50002");
+		assertThat(codes(query("wiper insert"))).containsExactlyInAnyOrder("CAL-WB-50001", "BRI-WB-50002");
+	}
+
+	@Test
+	void theWordWindshieldAloneFindsTheWipers() {
+		assertThat(codes(query("windshield"))).containsExactlyInAnyOrder("CAL-WB-50001", "BRI-WB-50002");
+	}
+
+	@Test
+	void anAliasWorksOneWayOnly() {
+		List<String> pads = codes(query("brake pads"));
+		// An old timer asks for brake shoes, and the catalog sells pads for the car.
+		assertThat(codes(query("brake shoe"))).containsExactlyInAnyOrderElementsOf(pads);
+		// A search for pads does not need shoes (the test catalog has none, and the rule must not add them).
+		assertThat(codes(query("brake pads"))).doesNotContain("CAL-WB-50001");
+		// "wiper" does not mean "wiper blade": a wiper search still finds the blade by its own name.
+		assertThat(codes(query("wiper"))).containsExactlyInAnyOrder("CAL-WB-50001", "BRI-WB-50002");
+	}
+
+	@Test
 	void everyWordOfAShortQueryMustMatch() {
-		// "brake pads" is one clause (the synonym rule joins it with "brake shoe"), so
+		// "brake pads" is one clause (the synonym file keeps the two words together), so
 		// "ceramic brake pads" has two clauses and both must match: only the ceramic pads.
 		assertThat(codes(query("ceramic brake pads"))).containsExactly("CAL-BP-20002");
 		assertThat(codes(query("ceramic rotor"))).isEmpty();

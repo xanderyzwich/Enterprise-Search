@@ -64,10 +64,9 @@ public class SuggestionService {
 			throw new SearchUnavailableException(e.getMessage(), e);
 		}
 		List<Suggestion> out = new ArrayList<>();
-		List<String> words = words(typed);
-		found.categories().stream().filter(c -> startsWords(c, words)).limit(CATEGORIES)
+		found.categories().stream().filter(c -> offered(c, found.texts(), false)).limit(CATEGORIES)
 				.forEach(c -> out.add(new Suggestion(Suggestion.Type.CATEGORY, c, null)));
-		found.brands().stream().filter(b -> startsWords(b, words)).limit(BRANDS)
+		found.brands().stream().filter(b -> offered(b, found.texts(), true)).limit(BRANDS)
 				.forEach(b -> out.add(new Suggestion(Suggestion.Type.BRAND, b, null)));
 		// Many parts share a name (the brand sells one for each side and size). Show a name once.
 		Set<String> seen = new HashSet<>();
@@ -78,16 +77,44 @@ public class SuggestionService {
 
 	/**
 	 * The index finds categories and brands through the parts that match. That is too loose:
-	 * "catal" matches parts of many brands. A brand or category is offered only when each typed
-	 * word starts a word of its own name.
+	 * "catal" matches parts of many brands. A brand or category is offered only when its own name
+	 * fits what was typed. {@code texts} holds the typed text first, then the other names it may mean
+	 * ("windshield" means a wiper, "starting motor" a starter motor).
+	 * <ul>
+	 * <li>The typed text fits when each typed word starts a word of the name.</li>
+	 * <li>An alias also fits when the name is inside it: the category "Starters" is inside "starter
+	 * motor". A brand is not offered this way, because a brand name is never part of an alias.</li>
+	 * </ul>
+	 * Words are compared without a plural ending, so "assembly" fits "Assemblies".
 	 */
-	private static boolean startsWords(String name, List<String> typedWords) {
+	private static boolean offered(String name, List<String> texts, boolean brand) {
 		List<String> nameWords = words(name);
-		return typedWords.stream().allMatch(t -> nameWords.stream().anyMatch(n -> n.startsWith(t)));
+		for (int i = 0; i < texts.size(); i++) {
+			List<String> typedWords = words(texts.get(i));
+			if (typedWords.stream().allMatch(t -> nameWords.stream().anyMatch(n -> n.startsWith(t)))) {
+				return true;
+			}
+			if (i > 0 && !brand && nameWords.stream().allMatch(n -> typedWords.stream().anyMatch(t -> n.startsWith(t)))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static List<String> words(String text) {
-		return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty()).toList();
+		return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty())
+				.map(SuggestionService::withoutPlural).toList();
+	}
+
+	/** "batteries" to "battery", "shocks" to "shock", "glass" stays. Only to compare words, not to show them. */
+	static String withoutPlural(String word) {
+		if (word.length() > 4 && word.endsWith("ies")) {
+			return word.substring(0, word.length() - 3) + "y";
+		}
+		if (word.length() > 3 && word.endsWith("s") && !word.endsWith("ss")) {
+			return word.substring(0, word.length() - 1);
+		}
+		return word;
 	}
 
 }

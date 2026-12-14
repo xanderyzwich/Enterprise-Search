@@ -171,6 +171,40 @@ class VehicleAndSuggestionEndpointTests {
 	}
 
 	@Test
+	void theStartOfAnAliasCompletesToTheCategoryAndTheParts() throws Exception {
+		// The catalog says "Wiper Blade"; an old timer says "windshield".
+		Response r = get("/search/suggestions?q=windshield");
+
+		assertThat(r.status()).isEqualTo(200);
+		assertThat(list(r, "$.suggestions[?(@.type=='CATEGORY')].text")).containsExactly("Wiper Blades");
+		assertThat(list(r, "$.suggestions[?(@.type=='PART')].text")).contains("Calloway Parts Wiper Blade", "Brightwater Auto Wiper Blade");
+	}
+
+	@Test
+	void anAliasWithAnUnfinishedWordCompletes() throws Exception {
+		Response r = get("/search/suggestions?q=windshield+wiper+bl");
+
+		assertThat(list(r, "$.suggestions[?(@.type=='CATEGORY')].text")).containsExactly("Wiper Blades");
+		assertThat(list(r, "$.suggestions[?(@.type=='PART')].text")).contains("Calloway Parts Wiper Blade");
+	}
+
+	@Test
+	void aTypedPluralStillCompletesToASingularName() throws Exception {
+		Response r = get("/search/suggestions?q=wiper+blades");
+
+		assertThat(list(r, "$.suggestions[?(@.type=='CATEGORY')].text")).containsExactly("Wiper Blades");
+		assertThat(list(r, "$.suggestions[?(@.type=='PART')].text")).contains("Calloway Parts Wiper Blade");
+	}
+
+	@Test
+	void aPartWithTheTypedWordsRanksAboveOneFoundOnlyByAnAlias() throws Exception {
+		// "brake lining" means pads and shoes; the pads are all that this catalog has, and they are listed.
+		Response r = get("/search/suggestions?q=brake+lining");
+
+		assertThat(list(r, "$.suggestions[?(@.type=='CATEGORY')].text")).containsExactly("Brake Pads");
+	}
+
+	@Test
 	void aPartHasItsNameAndPartNumber() throws Exception {
 		Response r = get("/search/suggestions?q=ceramic+brake");
 

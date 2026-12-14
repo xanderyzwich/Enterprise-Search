@@ -447,3 +447,9 @@ Add one line per notable change or decision, newest last.
   pure reorder, no code change). This replaces the earlier note that import order was left out. Google Java Style was
   considered as a base and not adopted (see the answer in the session: it uses 2-space indent, one sorted import block
   and a 100-column limit, which would reformat every file and conflict with the tabs and the project-first order).
+- 2026-12-15: Frontend restructure branch (`feature/frontend-structure`), step 1 and 2. Added Vitest (`npm test`, in CI)
+  with 24 tests for the URL and formatting code, which closes the "no automated frontend tests" item above. Split
+  `utils/search.ts` into `search-params.ts`, `vehicle.ts`, `format.ts` and `filters.ts` (`SearchParams` now extends
+  `Vehicle`, so there is no circular import). Own code is imported explicitly (`imports.scan: false`); Vue and Nuxt
+  functions and components stay automatic. Checked that the setting works: a missing import is now a type error.
+  Internal imports (`~/`) come before libraries in the frontend, like the project-first order in Java.

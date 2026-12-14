@@ -3,18 +3,10 @@ import {
   PAGE_SIZE,
   PRICE_BUCKETS,
   apiQueryFromParams,
-  brandTypeLabel,
-  emptyVehicle,
-  formatPrice,
-  hasVehicle,
-  isValidYear,
   paramsFromRoute,
   routeQueryFromParams,
-  sanitizeYear,
-  toggled,
-  vehicleLabel,
-} from '~/utils/search'
-import type { SearchParams } from '~/utils/search'
+} from '~/utils/search-params'
+import type { SearchParams } from '~/utils/search-params'
 
 const defaults: SearchParams = {
   q: '', make: '', model: '', year: '', engine: '',
@@ -117,52 +109,5 @@ describe('apiQueryFromParams', () => {
     for (const bucket of PRICE_BUCKETS) {
       expect(paramsFromRoute({ price: bucket.key }).price).toBe(bucket.key)
     }
-  })
-})
-
-describe('year helpers', () => {
-  it('accepts an empty year or four digits only', () => {
-    expect(isValidYear('')).toBe(true)
-    expect(isValidYear('2015')).toBe(true)
-    expect(isValidYear('201')).toBe(false)
-    expect(isValidYear('20155')).toBe(false)
-    expect(isValidYear('20a5')).toBe(false)
-  })
-
-  it('keeps digits only, at most four', () => {
-    expect(sanitizeYear('20a1-5x9')).toBe('2015')
-    expect(sanitizeYear('')).toBe('')
-  })
-})
-
-describe('vehicle helpers', () => {
-  it('knows when there is no vehicle', () => {
-    expect(hasVehicle(emptyVehicle())).toBe(false)
-    expect(hasVehicle({ ...emptyVehicle(), year: '2015' })).toBe(true)
-  })
-
-  it('writes a label from the parts that are set', () => {
-    expect(vehicleLabel({ year: '2015', make: 'Honda', model: 'Civic', engine: '1.8L I4' })).toBe('2015 Honda Civic 1.8L I4')
-    expect(vehicleLabel({ year: '', make: 'Honda', model: '', engine: '' })).toBe('Honda')
-    expect(vehicleLabel(emptyVehicle())).toBe('')
-  })
-})
-
-describe('small helpers', () => {
-  it('toggles a value in a list without changing the list', () => {
-    const list = ['a', 'b']
-    expect(toggled(list, 'c')).toEqual(['a', 'b', 'c'])
-    expect(toggled(list, 'a')).toEqual(['b'])
-    expect(list).toEqual(['a', 'b'])
-  })
-
-  it('formats a price in dollars', () => {
-    expect(formatPrice(1234.5)).toBe('$1,234.50')
-    expect(formatPrice(0)).toBe('$0.00')
-  })
-
-  it('labels the brand type', () => {
-    expect(brandTypeLabel('OEM')).toBe('OEM')
-    expect(brandTypeLabel('AFTERMARKET')).toBe('Aftermarket')
   })
 })

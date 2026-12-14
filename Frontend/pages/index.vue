@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { SearchResponse } from '~/types/api'
+import { paramsFromRoute, routeQueryFromParams } from '~/utils/search-params'
+import type { SearchParams } from '~/utils/search-params'
 
 useHead({ title: 'Parts search' })
 

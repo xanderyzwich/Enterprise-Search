@@ -12,6 +12,9 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@nuxt/eslint', 'shadcn-nuxt'],
   css: ['~/assets/css/tailwind.css'],
+  // Our own utils/ and composables/ are imported explicitly, so a dependency is visible in the file
+  // and lint can check the direction of the layers. Vue and Nuxt functions are still automatic.
+  imports: { scan: false },
   vite: {
     plugins: [tailwindcss()],
   },

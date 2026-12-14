@@ -20,7 +20,7 @@ A card shows these things:
 The button opens a dialog. The dialog loads the warehouse count when it opens.
 
 - **The URL is the state.** `/search?q=brake+pads&make=Honda&year=2015&brand=Calloway+Parts&sort=price-asc&page=2`.
-  Back, refresh and a copied link all work. The URL rules are in `utils/search.ts`.
+  Back, refresh and a copied link all work. The URL rules are in `utils/search-params.ts`.
 - **Filters** come from the facets of the current results: only values that exist, with
   counts. A chosen value stays in the list so it can be unchosen. Long lists show eight values
   and "Show all". Price ranges are single choice; the other filters allow several values.
@@ -132,6 +132,22 @@ It serves the app with `nginx:alpine`.
 - nginx sends unknown paths to `index.html`, so client-side routes work.
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
+
+## Our own code is imported explicitly
+
+Nuxt can import `utils/` and `composables/` for you. This project turns that off
+(`imports: { scan: false }` in `nuxt.config.ts`). Import our own modules with `~/utils/...`, and
+the file shows what it depends on. Vue and Nuxt functions (`ref`, `computed`, `useRoute`) and
+components are still automatic.
+
+The plain modules are in `utils/`:
+
+| File | Content |
+|---|---|
+| `search-params.ts` | the search parameters, and how they map to the page URL and the API query |
+| `vehicle.ts` | the vehicle type, its label, and the year rules |
+| `format.ts` | how a price or a brand type is shown |
+| `filters.ts` | the rules for the filter lists |
 
 ## Tests
 

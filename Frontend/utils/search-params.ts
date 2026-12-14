@@ -1,13 +1,11 @@
 // Everything about the search URL and its parameters, kept free of Vue so it is easy to test.
 // The page URL is the single source of truth: /search?q=pads&make=Honda&year=2015&brand=...
 import type { LocationQuery, LocationQueryValue } from 'vue-router'
+import { isValidYear } from '~/utils/vehicle'
+import type { Vehicle } from '~/utils/vehicle'
 
-export interface SearchParams {
+export interface SearchParams extends Vehicle {
   q: string
-  make: string
-  model: string
-  year: string
-  engine: string
   category: string[]
   brand: string[]
   brandType: string[]
@@ -41,12 +39,6 @@ const one = (value: QueryValue): string => (Array.isArray(value) ? value[0] : va
 
 const many = (value: QueryValue): string[] =>
   (Array.isArray(value) ? value : [value]).filter((v): v is string => !!v)
-
-/** A model year is four digits, or empty. */
-export const isValidYear = (value: string): boolean => value === '' || /^\d{4}$/.test(value)
-
-/** Keeps digits only, at most four. Used while the shopper types. */
-export const sanitizeYear = (value: string): string => value.replace(/\D/g, '').slice(0, 4)
 
 export function paramsFromRoute(query: LocationQuery): SearchParams {
   const year = one(query.year)
@@ -95,23 +87,3 @@ export function apiQueryFromParams(p: SearchParams): Record<string, string | num
   }
   return query
 }
-
-/** The vehicle part of the search. All empty means no vehicle. */
-export type Vehicle = Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>
-
-export const emptyVehicle = (): Vehicle => ({ make: '', model: '', year: '', engine: '' })
-
-export const hasVehicle = (p: Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>): boolean =>
-  !!(p.make || p.model || p.year || p.engine)
-
-/** For example "2015 Honda Civic 1.8L I4". */
-export const vehicleLabel = (p: Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>): string =>
-  [p.year, p.make, p.model, p.engine].filter(Boolean).join(' ')
-
-export const formatPrice = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
-
-export const toggled = (list: string[], value: string): string[] =>
-  list.includes(value) ? list.filter(v => v !== value) : [...list, value]
-
-export const brandTypeLabel = (value: string): string => (value === 'OEM' ? 'OEM' : 'Aftermarket')

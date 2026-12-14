@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SearchItem } from '~/types/api'
+import { brandTypeLabel, formatPrice } from '~/utils/format'
 
 defineProps<{
   item: SearchItem

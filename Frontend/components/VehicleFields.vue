@@ -7,7 +7,8 @@
 // stays disabled until the one above it has a choice, and changing a choice clears the ones
 // below it.
 import type { VehicleOptionsResponse } from '~/types/api'
-import type { Vehicle } from '~/utils/search'
+import { emptyVehicle, hasVehicle, sanitizeYear } from '~/utils/vehicle'
+import type { Vehicle } from '~/utils/vehicle'
 
 const vehicle = defineModel<Vehicle>({ required: true })
 

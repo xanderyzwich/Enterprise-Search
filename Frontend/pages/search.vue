@@ -1,7 +1,19 @@
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
-import { X } from 'lucide-vue-next'
 import type { Problem, SearchItem, SearchResponse } from '~/types/api'
+import { toggled } from '~/utils/filters'
+import { brandTypeLabel } from '~/utils/format'
+import {
+  PAGE_SIZE,
+  PRICE_BUCKETS,
+  SORTS,
+  apiQueryFromParams,
+  paramsFromRoute,
+  routeQueryFromParams,
+} from '~/utils/search-params'
+import type { SearchParams } from '~/utils/search-params'
+import { vehicleLabel } from '~/utils/vehicle'
+import { X } from 'lucide-vue-next'
+import type { FetchError } from 'ofetch'
 
 const route = useRoute()
 const router = useRouter()

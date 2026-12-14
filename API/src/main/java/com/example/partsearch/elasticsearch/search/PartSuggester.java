@@ -7,7 +7,6 @@ import java.util.Map;
 import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
 import com.example.partsearch.elasticsearch.index.PartIndex;
 import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
-import com.example.partsearch.service.dto.Part;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;

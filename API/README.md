@@ -205,6 +205,14 @@ a part. Text under two characters gives an empty list without asking Elasticsear
   extra index.
 - A category or brand is offered only when each typed word starts a word of its own name.
   Without this rule, `catal` would offer every brand that sells a catalytic converter.
+- The names in [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) work here too, so a
+  counter rep who types the old name still gets the catalog's name. `windshield` offers the wiper
+  categories and parts. A part found only through an alias ranks below one that has the typed words.
+  An alias and more words work as well (`headlamp bul` finds the headlight bulbs). A category is also
+  offered when its name is inside an alias (`starting motor` means `starter motor`, and the
+  category is `Starters`). A brand never is.
+- A plural typed word finds a singular name (`shocks` finds `Shock Absorber`), and a plural ending
+  does not stop a category from fitting (`assembly` fits `Headlight Assemblies`).
 - A name shared by several parts appears once.
 
 ### Vehicle dropdowns: `GET /vehicle/options?make=Honda&year=2015`

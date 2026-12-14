@@ -9,15 +9,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** The index files are valid before Elasticsearch ever sees them. No containers needed. */
 class IndexDefinitionTests {
 
-	private final IndexDefinition definition = new IndexDefinition();
+	private final IndexDefinition definition = new IndexDefinition(new SynonymRules());
 
 	@Test
 	void synonymRulesSkipCommentsAndBlankLines() {
-		assertThat(definition.synonymRules()).isNotEmpty().allSatisfy(rule -> {
+		assertThat(new SynonymRules().rules()).isNotEmpty().allSatisfy(rule -> {
 			assertThat(rule).doesNotStartWith("#");
 			assertThat(rule).isNotBlank();
 		});
-		assertThat(definition.synonymRules()).contains("brake pad, brake pads, brake shoe");
+		assertThat(new SynonymRules().rules()).contains("brake pad, brake pads, brake shoe");
 	}
 
 	@Test

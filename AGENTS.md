@@ -498,3 +498,12 @@ Add one line per notable change or decision, newest last.
   A test with a name that holds HTML failed before the fix. The OpenAPI description of the field changed, so
   `API/openapi.json` and `Frontend/types/api.generated.ts` changed by one comment line. The frontend no longer
   trusts this either way (`HighlightedText`).
+- 2026-12-15: Type-ahead now reads the alias rules (branch `feature/search-aliases`, first commit). Cause: typing
+  "windshield" completed nothing, because the suggester used plain prefix fields and the synonym file only worked at search
+  time, and the category check required the typed words to start the category's own name. New class `SynonymRules` is the
+  one reader of `search/synonyms.txt`: the index gets the rules from it, and `alternatives(typed)` tells the suggester what
+  else the typed text may mean (a term, the start of a term, or a term plus more words). Alias hits rank below direct hits
+  (boost 0.5). `PartSuggestions` has a new `texts` field. The service offers a category when the typed words start its
+  name, or, for an alias, when its name is inside the alias; plural endings are ignored in that comparison. A typed
+  plural also tries the singular, because the prefix fields do not stem. Tests: `SynonymRulesTests` and
+  `SuggestionServiceTests` need no containers; the endpoint tests cover `windshield`, an alias with an unfinished word, and a plural.

@@ -576,4 +576,10 @@ Add one line per notable change or decision, newest last.
   `~/.m2/repository`). Decision to review: the build and the tests are not retried, so a flaky or failing test
   still shows. Maven's own dependency downloads retry 3 times by default and are unchanged. Tested here with the
   loop only (flaky, always failing and the real wrapper); the workflows themselves can run only on GitHub.
+- 2026-12-16: Precision golden lines (branch `feature/relevance-precision`). `GoldenQueryTests` has a new expectation,
+  `names: a;b` (at least 90% of the top names hold every word), and expectations can be joined with `|`. 20 lines check
+  that the typed attribute is in the names (material, position, size, type, brand): all pass, 24 of 24 in the top
+  results. 48 lines check names of two or three words in all 12 groups: 46 pass. Two known failures: "oil pan
+  gasket" (0 results: two words are in no part and the retry lets only one miss) and "brake pad hardware" (the 806
+  brake pads: Brake Pads names all its words, the hardware kit lacks "kit"). 283 golden lines in all.
 

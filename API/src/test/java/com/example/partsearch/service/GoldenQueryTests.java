@@ -107,8 +107,18 @@ class GoldenQueryTests {
 		}
 	}
 
-	/** What is wrong with the page, or null when it is as expected. */
+	/** What is wrong with the page, or null when it is as expected. Several expectations may be joined with |. */
 	private static String problem(String expect, SearchPage page) {
+		for (String one : expect.split("\\|")) {
+			String problem = oneProblem(one.strip(), page);
+			if (problem != null) {
+				return problem;
+			}
+		}
+		return null;
+	}
+
+	private static String oneProblem(String expect, SearchPage page) {
 		int colon = expect.indexOf(':');
 		String kind = expect.substring(0, colon).strip();
 		String value = expect.substring(colon + 1).strip();
@@ -119,6 +129,12 @@ class GoldenQueryTests {
 				long right = top.stream().filter(i -> wanted.contains(i.category())).count();
 				return top.isEmpty() || right < Math.ceil(top.size() * SHARE)
 						? right + " of the top " + top.size() + " are in " + wanted : null;
+			}
+			case "names" -> {
+				List<String> words = Arrays.stream(value.split(";")).map(w -> w.strip().toLowerCase()).toList();
+				long right = top.stream().filter(i -> words.stream().allMatch(w -> i.name().toLowerCase().contains(w))).count();
+				return top.isEmpty() || right < Math.ceil(top.size() * SHARE)
+						? right + " of the top " + top.size() + " names do not hold every one of " + words : null;
 			}
 			case "first" -> {
 				return !top.isEmpty() && top.get(0).skuCode().equalsIgnoreCase(value) ? null

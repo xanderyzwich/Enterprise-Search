@@ -6,6 +6,8 @@
 #   first: CODE     the first result has this part number
 #   codes: PREFIX   every part number starts with this
 #   total: MIN-MAX  the number of results is in this range
+#   names: a;b      at least 90% of the names hold every one of these words
+# Several expectations may be joined with |, for example: category: Brake Pads | names: ceramic
 # A line with a "known" note must fail. When it passes, the test fails: remove the note.
 
 # Part types, as the catalog names them
@@ -42,6 +44,78 @@ rear shock absorber		category: Shocks and Struts
 activated carbon cabin air filter		category: Cabin Air Filters
 driver wiper blade		category: Wiper Blades
 timing belt kit		category: Timing Belts
+
+# The words that describe the part are in the names of the first results (material, position, size, brand)
+ceramic brake pads		category: Brake Pads | names: ceramic
+front ceramic brake pads		category: Brake Pads | names: front;ceramic
+rear brake pads		category: Brake Pads | names: rear
+semi-metallic brake pads		category: Brake Pads | names: semi-metallic
+organic brake pads		category: Brake Pads | names: organic
+steel brake pads		category: Brake Pads | names: steel
+left brake hose		category: Brake Hoses | names: left
+aluminum radiator		category: Radiators | names: aluminum
+led headlight bulb		category: Headlight Bulbs | names: led
+halogen headlight bulb		category: Headlight Bulbs | names: halogen
+hid fog light		category: Fog Lights | names: hid
+rear fog light		category: Fog Lights | names: rear
+5 qt synthetic motor oil		category: Synthetic Oil;Motor Oil | names: 5 qt;synthetic
+1 gal washer fluid		category: Washer Fluid | names: 1 gal
+cellulose oil filter		category: Oil Filters | names: cellulose
+driver wiper blade 22 in		category: Wiper Blades | names: driver;22 in
+front engine mount		category: Engine Mounts | names: front
+copper spark plug		category: Spark Plugs | names: copper
+honda oem alternator		category: Alternators | names: honda;oem
+aldercrest brake pads		category: Brake Pads | names: aldercrest
+
+# Names of two or three words, as the catalog calls the parts
+radiator cap		category: Radiator Caps
+radiator hose		category: Radiator Hoses
+oil pan gasket		category: Gaskets and Seals	two words are in no part and the retry lets only one word miss
+brake pad hardware		category: Brake Hardware Kits	Brake Pads names all its words in the text, and the hardware kit does not (it lacks kit)
+brake hardware kit		category: Brake Hardware Kits
+tire gauge		category: Tire Gauges
+coil spring		category: Coil Springs
+sway bar link		category: Sway Bar Links
+tie rod end		category: Tie Rod Ends
+ball joint		category: Ball Joints
+control arm		category: Control Arms
+wheel bearing		category: Wheel Bearings
+catalytic converter		category: Catalytic Converters
+flex pipe		category: Flex Pipes
+exhaust hanger		category: Exhaust Hangers
+exhaust manifold gasket		category: Exhaust Gaskets
+fuel additive		category: Fuel Additives
+power steering fluid		category: Power Steering Fluid
+gear oil		category: Gear Oil
+cargo liner		category: Cargo Liners
+tow strap		category: Tow Straps
+air freshener		category: Air Fresheners
+ignition coil		category: Ignition Coils
+oxygen sensor		category: Oxygen Sensors
+wiring harness		category: Wiring Harnesses
+battery charger		category: Battery Chargers
+battery cable		category: Battery Cables
+battery terminal		category: Battery Terminals
+overflow tank		category: Overflow Tanks
+water pump		category: Water Pumps
+washer pump		category: Washer Pumps
+wiper arm		category: Wiper Arms
+wiper motor		category: Wiper Motors
+cabin air filter		category: Cabin Air Filters
+fuel filter		category: Fuel Filters
+transmission filter		category: Transmission Filters
+air filter		category: Air Filters
+turn signal bulb		category: Turn Signal Bulbs
+interior bulb		category: Interior Bulbs
+headlight assembly		category: Headlight Assemblies
+brake drum		category: Brake Drums
+brake shoe		category: Brake Shoes
+brake caliper		category: Brake Calipers
+brake rotor		category: Brake Rotors
+drive belt		category: Drive Belts
+car cover		category: Car Covers
+seat cover		category: Seat Covers
+phone mount		category: Phone Mounts
 
 # Part numbers: whole, in lower case, the number alone, and the start of one
 TOY-IS-17919		first: TOY-IS-17919

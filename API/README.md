@@ -297,7 +297,7 @@ builds its TypeScript types from that file. The running API also serves it at `/
 `GoldenQueryTests` runs the searches a shopper makes on the real catalog: the committed 50,000-part
 seed, loaded with COPY, and the real index. It takes about one minute. Each line of
 `src/test/resources/golden-queries.tsv` is one test: a query, an optional vehicle and what the best
-answer is (a category, a first part number, a part number prefix or a range of totals).
+answer is (a category, words in the names, a first part number, a part number prefix or a range of totals).
 
 A line with a note in the last column is a known failure. It must fail. When a change makes it pass,
 the test fails and asks you to remove the note, so a fix is never missed. Add a line when you find a

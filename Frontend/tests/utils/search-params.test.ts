@@ -88,6 +88,22 @@ describe('apiQueryFromParams', () => {
     expect(apiQueryFromParams(defaults)).toEqual({ pageSize: PAGE_SIZE })
   })
 
+  it('sends the year as a number, as the API describes it', () => {
+    expect(apiQueryFromParams({ ...defaults, year: '2015' })).toMatchObject({ year: 2015 })
+  })
+
+  it('sends every set value, and the page only after the first', () => {
+    const query = apiQueryFromParams({
+      ...defaults, q: 'pads', make: 'Honda', model: 'Civic', year: '2015', engine: '1.8L I4',
+      category: ['Brakes'], brand: ['ACME'], brandType: ['OEM'], sort: 'price-asc', page: 3,
+    })
+    expect(query).toEqual({
+      q: 'pads', make: 'Honda', model: 'Civic', year: 2015, engine: '1.8L I4',
+      category: ['Brakes'], brand: ['ACME'], brandType: ['OEM'], sort: 'price-asc', page: 3, pageSize: PAGE_SIZE,
+    })
+    expect(apiQueryFromParams({ ...defaults, page: 1 })).not.toHaveProperty('page')
+  })
+
   it('turns a price bucket into a minimum and a maximum', () => {
     expect(apiQueryFromParams({ ...defaults, price: '25-50' })).toMatchObject({ minPrice: 25, maxPrice: 49.99 })
   })

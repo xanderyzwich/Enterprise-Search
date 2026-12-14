@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import type { Problem, SearchItem, SearchResponse } from '~/types/api'
+import { useSearch } from '~/composables/useSearch'
+import type { SearchItem } from '~/types/api'
 import { toggled } from '~/utils/filters'
 import { brandTypeLabel } from '~/utils/format'
 import {
   PAGE_SIZE,
   PRICE_BUCKETS,
   SORTS,
-  apiQueryFromParams,
   paramsFromRoute,
   routeQueryFromParams,
 } from '~/utils/search-params'
 import type { SearchParams } from '~/utils/search-params'
 import { vehicleLabel } from '~/utils/vehicle'
 import { X } from 'lucide-vue-next'
-import type { FetchError } from 'ofetch'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,17 +21,15 @@ const router = useRouter()
 const params = computed(() => paramsFromRoute(route.query))
 const vehicle = computed(() => vehicleLabel(params.value))
 
-const { data, error, status, refresh } = await useFetch<SearchResponse, FetchError<Problem>>('/api/search', {
-  query: computed(() => apiQueryFromParams(params.value)),
-  key: 'search',
-})
+const { data, failure, status, refresh } = await useSearch(params)
 
 useHead({ title: computed(() => (params.value.q ? `${params.value.q} - Parts search` : 'Parts search')) })
 
 const totalPages = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / PAGE_SIZE)))
 const loading = computed(() => status.value === 'pending')
-const problem = computed(() => error.value?.data)
-const canRetry = computed(() => problem.value?.retryable === true || !error.value?.statusCode)
+const problem = computed(() => failure.value?.problem)
+// A failed connection has no status and can be retried. An answer can be retried when it says so.
+const canRetry = computed(() => problem.value?.retryable === true || !failure.value?.status)
 
 /** Changes some parameters. A new search or filter starts again on page 1. */
 function update(patch: Partial<SearchParams>) {
@@ -64,7 +61,7 @@ const warehousePart = ref<SearchItem | null>(null)
       </CardContent>
     </Card>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="failure" variant="destructive">
       <AlertTitle>{{ problem?.title ?? 'Search failed' }}</AlertTitle>
       <AlertDescription>
         <p>{{ problem?.detail ?? 'Something went wrong. Try again.' }}</p>

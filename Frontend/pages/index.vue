@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import type { SearchResponse } from '~/types/api'
+import { useCategoryShortcuts } from '~/composables/useCategoryShortcuts'
 import { paramsFromRoute, routeQueryFromParams } from '~/utils/search-params'
 import type { SearchParams } from '~/utils/search-params'
 
 useHead({ title: 'Parts search' })
 
-// Category shortcuts come from the facets of an empty search. If the API is down they just do not show.
-const { data } = await useFetch<SearchResponse>('/api/search', { query: { pageSize: 1 }, key: 'home-categories' })
-const categories = computed(() => data.value?.facets.find(f => f.name === 'category')?.values.slice(0, 12) ?? [])
+const categories = await useCategoryShortcuts()
 
 function search(values: Partial<SearchParams>) {
   return navigateTo({ path: '/search', query: routeQueryFromParams({ ...paramsFromRoute({}), ...values }) })

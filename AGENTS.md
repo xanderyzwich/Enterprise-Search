@@ -453,3 +453,11 @@ Add one line per notable change or decision, newest last.
   `Vehicle`, so there is no circular import). Own code is imported explicitly (`imports.scan: false`); Vue and Nuxt
   functions and components stay automatic. Checked that the setting works: a missing import is now a type error.
   Internal imports (`~/`) come before libraries in the frontend, like the project-first order in Java.
+- 2026-12-15: Frontend restructure, step 3. Rule: components do not call the network; composables do; one typed
+  client (`api/client.ts`, `openapi-fetch` on the generated types) knows the URLs. `apiQueryFromParams` is typed with
+  the generated `/search` query type. The vehicle-fitting rule moved from the component into a pure util
+  (`fitVehicleToOptions`) with tests. `useSearch` returns `failure` (status and problem), because Nuxt wraps an error
+  thrown in a data fetch and keeps ours only as `cause`; the end-to-end test of a failed search caught this.
+  Composable tests mock the client and check late answers, failures and the typing pause (mutation-checked: removing
+  the latest-answer guard makes them fail). Added Playwright end-to-end tests (`npm run e2e`, not in CI). They ran
+  24/24 on the old build first, then on the refactored code, so they show the behavior did not change.

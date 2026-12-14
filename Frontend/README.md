@@ -70,8 +70,9 @@ only when neither fits.
   `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
   than 22.12. These files are vendored, so lint skips them.
 - **Our components** are page parts, not a UI kit:
-  - `SearchTextField`: the search text with its label and type-ahead. It makes its own requests.
-  - `VehicleFields`: year, make, model and engine. It makes its own requests.
+  - `SearchTextField`: the search text with its label and type-ahead. It gets its suggestions from
+    `useSuggestions`.
+  - `VehicleFields`: year, make, model and engine. It gets its lists from `useVehicleOptions`.
   - `SearchForm`: holds the two above in a form and emits the values. Either one can be used on its
     own elsewhere, with `v-model`.
   - `PartCard`, `FilterPanel` and `WarehouseDialog`.
@@ -84,6 +85,24 @@ The frontend calls only the API in [API](../API/README.md). It never contacts
 Elasticsearch.
 
 ## How the frontend reaches the API
+
+Components do not call the network. Composables do, and one typed client knows the URLs:
+
+| Layer | Folder | Rule |
+|---|---|---|
+| Pages and components | `pages/`, `components/` | Show data and handle clicks. No request code. |
+| Composables | `composables/` | Load data and keep its state: loading, failed, latest answer. |
+| API client | `api/client.ts` | The only place with URLs. Typed from the OpenAPI description. |
+| Plain code | `utils/`, `types/` | Rules with no Vue and no network. Easy to test. |
+
+A call goes down this list, never up. The client is `openapi-fetch` on the generated
+`types/api.generated.ts`. A wrong path, a wrong parameter name or a wrong parameter type is a compile
+error, and it fails when the API changes. An error answer becomes an `ApiError` with the status and the
+problem body (RFC 9457). A failed connection is not wrapped: it has no status.
+
+The composables are `useVehicleOptions`, `useSuggestions` and `useWarehouseCheck`. They use only Vue and
+our own modules, so a unit test runs them with a fake client. `useSearch` and `useCategoryShortcuts`
+use Nuxt's data fetching and belong to a page. The end-to-end tests cover them.
 
 The browser calls only `/api/...`. A proxy removes the `/api` prefix and sends the request
 to the API. For example, `/api/readyz` becomes `/readyz`.
@@ -152,11 +171,20 @@ The plain modules are in `utils/`:
 ## Tests
 
 ```bash
-npm test    # Vitest: unit tests for the plain TypeScript code
+npm test    # Vitest: unit tests, no browser
+npm run e2e # Playwright: a real browser against the running system
 ```
 
-The unit tests are in `tests/`, in folders that match the source (`tests/utils/` for `utils/`).
-They run in Node with no browser and no Nuxt, so they take about a second. CI runs them.
+The unit tests are in `tests/`, in folders that match the source (`tests/utils/` for `utils/`,
+`tests/composables/` for `composables/`, `tests/api/` for `api/`). The composable tests replace the API
+client with a fake and check the hard cases: answers that arrive in the wrong order, failures, and the
+pause before a type-ahead request. They run in Node with no browser and no Nuxt, so they take about
+two seconds. CI runs them.
+
+The end-to-end tests are in `tests/e2e/`. They need the whole system: start it with `./run.sh` in the
+repository root, then run `npm run e2e`. They use `E2E_BASE_URL` (default `http://localhost:3000`).
+If Playwright's own browser is not installed, set `E2E_CHROMIUM` to a Chrome or Chromium. CI does not run
+them, because CI does not start the whole system.
 
 ## Lint and type check
 

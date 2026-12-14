@@ -1,0 +1,88 @@
+import { expect, test } from '@playwright/test'
+
+test('a search shows one page of part cards in the results container', async ({ page }) => {
+  await page.goto('/search?q=brake+pads')
+  const results = page.getByTestId('search-results')
+  await expect(results.getByTestId('part-card')).toHaveCount(20)
+})
+
+test('a brand filter narrows the results and is part of the URL', async ({ page }) => {
+  await page.goto('/search?q=brake+pads')
+  const total = page.locator('#results-title')
+  await expect(page.getByTestId('part-card')).toHaveCount(20)
+  const before = await total.innerText()
+  await page.getByRole('complementary', { name: 'Filters' }).getByRole('checkbox').first().check()
+  await expect(page).toHaveURL(/brand=|category=|brandType=/)
+  await expect(total).not.toHaveText(before)
+})
+
+test('the filters survive a page refresh', async ({ page }) => {
+  await page.goto('/search?q=brake+pads&sort=price-asc&make=Honda&model=Civic&year=2015')
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+  await expect(page.locator('#sort')).toHaveValue('price-asc')
+  await expect(page.locator('#make')).toHaveValue('Honda')
+  await expect(page.locator('#model')).toHaveValue('Civic')
+  await expect(page.getByLabel('Model year')).toHaveValue('2015')
+})
+
+test('the vehicle reaches the search, and the results page keeps the vehicle and its lists', async ({ page }) => {
+  await page.goto('/')
+  await expect.poll(() => page.locator('#make option').count()).toBeGreaterThan(1)
+  await page.locator('#make').selectOption('Honda')
+  await expect(page.locator('#model')).toBeEnabled()
+  await expect.poll(() => page.locator('#model option').count()).toBeGreaterThan(1)
+  await page.locator('#model').selectOption('Civic')
+  await page.getByLabel('Model year').fill('2015')
+  await page.getByLabel('What are you looking for?').fill('brake pads')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/make=Honda/)
+  await expect(page.getByText('Fits your 2015 Honda Civic').first()).toBeVisible()
+  await expect(page.locator('#make')).toHaveValue('Honda')
+  await expect(page.locator('#model')).toHaveValue('Civic')
+  expect(await page.locator('#make option').count()).toBeGreaterThan(2)
+})
+
+test('changing the vehicle on the results page and searching again updates the URL', async ({ page }) => {
+  await page.goto('/search?q=brake+pads&make=Honda&model=Civic')
+  await expect(page.locator('#model')).toHaveValue('Civic')
+  await page.locator('#make').selectOption('Toyota')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/make=Toyota/)
+  expect(page.url()).not.toContain('model=Civic')
+})
+
+test('a model in the URL without a make is dropped from the form', async ({ page }) => {
+  await page.goto('/search?q=pads&model=Civic')
+  await expect.poll(() => page.locator('#make option').count()).toBeGreaterThan(1)
+  await expect(page.locator('#model')).toHaveValue('')
+})
+
+test('the warehouse dialog shows the count and closes', async ({ page }) => {
+  await page.goto('/search?q=brake+pads')
+  await page.getByRole('button', { name: 'Check warehouse inventory' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: 'Warehouse inventory' })).toBeVisible()
+  await expect(dialog).toContainText(/units? in the warehouse/)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toBeHidden()
+})
+
+test('a search that finds nothing says so and offers a way out', async ({ page }) => {
+  await page.goto('/search?q=zzzzqqqq')
+  await expect(page.getByText('No parts found')).toBeVisible()
+})
+
+test('when the search API is down the page shows the problem and a retry', async ({ page }) => {
+  await page.route('**/api/search?*', route =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ title: 'Search is unavailable', detail: 'Try again in a moment.', status: 503, code: 'search-unavailable', retryable: true }),
+    }))
+  await page.goto('/search?q=brake+pads')
+  await expect(page.getByText('Search is unavailable')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+})

@@ -1,6 +1,7 @@
 // Everything about the search URL and its parameters, kept free of Vue so it is easy to test.
 // The page URL is the single source of truth: /search?q=pads&make=Honda&year=2015&brand=...
 import type { LocationQuery, LocationQueryValue } from 'vue-router'
+import type { SearchQuery } from '~/types/api'
 import { isValidYear } from '~/utils/vehicle'
 import type { Vehicle } from '~/utils/vehicle'
 
@@ -74,16 +75,21 @@ export function routeQueryFromParams(p: SearchParams): Record<string, string | s
   return query
 }
 
-/** The query string the API understands. */
-export function apiQueryFromParams(p: SearchParams): Record<string, string | number | string[]> {
-  const query: Record<string, string | number | string[]> = {
-    ...routeQueryFromParams({ ...p, price: '' }),
-    pageSize: PAGE_SIZE,
-  }
+/** The query the API understands. Its type is checked against the API description. */
+export function apiQueryFromParams(p: SearchParams): SearchQuery {
+  const query: SearchQuery = { pageSize: PAGE_SIZE }
+  if (p.q) query.q = p.q
+  if (p.make) query.make = p.make
+  if (p.model) query.model = p.model
+  if (p.year) query.year = Number(p.year)
+  if (p.engine) query.engine = p.engine
+  if (p.category.length) query.category = p.category
+  if (p.brand.length) query.brand = p.brand
+  if (p.brandType.length) query.brandType = p.brandType
   const bucket = PRICE_BUCKETS.find(b => b.key === p.price)
-  if (bucket) {
-    if ('minPrice' in bucket) query.minPrice = bucket.minPrice
-    if ('maxPrice' in bucket) query.maxPrice = bucket.maxPrice
-  }
+  if (bucket && 'minPrice' in bucket) query.minPrice = bucket.minPrice
+  if (bucket && 'maxPrice' in bucket) query.maxPrice = bucket.maxPrice
+  if (p.sort !== 'relevance') query.sort = p.sort
+  if (p.page > 1) query.page = p.page
   return query
 }

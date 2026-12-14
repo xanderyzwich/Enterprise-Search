@@ -1,14 +1,12 @@
 <script setup lang="ts">
-// The search text with its label and type-ahead. It makes its own suggestion requests, so a page
-// can use it alone or inside a form. The shopper can always type freely; the list only offers
-// shortcuts. If the suggestion request fails, the box works as a plain text box.
+// The search text with its label and type-ahead. It gets its suggestions from useSuggestions, so a
+// page can use it alone or inside a form. The shopper can always type freely; the list only offers
+// shortcuts. If the suggestions cannot be loaded, the box works as a plain text box.
 //
 // With the list open, the first line is highlighted: Enter picks it, and the arrow keys move.
 // Escape closes the list and keeps the text, and Enter then submits the form as usual.
-import { watchDebounced } from '@vueuse/core'
-import type { SuggestionsResponse } from '~/types/api'
-
-type Suggestion = SuggestionsResponse['suggestions'][number]
+import { useSuggestions } from '~/composables/useSuggestions'
+import type { Suggestion } from '~/composables/useSuggestions'
 
 withDefaults(defineProps<{ id?: string, label?: string }>(), {
   id: 'q',
@@ -17,12 +15,11 @@ withDefaults(defineProps<{ id?: string, label?: string }>(), {
 const text = defineModel<string>({ required: true })
 const emit = defineEmits<{ pick: [text: string] }>()
 
-const MIN_LENGTH = 2
+const { suggestions } = useSuggestions(text)
 
-const suggestions = ref<Suggestion[]>([])
+// The list opens when there is something to show. The shopper closes it with Escape or a pick.
 const open = ref(false)
-let latest = 0
-let pending: AbortController | undefined
+watch(suggestions, (list) => { open.value = list.length > 0 })
 
 // Items are chosen by a key, so a part and a category with the same text stay different.
 const key = (s: Suggestion) => `${s.type}:${s.skuCode ?? s.text}`
@@ -32,38 +29,6 @@ const groups = computed(() => [
   { title: 'Brands', items: suggestions.value.filter(s => s.type === 'BRAND') },
   { title: 'Parts', items: suggestions.value.filter(s => s.type === 'PART') },
 ].filter(g => g.items.length > 0))
-
-async function load(typed: string) {
-  pending?.abort()
-  const typedText = typed.trim()
-  if (typedText.length < MIN_LENGTH) {
-    suggestions.value = []
-    open.value = false
-    return
-  }
-  const mine = ++latest
-  pending = new AbortController()
-  try {
-    const response = await $fetch<SuggestionsResponse>('/api/search/suggestions', {
-      query: { q: typedText },
-      signal: pending.signal,
-    })
-    // Ignore an answer for text that is no longer in the box.
-    if (mine !== latest) return
-    suggestions.value = response.suggestions
-    open.value = response.suggestions.length > 0
-  }
-  catch {
-    // A failed or cancelled request is not worth a message: searching still works.
-    if (mine === latest) {
-      suggestions.value = []
-      open.value = false
-    }
-  }
-}
-
-// Ask after a short pause in typing, so a fast typist sends one request, not one for each key.
-watchDebounced(text, load, { debounce: 100 })
 
 function pick(value: unknown) {
   const chosen = suggestions.value.find(s => key(s) === value)

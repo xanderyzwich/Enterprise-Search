@@ -9,6 +9,7 @@
     "api:types": "openapi-typescript ../API/openapi.json -o types/api.generated.ts",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
+    "e2e": "playwright test",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
     "postinstall": "nuxt prepare"
@@ -21,6 +22,7 @@
     "cn": "^0.5.2",
     "lucide-vue-next": "^1.0.0",
     "nuxt": "^3.21.11",
+    "openapi-fetch": "^0.17.0",
     "reka-ui": "^2.12.0",
     "shadcn-vue": "^2.9.0",
     "tailwind-merge": "^3.7.3",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.8",
     "eslint": "^9.39.5",

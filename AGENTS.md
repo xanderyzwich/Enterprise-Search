@@ -441,3 +441,9 @@ Add one line per notable change or decision, newest last.
   final newline in `Frontend/assets/css/tailwind.css`. Import order is NOT in it: the files are not consistent
   (tests put static imports first, some blocks mix project and third-party imports), so an IDE layout rule
   would reshuffle files. No formatter or linter was added for Java, because there is no drift to fix.
+- 2026-12-14 (later): Import order defined at the user's request (project imports above the libraries) in
+  `API/.editorconfig` for IntelliJ and in `API/docs/code-structure.md`: `com.example`, then `java`/`javax`, then the
+  libraries, then static imports; each block sorted by name; no star imports. Applied to 34 Java files by script (a
+  pure reorder, no code change). This replaces the earlier note that import order was left out. Google Java Style was
+  considered as a base and not adopted (see the answer in the session: it uses 2-space indent, one sorted import block
+  and a 100-column limit, which would reformat every file and conflict with the tabs and the project-first order).

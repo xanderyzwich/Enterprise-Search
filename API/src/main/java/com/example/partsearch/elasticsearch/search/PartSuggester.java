@@ -1,12 +1,12 @@
 package com.example.partsearch.elasticsearch.search;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
 import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
 import com.example.partsearch.elasticsearch.index.PartIndex;
 import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
@@ -16,7 +16,6 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,15 +1,5 @@
 package com.example.partsearch.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.List;
-
-import javax.sql.DataSource;
-
-import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.example.partsearch.TestcontainersConfiguration;
 import com.example.partsearch.service.dto.SearchCriteria;
 import com.example.partsearch.service.dto.SearchPage;
@@ -17,6 +7,12 @@ import com.example.partsearch.service.dto.WarehouseStock;
 import com.example.partsearch.service.exception.SkuNotFoundException;
 import com.example.partsearch.support.TestCatalog;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+import javax.sql.DataSource;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The index ranks; Postgres supplies the live price and stock. */
 @Import(TestcontainersConfiguration.class)

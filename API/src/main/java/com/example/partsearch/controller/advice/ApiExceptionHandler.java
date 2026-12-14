@@ -1,10 +1,9 @@
 package com.example.partsearch.controller.advice;
 
-import java.net.URI;
-
 import com.example.partsearch.service.exception.SearchUnavailableException;
 import com.example.partsearch.service.exception.SkuNotFoundException;
 
+import java.net.URI;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;

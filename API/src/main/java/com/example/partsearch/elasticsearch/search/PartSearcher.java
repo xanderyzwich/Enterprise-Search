@@ -1,16 +1,16 @@
 package com.example.partsearch.elasticsearch.search;
 
+import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
-import com.example.partsearch.elasticsearch.index.PartIndex;
-import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
-import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
@@ -22,11 +22,10 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
-import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.HighlightField;
 import co.elastic.clients.elasticsearch.core.search.HighlighterEncoder;
+import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.util.NamedValue;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

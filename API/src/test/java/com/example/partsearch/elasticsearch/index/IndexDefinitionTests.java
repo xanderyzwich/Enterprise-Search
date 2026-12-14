@@ -2,9 +2,9 @@ package com.example.partsearch.elasticsearch.index;
 
 import com.example.partsearch.elasticsearch.index.entity.PartDocument;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** The index files are valid before Elasticsearch ever sees them. No containers needed. */
 class IndexDefinitionTests {

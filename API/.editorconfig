@@ -3,6 +3,13 @@
 [*.java]
 indent_style = tab
 tab_width = 4
+# Import order (IntelliJ reads the ij_ lines; other editors ignore them): this project first,
+# then the JDK, then the libraries, then static imports. Each group is sorted by name.
+# No star imports.
+ij_java_imports_layout = com.example.**,|,java.**,javax.**,|,*,|,$*
+ij_java_use_single_class_imports = true
+ij_java_class_count_to_use_import_on_demand = 999
+ij_java_names_count_to_use_import_on_demand = 999
 
 [pom.xml]
 indent_style = tab

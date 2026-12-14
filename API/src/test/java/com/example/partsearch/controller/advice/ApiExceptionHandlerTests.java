@@ -3,9 +3,6 @@ package com.example.partsearch.controller.advice;
 import com.example.partsearch.service.exception.SearchUnavailableException;
 import com.example.partsearch.service.exception.SkuNotFoundException;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +14,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.transaction.CannotCreateTransactionException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** What each failure turns into. No containers needed. */
 @ExtendWith(OutputCaptureExtension.class)

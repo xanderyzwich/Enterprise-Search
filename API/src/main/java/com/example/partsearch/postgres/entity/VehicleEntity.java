@@ -3,11 +3,10 @@ package com.example.partsearch.postgres.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import org.hibernate.annotations.Immutable;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Immutable;
 
 /** A row of the {@code vehicle} table: one make, model, generation, year and engine. */
 @Entity

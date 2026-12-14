@@ -1,9 +1,9 @@
 package com.example.partsearch.elasticsearch.search.dto;
 
+import com.example.partsearch.elasticsearch.search.PartSearcher;
+
 import java.math.BigDecimal;
 import java.util.List;
-
-import com.example.partsearch.elasticsearch.search.PartSearcher;
 
 /**
  * A search as the index understands it: text, a vehicle, filters, a sort and a page. The

@@ -1,22 +1,19 @@
 package com.example.partsearch.elasticsearch.search;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import javax.sql.DataSource;
-
-import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.example.partsearch.TestcontainersConfiguration;
 import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
 import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 import com.example.partsearch.service.IndexService;
 import com.example.partsearch.support.TestCatalog;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import javax.sql.DataSource;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Ranking, the vehicle filter and facets, against a real index. See {@link TestCatalog} for

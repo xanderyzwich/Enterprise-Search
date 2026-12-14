@@ -1,18 +1,17 @@
 package com.example.partsearch.elasticsearch.index;
 
+import com.example.partsearch.elasticsearch.index.entity.PartDocument;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Optional;
 
-import com.example.partsearch.elasticsearch.index.entity.PartDocument;
-
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

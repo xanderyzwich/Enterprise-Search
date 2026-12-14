@@ -20,5 +20,8 @@ moves. Update the package table in the [API README](../README.md) in the same co
   single class with no role name.
 - **Visibility.** Package-private does not reach a parent or a child package. A class that must
   cross a package line is `public`. Keep its members package-private if nothing else needs them.
+- **Import order.** In four blocks with a blank line between them: this project (`com.example`),
+  the JDK (`java`, `javax`), the libraries, then static imports. Sort each block by name. Do not
+  use star imports. [.editorconfig](../.editorconfig) sets this for IntelliJ.
 - **Move, do not rewrite.** A restructure is a pure move (`git mv`): no behavior change, and the
   OpenAPI file and frontend types must not change. Run the full suite before the commit.

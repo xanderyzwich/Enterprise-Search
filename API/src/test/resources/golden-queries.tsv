@@ -70,7 +70,8 @@ aldercrest brake pads		category: Brake Pads | names: aldercrest
 # Names of two or three words, as the catalog calls the parts
 radiator cap		category: Radiator Caps
 radiator hose		category: Radiator Hoses
-oil pan gasket		category: Gaskets and Seals	two words are in no part and the retry lets only one word miss
+oil pan gasket		category: Gaskets and Seals
+valve cover gasket		category: Gaskets and Seals
 brake pad hardware		category: Brake Hardware Kits
 brake hardware kit		category: Brake Hardware Kits
 tire gauge		category: Tire Gauges

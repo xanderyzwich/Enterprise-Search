@@ -134,6 +134,15 @@ class PartSearcherTests {
 	}
 
 	@Test
+	void whenTwoWordsAreInNoPartTheProductAloneIsSearched() {
+		// "zzz" and "qqq" are in no part, so even one word allowed to miss finds nothing. The last word
+		// is the product: look for it alone. Two words (the retry above) never get here.
+		assertThat(codes(query("zzz qqq rotor"))).containsExactly("CAL-BR-30001");
+		assertThat(codes(query("zzz qqq xyzzy"))).isEmpty();
+		assertThat(codes(query("zzz rotor"))).containsExactly("CAL-BR-30001");
+	}
+
+	@Test
 	void aBrandNameInTheTextNarrowsTheResults() {
 		assertThat(codes(query("calloway brake"))).containsExactlyInAnyOrder("CAL-BP-20002", "CAL-BR-30001");
 	}

@@ -588,4 +588,11 @@ Add one line per notable change or decision, newest last.
   lacked "kit") and not the 806 pads, whose full name matched but is only a modifier of the product "hardware".
   Side effect to know: "brake pad kit" gives the hardware kits too. Two unit tests; one known mark removed.
   451 API tests pass.
+- 2026-12-16: Precision fix 2, the product alone (branch `feature/relevance-precision`). `PartSearcher.search` has a
+  third step: with three words or more, and nothing found even with one word allowed to miss, it searches the
+  last word alone (`PartSearchQuery.withText`; the category boosts are dropped, they belong to the old text).
+  "oil pan gasket" and "valve cover gasket" give Gaskets and Seals (before, 0 results). Side effect to know: unknown
+  words before a product are ignored, so "xxyy zzqq blade" shows blades. The response does not say so (same
+  backlog item as the first retry). One unit test and one golden line added; both known marks removed.
+  453 API tests pass.
 

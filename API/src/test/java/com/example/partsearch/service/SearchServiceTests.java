@@ -91,6 +91,20 @@ class SearchServiceTests {
 	}
 
 	@Test
+	void aNameWithNoHighlightIsEscapedLikeAHighlightedOne() {
+		// A search with only filters has no text to highlight, so the service supplies the name itself.
+		jdbc.update("update sku set name = ? where id = ?", "Pads <img src=x onerror=alert(1)> & \"Co\" it's", parts.callowayPads());
+		SearchCriteria filterOnly = new SearchCriteria(null, null, List.of("Brake Pads"), null, null, null, null, null, 1, 24);
+
+		SearchPage.Item item = search.search(filterOnly, false).items().stream()
+				.filter(i -> i.skuCode().equals("CAL-BP-20002")).findFirst().orElseThrow();
+
+		assertThat(item.highlightedName())
+				.isEqualTo("Pads &lt;img src=x onerror=alert(1)&gt; &amp; &quot;Co&quot; it&#39;s")
+				.doesNotContain("<");
+	}
+
+	@Test
 	void priceAndStockAreReadLiveNotFromTheIndex() {
 		catalog.setPrice(parts.callowayPads(), "49.95");
 		jdbc.update("update inventory set on_hand = 1 where sku_id = ?", parts.callowayPads());

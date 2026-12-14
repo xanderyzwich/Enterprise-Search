@@ -105,7 +105,7 @@ export interface components {
             /** @enum {string} */
             brandType: "OEM" | "AFTERMARKET";
             category: string;
-            /** @description The name with matches in <mark> tags. The API escapes the rest of the text. */
+            /** @description The name with matches in <mark> tags. The API escapes all the text, also when there are no matches. */
             highlightedName: string;
             inStock: boolean;
             /** Format: int64 */

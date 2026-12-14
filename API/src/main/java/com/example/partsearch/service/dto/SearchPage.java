@@ -14,7 +14,7 @@ public record SearchPage(
 
 	/**
 	 * @param universal the part fits any vehicle
-	 * @param highlightedName the name with matches in {@code <mark>} tags, or the plain name
+	 * @param highlightedName the name with matches in {@code <mark>} tags, or the name, escaped the same way
 	 * @param snippet part of the description with matches in {@code <mark>} tags, or null
 	 */
 	public record Item(

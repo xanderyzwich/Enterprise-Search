@@ -1,4 +1,4 @@
-package com.example.partsearch.postgres;
+package com.example.partsearch.postgres.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,20 +10,21 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** A row of the {@code inventory} table: stock here and in the warehouse. */
+/** A row of the {@code brand} table. Read only: Flyway owns the schema, the API never writes it. */
 @Entity
 @Immutable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "inventory")
-public class InventoryEntity {
+@Table(name = "brand")
+public class BrandEntity {
 
 	@Id
-	@Column(name = "sku_id")
-	private Long skuId;
+	private Long id;
 
-	@Column(name = "on_hand")
-	private int onHand;
+	private String name;
 
-	private int warehouse;
+	/** {@code OEM} or {@code AFTERMARKET}. */
+	@Column(name = "type")
+	private String type;
+
 }

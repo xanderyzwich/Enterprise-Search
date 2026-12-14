@@ -2,6 +2,8 @@ package com.example.partsearch.postgres;
 
 import java.util.List;
 
+import com.example.partsearch.postgres.entity.VehicleEntity;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

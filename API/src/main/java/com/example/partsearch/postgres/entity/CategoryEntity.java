@@ -1,4 +1,4 @@
-package com.example.partsearch.postgres;
+package com.example.partsearch.postgres.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

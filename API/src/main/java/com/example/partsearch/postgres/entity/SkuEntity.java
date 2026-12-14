@@ -1,4 +1,4 @@
-package com.example.partsearch.postgres;
+package com.example.partsearch.postgres.entity;
 
 import java.math.BigDecimal;
 import java.util.Map;

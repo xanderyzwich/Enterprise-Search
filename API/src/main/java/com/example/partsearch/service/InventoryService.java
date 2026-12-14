@@ -4,10 +4,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.example.partsearch.postgres.InventoryEntity;
 import com.example.partsearch.postgres.InventoryRepository;
-import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
+import com.example.partsearch.postgres.entity.InventoryEntity;
+import com.example.partsearch.postgres.entity.SkuEntity;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

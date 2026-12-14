@@ -1,0 +1,232 @@
+# Golden queries: what a shopper types and what the best answer is. GoldenQueryTests runs each line on the
+# 50,000-part seed with the real index. Columns, separated by a tab:
+#   query | vehicle (make/model/year/engine, may be empty) | expectation | known (a note, only for a known failure)
+# Expectations (they look at the first 24 results):
+#   category: A;B   at least 90% of the results are in one of these categories
+#   first: CODE     the first result has this part number
+#   codes: PREFIX   every part number starts with this
+#   total: MIN-MAX  the number of results is in this range
+# A line with a "known" note must fail. When it passes, the test fails: remove the note.
+
+# Part types, as the catalog names them
+brake pads		category: Brake Pads
+brake pad		category: Brake Pads
+oil filter		category: Oil Filters
+spark plug		category: Spark Plugs
+spark plugs		category: Spark Plugs
+wiper blade		category: Wiper Blades
+wiper blades		category: Wiper Blades
+alternator		category: Alternators
+starter motor		category: Starters
+radiator		category: Radiators
+timing belt		category: Timing Belts
+engine mount		category: Engine Mounts
+tail light		category: Tail Lights
+headlight bulb		category: Headlight Bulbs
+transmission fluid		category: Transmission Fluid
+brake fluid		category: Brake Fluid
+motor oil		category: Motor Oil
+floor mats		category: Floor Mats
+cabin air filter		category: Cabin Air Filters
+water pump		category: Water Pumps
+
+# Extra words: a type, a position, a material or a size
+ceramic brake pads		category: Brake Pads
+front brake pads		category: Brake Pads
+copper spark plug		category: Spark Plugs
+24 in wiper blade		category: Wiper Blades
+wiper blade 24		category: Wiper Blades
+halogen headlight bulb		category: Headlight Bulbs
+led headlight		category: Headlight Bulbs;Headlight Assemblies
+rear shock absorber		category: Shocks and Struts
+activated carbon cabin air filter		category: Cabin Air Filters
+driver wiper blade		category: Wiper Blades
+timing belt kit		category: Timing Belts
+
+# Part numbers: whole, in lower case, the number alone, and the start of one
+TOY-IS-17919		first: TOY-IS-17919
+toy-is-17919		first: TOY-IS-17919
+17919		first: TOY-IS-17919
+TOY-IS		codes: TOY-IS
+HON-BP		codes: HON-BP
+
+# Brand and type of brand with a part
+honda brake pads		category: Brake Pads
+toyota oem alternator		category: Alternators
+aftermarket starter		category: Starters
+
+# A vehicle with a part
+brake pads	Honda/Civic/2015	category: Brake Pads
+oil filter	Toyota/Camry/2015	category: Oil Filters
+brake pads honda civic 2015		category: Brake Pads
+
+# Nothing to find
+qzxvbnm		total: 0-0
+
+# Known failures. Each one is a relevance problem to fix (see BACKLOG.md).
+synthetic oil		category: Synthetic Oil;Motor Oil	the filters name both words and rank first
+synthetic motor oil		category: Synthetic Oil;Motor Oil	the filters name both words and rank first
+full synthetic		category: Synthetic Oil;Motor Oil	the filters name the word and rank first
+spark plug set		category: Spark Plugs	no part says set, so one extra word gives no result
+engine oil filter		category: Oil Filters	no filter says engine, so one extra word gives no result
+suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings	a department name is not searched
+lighting		category: Headlight Bulbs;Headlight Assemblies;Tail Lights;Fog Lights;Turn Signal Bulbs;Interior Bulbs	a department name is not searched
+
+# Old, slang and short names (every alias rule in search/synonyms.txt)
+windshield		category: Wiper Blades;Wiper Arms;Wiper Motors;Washer Pumps;Washer Fluid
+windshield wiper		category: Wiper Blades
+windshield wipers		category: Wiper Blades
+windshield wiper blade		category: Wiper Blades
+wiper insert		category: Wiper Blades
+wiper refill		category: Wiper Blades
+windscreen wiper		category: Wiper Blades
+windshield washer fluid		category: Washer Fluid
+windshield washer		category: Washer Fluid;Washer Pumps
+wiper fluid		category: Washer Fluid
+washer solvent		category: Washer Fluid
+windshield wiper motor		category: Wiper Motors
+windshield washer pump		category: Washer Pumps
+washer motor		category: Washer Pumps
+brake lining		category: Brake Pads;Brake Shoes
+brake linings		category: Brake Pads;Brake Shoes
+brake shoe		category: Brake Shoes;Brake Pads
+brake shoes		category: Brake Shoes;Brake Pads
+disc pads		category: Brake Pads
+brake disc		category: Brake Rotors
+brake disk		category: Brake Rotors
+disc rotor		category: Brake Rotors
+brake line		category: Brake Hoses
+brake lines		category: Brake Hoses
+brake clips		category: Brake Hardware Kits
+brake hardware		category: Brake Hardware Kits
+dot 3		category: Brake Fluid
+dot 4		category: Brake Fluid
+plug		category: Spark Plugs
+plugs		category: Spark Plugs
+sparkplug		category: Spark Plugs
+sparkplugs		category: Spark Plugs
+coil pack		category: Ignition Coils
+coil on plug		category: Ignition Coils
+cam belt		category: Timing Belts
+cambelt		category: Timing Belts
+fan belt		category: Drive Belts
+serpentine belt		category: Drive Belts
+v belt		category: Drive Belts
+accessory belt		category: Drive Belts
+motor mount		category: Engine Mounts
+motor mounts		category: Engine Mounts
+engine mount		category: Engine Mounts
+o2 sensor		category: Oxygen Sensors
+lambda sensor		category: Oxygen Sensors
+air fuel sensor		category: Oxygen Sensors
+gas pump		category: Fuel Pumps
+air cleaner		category: Air Filters
+air cleaner element		category: Air Filters
+pollen filter		category: Cabin Air Filters
+cabin filter		category: Cabin Air Filters
+ac filter		category: Cabin Air Filters
+a/c filter		category: Cabin Air Filters
+gas filter		category: Fuel Filters
+trans filter		category: Transmission Filters
+generator		category: Alternators
+starter		category: Starters
+starting motor		category: Starters
+key switch		category: Ignition Switches
+harness		category: Wiring Harnesses
+wire harness		category: Wiring Harnesses
+auto battery		category: Car Batteries
+automotive battery		category: Car Batteries
+battery lead		category: Battery Cables
+jumper cables		category: Battery Cables;Jump Starters
+booster cables		category: Battery Cables;Jump Starters
+battery post		category: Battery Terminals
+battery clamp		category: Battery Terminals
+trickle charger		category: Battery Chargers
+battery tender		category: Battery Chargers
+battery maintainer		category: Battery Chargers
+jump box		category: Jump Starters
+booster pack		category: Jump Starters
+jump pack		category: Jump Starters
+sealed beam		category: Headlight Assemblies;Headlight Bulbs
+head light		category: Headlight Assemblies;Headlight Bulbs
+headlamp bulb		category: Headlight Bulbs
+brake light		category: Tail Lights
+stop lamp		category: Tail Lights
+rear light		category: Tail Lights
+fog lamp		category: Fog Lights
+driving lights		category: Fog Lights
+blinker		category: Turn Signal Bulbs
+blinker bulb		category: Turn Signal Bulbs
+turn signal		category: Turn Signal Bulbs
+flasher bulb		category: Turn Signal Bulbs
+dome light		category: Interior Bulbs
+map light		category: Interior Bulbs
+courtesy light		category: Interior Bulbs
+rad		category: Radiators
+rad cap		category: Radiator Caps
+pressure cap		category: Radiator Caps
+antifreeze		category: Coolant and Antifreeze
+anti freeze		category: Coolant and Antifreeze
+coolant		category: Coolant and Antifreeze
+upper hose		category: Radiator Hoses
+lower hose		category: Radiator Hoses
+coolant hose		category: Radiator Hoses
+radiator fan		category: Cooling Fans
+electric fan		category: Cooling Fans
+coolant reservoir		category: Overflow Tanks
+expansion tank		category: Overflow Tanks
+recovery tank		category: Overflow Tanks
+overflow bottle		category: Overflow Tanks
+shocks		category: Shocks and Struts
+struts		category: Shocks and Struts
+shock absorber		category: Shocks and Struts
+damper		category: Shocks and Struts
+a arm		category: Control Arms
+wishbone		category: Control Arms
+tie rod		category: Tie Rod Ends
+tierod		category: Tie Rod Ends
+track rod end		category: Tie Rod Ends
+stabilizer link		category: Sway Bar Links
+sway bar end link		category: Sway Bar Links
+anti roll bar link		category: Sway Bar Links
+spring		category: Coil Springs
+hub bearing		category: Wheel Bearings
+wheel hub		category: Wheel Bearings
+bush		category: Bushings
+silencer		category: Mufflers
+cat converter		category: Catalytic Converters
+cat		category: Catalytic Converters
+catalyst		category: Catalytic Converters
+tailpipe		category: Exhaust Pipes
+tail pipe		category: Exhaust Pipes
+header		category: Exhaust Manifolds
+headers		category: Exhaust Manifolds
+flex joint		category: Flex Pipes
+muffler hanger		category: Exhaust Hangers
+engine oil		category: Motor Oil
+atf		category: Transmission Fluid
+trans fluid		category: Transmission Fluid
+automatic transmission fluid		category: Transmission Fluid
+differential fluid		category: Gear Oil
+diff oil		category: Gear Oil
+gear lube		category: Gear Oil
+ps fluid		category: Power Steering Fluid
+power steering oil		category: Power Steering Fluid
+fuel treatment		category: Fuel Additives
+injector cleaner		category: Fuel Additives
+octane booster		category: Fuel Additives
+chassis grease		category: Grease
+lube		category: Grease
+carpet mats		category: Floor Mats
+car mats		category: Floor Mats
+trunk liner		category: Cargo Liners
+cargo mat		category: Cargo Liners
+phone holder		category: Phone Mounts
+phone cradle		category: Phone Mounts
+tyre gauge		category: Tire Gauges
+pressure gauge		category: Tire Gauges
+car cover		category: Car Covers
+tow rope		category: Tow Straps
+recovery strap		category: Tow Straps
+deodorizer		category: Air Fresheners
+air freshener		category: Air Fresheners

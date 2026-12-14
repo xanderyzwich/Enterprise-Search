@@ -525,3 +525,10 @@ Add one line per notable change or decision, newest last.
   results" failed because "brake pads" now returns only pads (806; it used to mix in shoes), so the first filter checkbox,
   the "Brake Pads" category, no longer narrows anything. The test now picks a brand on purpose. Added a browser test for
   "windshield" (an old name completes to Wiper Blades). All 29 browser tests pass against the rebuilt containers.
+- 2026-12-15: Golden queries (branch `feature/search-relevance`). `GoldenQueryTests` loads the committed 50,000-part seed
+  into the test containers (`SeedCatalog`, COPY in the order of `load.sql`) and runs 207 lines of
+  `golden-queries.tsv`: part types, extra words, part numbers, brand, vehicle and the 157 aliases. A line marked as
+  known must fail, so a fix cannot go unnoticed. Seven known failures: the synthetic oil group (3), one extra word that
+  no part has ("spark plug set", "engine oil filter"), and department names that are not searched ("suspension",
+  "lighting"). Run needs JDK 21 (`~/.jdks/...`); the default `java` here is 8.
+

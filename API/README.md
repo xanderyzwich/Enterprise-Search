@@ -279,6 +279,17 @@ builds its TypeScript types from that file. The running API also serves it at `/
   `silencer`) and a short form (`o2 sensor`) all find the catalog's part. See "Aliases" below.
 - Equal scores sort by price, then id, so the order does not change between calls.
 
+## Golden queries
+
+`GoldenQueryTests` runs the searches a shopper makes on the real catalog: the committed 50,000-part
+seed, loaded with COPY, and the real index. It takes about one minute. Each line of
+`src/test/resources/golden-queries.tsv` is one test: a query, an optional vehicle and what the best
+answer is (a category, a first part number, a part number prefix or a range of totals).
+
+A line with a note in the last column is a known failure. It must fail. When a change makes it pass,
+the test fails and asks you to remove the note, so a fix is never missed. Add a line when you find a
+bad result, mark it as known, and then fix it.
+
 ## Aliases
 
 `search/synonyms.txt` is the one list of alternative names. Search and type-ahead both read it

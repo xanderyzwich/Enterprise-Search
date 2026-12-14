@@ -492,3 +492,9 @@ Add one line per notable change or decision, newest last.
   with its message; the real code lints clean. A first run showed no errors only because the config was invalid
   (`group` must be an array) and my filter hid the crash: check exit codes, not only filtered output. Not enforced
   by lint, review only: import order (`~/` before libraries), since no import-order plugin is installed.
+- 2026-12-15: API fix found during the frontend restructure. `SearchService` sent the raw part name as
+  `highlightedName` when Elasticsearch gave no name highlight (a filter-only search), while a highlighted name is
+  HTML escaped. The fallback is now escaped with `HtmlUtils.htmlEscape`, so `highlightedName` is always safe to show.
+  A test with a name that holds HTML failed before the fix. The OpenAPI description of the field changed, so
+  `API/openapi.json` and `Frontend/types/api.generated.ts` changed by one comment line. The frontend no longer
+  trusts this either way (`HighlightedText`).

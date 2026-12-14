@@ -56,7 +56,7 @@
             "type" : "string"
           },
           "highlightedName" : {
-            "description" : "The name with matches in <mark> tags. The API escapes the rest of the text.",
+            "description" : "The name with matches in <mark> tags. The API escapes all the text, also when there are no matches.",
             "type" : "string"
           },
           "inStock" : {

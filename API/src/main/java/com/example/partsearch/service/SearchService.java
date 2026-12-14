@@ -21,6 +21,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 /**
  * Runs a search: the index ranks and counts, then Postgres supplies the live record of each
@@ -63,7 +64,7 @@ public class SearchService {
 				return null;
 			}
 			return new SearchPage.Item(sku.getId(), sku.getSkuCode(), sku.getName(),
-					hit.nameHighlight() != null ? hit.nameHighlight() : sku.getName(), hit.descriptionHighlight(),
+					hit.nameHighlight() != null ? hit.nameHighlight() : HtmlUtils.htmlEscape(sku.getName()), hit.descriptionHighlight(),
 					sku.getBrand().getName(), "OEM".equals(sku.getBrand().getType()), sku.getCategory().getName(),
 					sku.getPrice(), onHand.getOrDefault(sku.getId(), 0), sku.getInterchangeGroupId(), sku.isUniversal());
 		}).filter(Objects::nonNull).toList();

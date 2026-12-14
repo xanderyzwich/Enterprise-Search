@@ -25,7 +25,7 @@ public record SearchResponse(
 	public record Item(
 			String skuCode,
 			String name,
-			@Schema(description = "The name with matches in <mark> tags. The API escapes the rest of the text.") String highlightedName,
+			@Schema(description = "The name with matches in <mark> tags. The API escapes all the text, also when there are no matches.") String highlightedName,
 			@Schema(description = "A text fragment with matches in <mark> tags. Absent when there is none.") String snippet,
 			String brand,
 			@Schema(allowableValues = { "OEM", "AFTERMARKET" }) String brandType,

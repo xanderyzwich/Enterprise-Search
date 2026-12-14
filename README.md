@@ -3,9 +3,11 @@
 A product search proof of concept for 50,000 auto-part SKUs. All data is synthetic.
 The exercise text is in [Requirements.md](Requirements.md).
 
-**Status:** The project set-up, the catalog data and the search index are complete. One command
-starts the system, creates the schema, loads 50,000 synthetic SKUs and builds the index. The
-search screen works at http://localhost:3000 (the API alone: `curl 'localhost:3000/api/search?q=brake+pads'`).
+**Status:** The set-up, the catalog data, the search index and the search screen are complete.
+One command starts the system, creates the schema, loads 50,000 synthetic SKUs and builds the
+index. Search has filters, a vehicle filter, type-ahead and aliases for old names. A fixed list of
+searches measures the relevance. Open http://localhost:3000, or use the API alone:
+`curl 'localhost:3000/api/search?q=brake+pads'`.
 
 ## Setup instructions
 
@@ -53,33 +55,112 @@ The frontend never contacts Elasticsearch.
 
 ## Sample queries
 
-Not written yet. They come with the search endpoint.
+Type these in the search box at http://localhost:3000, or send them to the API:
 
-Planned relevance test: about 20 queries, each with the expected top SKU. A script
-reports the rank of each expected SKU.
+```bash
+curl 'localhost:3000/api/search?q=windshield+wiper'
+curl 'localhost:3000/api/search?q=brake+pads&make=Honda&model=Civic&year=2015'
+```
+
+| Query | What it shows | Best results |
+|---|---|---|
+| `windshield wiper` | An old name finds the catalog's name. Typing `windshield` alone completes to Wiper Blades. | Wiper Blades |
+| `cam belt`, `generator` | Aliases: names a customer may say. | Timing Belts, Alternators |
+| `synthetic oil` | The category named by the words ranks first. | Synthetic Oil |
+| `oil filter`, `synthetic oil filter`, `engine oil filter` | The last word is the product, so these are filters. | Oil Filters |
+| `brake pad hardware` | Hardware for pads, not the pads. | Brake Hardware Kits |
+| `spark plug set`, `oil pan gasket` | A word that no part has. The search still finds the product. | Spark Plugs, Gaskets and Seals |
+| `suspension` | A department name finds the parts in it. | Suspension parts (Bushings, Sway Bar Links first) |
+| `TOY-IS-17919` | A part number is an exact match. | One part |
+| `brake pads` for a 2015 Honda Civic | A vehicle is a filter: the part fits it or is universal. | 25 parts |
+
+### How relevance is checked
+
+`GoldenQueryTests` runs the searches of a shopper on the real catalog: the committed 50,000 parts and the
+real index. Each line of [`golden-queries.tsv`](API/src/test/resources/golden-queries.tsv) is one search with
+the expected answer: a category, words in the names, a part number or a range of totals. The lines cover part
+types, material and position words, part numbers, brands, vehicles and every alias.
+
+```bash
+cd API && ./mvnw test -Dtest=GoldenQueryTests
+```
+
+The test needs Docker and JDK 21, and takes about one minute. A line can be marked as a known failure.
+It must keep failing, and when a change makes it pass, the test says so. This way a fix cannot go unnoticed.
+Each ranking change since the first golden lines came with new lines first, marked as known failures.
 
 ## Key technical decisions
 
-Decisions marked *planned* are not built yet.
+Each decision has the reason and what it costs. The full table is in [AGENTS.md](AGENTS.md), and the rules of
+the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
 
-- **Elasticsearch and PostgreSQL together.** PostgreSQL holds the source data.
-  Elasticsearch holds a derived index that the team can rebuild at any time.
-  Elasticsearch has no multi-document transactions, and a mapping change needs a reindex.
-- **The index returns ids. PostgreSQL returns the details.** Stock and other changing
-  fields stay current. The cost is one extra query for each page.
-- **Versioned indices behind an alias.** The API builds a new index and then moves the alias, so
-  the old index serves until the new one is ready. A failed build leaves the alias alone.
-- **One configuration file for all components.** Each data store runs locally in a
-  container or remotely. The file sets the mode for each store.
-- **The browser calls only `/api`.** A proxy sends the call to the API. The build holds no
-  API address, and there is no CORS set-up.
-- **Real databases in tests.** The API tests use Testcontainers with Elasticsearch and
-  PostgreSQL. They do not use mocks.
-- **Fixed synthetic data.** A seeded generator makes the catalog: 50,000 SKUs in groups of one
-  OEM part and its aftermarket alternatives, with vehicle fitment and stock. The output is
-  committed, so every run uses the same data.
-- **Relevance before features (planned).** The exercise rates search relevance above the number of
-  features. The relevance test measures the ranking.
+### Search
+
+- **Relevance before features.** The exercise rates relevance above the number of features. Every ranking
+  change is checked against the golden queries above.
+- **A vehicle is a filter, not a score.** A part fits the chosen vehicle or is universal. Fitment is a `nested`
+  field, so make, model and year match on one vehicle. Cost: a near fit never shows.
+- **Aliases are one plain file.** [`synonyms.txt`](API/src/main/resources/search/synonyms.txt) holds the names
+  a counter rep may hear ("windshield", "cam belt", "generator"). Search and type-ahead read the same file, so
+  they cannot disagree. A rule goes one way, from the said name to the catalog name. Cost: a change needs an
+  index rebuild, and misspellings are not covered.
+- **The more specific name wins.** A category named by the typed words gets a boost, and the last word is the
+  product ("oil filter" is a filter, not oil). It is a boost, never a filter, so a wrong guess hides nothing.
+- **A search that finds nothing tries again.** First with one word allowed to miss, then with the product word
+  alone. Cost: the response does not say that the search was relaxed.
+- **Facets use a post filter.** Each facet leaves out its own filter, so the shopper still sees the other values.
+  Paging stops at 10,000 results (the Elasticsearch window), and the screen stops there too.
+
+### Architecture
+
+- **Elasticsearch and PostgreSQL together.** PostgreSQL holds the source data. Elasticsearch holds a derived
+  index that the team can rebuild at any time. Elasticsearch has no multi-document transactions, and a mapping
+  change needs a reindex.
+- **The index returns ids. PostgreSQL returns the details.** Price and stock are always current, and the index
+  never holds them. Cost: one extra query for each page.
+- **Versioned indices behind an alias.** The API builds a new index and then moves the alias, so the old index
+  serves until the new one is ready. A failed build leaves the alias alone.
+- **A store that cannot answer gives 503.** The body is a problem detail with `Retry-After`. Other Elasticsearch
+  errors stay 500, so a bug is not hidden. The liveness check asks no store, so an outage does not restart
+  healthy instances.
+- **The API contract is code-first.** The OpenAPI file and the frontend types are generated and committed. A
+  pre-commit hook regenerates them, and CI fails when they are stale.
+- **Layers, and calls go down only.** The API packages follow the roles (controller, service, stores), and the
+  frontend has lint rules for its layers (pages, composables, API client, utils).
+- **The URL holds the search state.** A refresh or a shared link shows the same search. The screen uses native
+  HTML first. Part text is never inserted as HTML: the highlight is built from text and `<mark>` elements.
+- **One configuration file, and the browser calls only `/api`.** Each store runs locally in a container or
+  remotely. A proxy sends the browser's call to the API, so the build holds no API address and there is no CORS.
+
+### Quality
+
+- **Real databases in most tests.** The API tests use Testcontainers with PostgreSQL and Elasticsearch. A few
+  tests use mocks where the layer itself is the subject, such as the OpenAPI test and the frontend composables.
+- **Fixed synthetic data.** A seeded generator makes 50,000 SKUs in groups of one OEM part and its aftermarket
+  alternatives, with fitment and stock. The output is committed, so every run uses the same data, and a
+  validation test checks the rules.
+- **Browser tests run against the whole system.** Playwright checks the search screen end to end. CI runs the
+  API tests, the contract checks and the frontend lint, type check and unit tests. It does not start the
+  whole system, so the browser tests run locally.
+
+### Left out on purpose
+
+- **Lexical search, with hybrid and vector search left out.** Relevance was measured before any optional
+  feature was added. The measured gaps (misspellings, general one-word searches, ties between categories) are
+  not ones that embeddings fix. The names are short and structured, so keyword search with a maintained alias
+  file already ranks them well. An embedding model would add infrastructure that breaks the one-command start.
+  Part numbers must stay an exact match in any case. This is an unpaid proof of concept with limited time.
+  Elasticsearch's built-in models need a paid license or a trial, and its fusion feature is reported to need
+  one too. The free route (a small model that we run, and our own code to fuse the two rankings) is about a
+  week of work. The path to hybrid search is open: keep lexical as the base, add a vector field, fuse the two
+  rankings, and use the golden queries to check it.
+- **No observability stack.** Prometheus, Grafana, tracing and alerting each add containers and break "Docker
+  is the only prerequisite". The API exposes Prometheus metrics on a separate management port, so connecting
+  one is a small step.
+- **No cart, checkout or cloud deployment.** The exercise puts the first two out of scope and the third is
+  optional. The configuration already supports remote data stores.
+- **Known limits.** Misspellings need fuzzy matching. A one-word search such as "brake" does not choose
+  between categories, because no popularity data exists. A relaxed search is not marked in the response.
 
 ## Git hooks
 

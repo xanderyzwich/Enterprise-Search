@@ -521,3 +521,7 @@ Add one line per notable change or decision, newest last.
   an offensive word in another sense): `trans`, `atf` and `trans fluid` cover it. (5) Misspellings are not covered.
   Found and left for the relevance work: "synthetic oil" ranks Oil Filters first, because the filter names hold both words.
   Tests: `SynonymFileTests` (the file follows its own rules) and alias cases in `PartSearcherTests` and the endpoint tests.
+- 2026-12-15: Browser tests after the alias change (branch `feature/search-aliases`). The test "a brand filter narrows the
+  results" failed because "brake pads" now returns only pads (806; it used to mix in shoes), so the first filter checkbox,
+  the "Brake Pads" category, no longer narrows anything. The test now picks a brand on purpose. Added a browser test for
+  "windshield" (an old name completes to Wiper Blades). All 29 browser tests pass against the rebuilt containers.

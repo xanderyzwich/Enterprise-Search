@@ -15,6 +15,19 @@ test.describe('the type-ahead', () => {
     await expect(list).toContainText('Parts')
   })
 
+  test('an old name completes to what the catalog calls the part', async ({ page }) => {
+    // The catalog says "Wiper Blade"; a customer says "windshield wiper".
+    await search(page).pressSequentially('windshield', { delay: 30 })
+    const list = page.getByRole('listbox')
+    await expect(list.getByRole('option', { name: /Wiper Blades/ }).first()).toBeVisible()
+    await expect(list).toContainText('Categories')
+    await expect(list).toContainText('Parts')
+
+    await list.getByRole('option', { name: /Wiper Blades/ }).first().click()
+    await expect(page).toHaveURL(/\/search\?/)
+    await expect(page.getByTestId('part-card').first()).toContainText(/wiper blade/i)
+  })
+
   test('Enter picks the highlighted first suggestion and searches for it', async ({ page }) => {
     await search(page).pressSequentially('brake pa', { delay: 30 })
     await expect(page.getByRole('option', { name: /Brake Pads/ }).first()).toBeVisible()

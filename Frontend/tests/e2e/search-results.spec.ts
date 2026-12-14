@@ -11,8 +11,11 @@ test('a brand filter narrows the results and is part of the URL', async ({ page 
   const total = page.locator('#results-title')
   await expect(page.getByTestId('part-card')).toHaveCount(20)
   const before = await total.innerText()
-  await page.getByRole('complementary', { name: 'Filters' }).getByRole('checkbox').first().check()
-  await expect(page).toHaveURL(/brand=|category=|brandType=/)
+  // Pick a brand on purpose: the category list holds one value for a search like this, and
+  // choosing it would not narrow anything.
+  const brandGroup = page.locator('details').filter({ has: page.locator('summary', { hasText: /^\s*Brand\s*$/ }) })
+  await brandGroup.getByRole('checkbox').first().check()
+  await expect(page).toHaveURL(/brand=/)
   await expect(total).not.toHaveText(before)
 })
 

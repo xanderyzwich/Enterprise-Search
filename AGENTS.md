@@ -475,3 +475,8 @@ Add one line per notable change or decision, newest last.
   `nginx.conf.template` stay in `Frontend/`, like the API's, so both projects look the same (my first plan moved them
   to `docker/`). Checked: the scripts pass a syntax check, `stop.sh` and `start.sh` rebuilt a healthy container,
   all 27 end-to-end tests pass against it, and `dev.sh` starts the dev server and proxies `/api`.
+- 2026-12-15: Frontend restructure, step 7. Replaced the two `v-html` uses in `PartCard` with `HighlightedText` and
+  `utils/highlight.ts` (13 unit tests), and removed the lint suppressions. Reason: the API sends the raw part name,
+  not escaped, when Elasticsearch gives no name highlight (`SearchService`), so `v-html` could run HTML from a part
+  name. An end-to-end test with a hostile name fails on the old build and passes now (28/28). Open for the API:
+  escape that fallback, or send the name and its marks separately.

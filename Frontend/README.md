@@ -79,8 +79,9 @@ only when neither fits.
   - `SearchForm`: holds the two above in a form and emits the values. Either one can be used on its
     own elsewhere, with `v-model`.
   - `PartCard`, `FilterPanel` and `WarehouseDialog`.
-- Highlights from the API are rendered as HTML (`v-html`). This is safe because the API escapes
-  the part text, and the only tags it adds are `<mark>`.
+- Highlights from the API are shown by `HighlightedText`, which builds text nodes and `<mark>`
+  elements. The frontend never uses `v-html`, so text from the API cannot add an element to the page,
+  whatever the API sends. `utils/highlight.ts` reads the `<mark>` tags and decodes the escaped text.
 
 Not built yet: a part detail page, and the alternatives of a part.
 

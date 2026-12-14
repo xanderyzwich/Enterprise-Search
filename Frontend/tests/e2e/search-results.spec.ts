@@ -122,3 +122,22 @@ test('the home page offers category shortcuts that open that category', async ({
   expect(new URL(page.url()).searchParams.get('category')).toBe(name)
   await expect(page.getByTestId('part-card').first()).toBeVisible()
 })
+
+test('text from the API is shown as text: a name with HTML in it adds no element', async ({ page }) => {
+  const hostile = '<img src=x onerror=alert(1)> Brake &amp; Rotor <b>set</b>'
+  await page.route('**/api/search?*', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.items[0].highlightedName = `${hostile} <mark>pads</mark>`
+    body.items[0].snippet = '<script>window.__pwned = true</script> <mark>match</mark> &lt;ok&gt;'
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/search?q=brake+pads')
+  const card = page.getByTestId('part-card').first()
+  await expect(card.getByRole('heading')).toContainText('<img src=x onerror=alert(1)> Brake & Rotor <b>set</b> pads')
+  await expect(card.locator('img, b, script')).toHaveCount(0)
+  await expect(card.getByRole('heading').locator('mark')).toHaveText('pads')
+  await expect(card).toContainText('<script>window.__pwned = true</script> match <ok>')
+  await expect(card.locator('p mark')).toHaveText('match')
+  expect(await page.evaluate(() => (window as unknown as { __pwned?: boolean }).__pwned)).toBeUndefined()
+})

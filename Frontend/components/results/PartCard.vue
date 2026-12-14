@@ -16,9 +16,7 @@ defineEmits<{ checkWarehouse: [item: SearchItem] }>()
     <CardContent class="flex flex-col gap-4 sm:flex-row sm:items-center">
       <div class="min-w-0 flex-1 space-y-2">
         <h2 class="text-lg leading-snug font-semibold [&_mark]:rounded-sm [&_mark]:bg-amber-200/70 [&_mark]:px-0.5 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/30">
-          <!-- The API escapes the part text; the only tags in a highlight are <mark>. -->
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <span v-html="item.highlightedName" />
+          <HighlightedText :text="item.highlightedName" />
         </h2>
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>Part number <span class="font-mono text-foreground">{{ item.skuCode }}</span></span>
@@ -30,8 +28,9 @@ defineEmits<{ checkWarehouse: [item: SearchItem] }>()
           <span aria-hidden="true">·</span>
           <span>{{ item.category }}</span>
         </p>
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <p v-if="item.snippet" class="text-sm text-muted-foreground [&_mark]:rounded-sm [&_mark]:bg-amber-200/70 [&_mark]:px-0.5 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/30" v-html="item.snippet" />
+        <p v-if="item.snippet" class="text-sm text-muted-foreground [&_mark]:rounded-sm [&_mark]:bg-amber-200/70 [&_mark]:px-0.5 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/30">
+          <HighlightedText :text="item.snippet" />
+        </p>
         <p v-if="item.universal">
           <Badge variant="outline">
             Universal fit

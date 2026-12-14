@@ -161,3 +161,17 @@ test('text from the API is shown as text: a name with HTML in it adds no element
   await expect(card.locator('p mark')).toHaveText('match')
   expect(await page.evaluate(() => (window as unknown as { __pwned?: boolean }).__pwned)).toBeUndefined()
 })
+
+test('a search that finds nothing as typed says that a looser search ran', async ({ page }) => {
+  // No part says "set" or "pan", so the API searches the product word alone.
+  await page.goto('/search?q=oil+pan+gasket')
+  const notice = page.getByTestId('relaxed-notice')
+  await expect(notice).toHaveText('No part matches "oil pan gasket". Showing results for "gasket".')
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+})
+
+test('a search that matches as typed has no notice', async ({ page }) => {
+  await page.goto('/search?q=brake+pads')
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+  await expect(page.getByTestId('relaxed-notice')).toHaveCount(0)
+})

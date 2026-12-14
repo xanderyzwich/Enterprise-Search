@@ -20,7 +20,16 @@ public record SearchResponse(
 		int pageSize,
 		List<Item> items,
 		List<Facet> facets,
-		@Schema(description = "Only when the request has debug=true.") Debug debug) {
+		@Schema(description = "Only when the request has debug=true.") Debug debug,
+		@Schema(description = "Only when no part matched the text as typed and a looser search ran. "
+				+ "Absent when the search ran as typed, and when nothing was found.") Relaxation relaxation) {
+
+	public record Relaxation(
+			@Schema(description = "ONE_WORD_MAY_MISS: a part may lack one of the words. "
+					+ "PRODUCT_WORD_ONLY: only the last word was searched.",
+					allowableValues = { "ONE_WORD_MAY_MISS", "PRODUCT_WORD_ONLY" }) String kind,
+			@Schema(description = "The text that was searched. For PRODUCT_WORD_ONLY it is the last word.") String searchedText) {
+	}
 
 	public record Item(
 			String skuCode,

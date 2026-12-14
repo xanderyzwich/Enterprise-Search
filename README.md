@@ -69,7 +69,9 @@ curl 'localhost:3000/api/search?q=brake+pads&make=Honda&model=Civic&year=2015'
 | `synthetic oil` | The category named by the words ranks first. | Synthetic Oil |
 | `oil filter`, `synthetic oil filter`, `engine oil filter` | The last word is the product, so these are filters. | Oil Filters |
 | `brake pad hardware` | Hardware for pads, not the pads. | Brake Hardware Kits |
-| `spark plug set`, `oil pan gasket` | A word that no part has. The search still finds the product. | Spark Plugs, Gaskets and Seals |
+| `oil pan gasket` | No part has "oil" and "pan". The search looks for the product, and a note says so. | Gaskets and Seals |
+| `brake pds` | A misspelled word. A part may lack one word, and a note says so. | Brake parts |
+| `spark plug set` | Three words: most of them must match, so "set" does not hide the plugs. | Spark Plugs |
 | `suspension` | A department name finds the parts in it. | Suspension parts (Bushings, Sway Bar Links first) |
 | `TOY-IS-17919` | A part number is an exact match. | One part |
 | `brake pads` for a 2015 Honda Civic | A vehicle is a filter: the part fits it or is universal. | 25 parts |
@@ -107,7 +109,8 @@ the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
 - **The more specific name wins.** A category named by the typed words gets a boost, and the last word is the
   product ("oil filter" is a filter, not oil). It is a boost, never a filter, so a wrong guess hides nothing.
 - **A search that finds nothing tries again.** First with one word allowed to miss, then with the product word
-  alone. Cost: the response does not say that the search was relaxed.
+  alone. The response says which retry gave the results, and the page shows a quiet line. Cost: the shopper may
+  not notice it.
 - **Facets use a post filter.** Each facet leaves out its own filter, so the shopper still sees the other values.
   Paging stops at 10,000 results (the Elasticsearch window), and the screen stops there too.
 
@@ -160,7 +163,7 @@ the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
 - **No cart, checkout or cloud deployment.** The exercise puts the first two out of scope and the third is
   optional. The configuration already supports remote data stores.
 - **Known limits.** Misspellings need fuzzy matching. A one-word search such as "brake" does not choose
-  between categories, because no popularity data exists. A relaxed search is not marked in the response. These and the next work are in [BACKLOG.md](BACKLOG.md).
+  between categories, because no popularity data exists. These and the next work are in [BACKLOG.md](BACKLOG.md).
 
 ## Git hooks
 

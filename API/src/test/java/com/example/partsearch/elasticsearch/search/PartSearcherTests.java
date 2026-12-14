@@ -143,6 +143,34 @@ class PartSearcherTests {
 	}
 
 	@Test
+	void aSearchThatMatchesAsTypedIsNotMarkedAsRelaxed() {
+		assertThat(searcher.search(query("ceramic brake pads")).relaxation()).isNull();
+		assertThat(searcher.search(query("ceramic")).relaxation()).isNull();
+		assertThat(searcher.search(query(null)).relaxation()).isNull();
+	}
+
+	@Test
+	void aRetryWithOneWordLessIsMarkedWithTheTypedText() {
+		PartSearchResult.Relaxation relaxation = searcher.search(query("ceramic rotor")).relaxation();
+		assertThat(relaxation.kind()).isEqualTo(PartSearchResult.Relaxation.Kind.ONE_WORD_MAY_MISS);
+		assertThat(relaxation.searchedText()).isEqualTo("ceramic rotor");
+	}
+
+	@Test
+	void aSearchForTheProductAloneIsMarkedWithThatWord() {
+		PartSearchResult.Relaxation relaxation = searcher.search(query("zzz qqq rotor")).relaxation();
+		assertThat(relaxation.kind()).isEqualTo(PartSearchResult.Relaxation.Kind.PRODUCT_WORD_ONLY);
+		assertThat(relaxation.searchedText()).isEqualTo("rotor");
+	}
+
+	@Test
+	void aSearchThatFindsNothingEvenAfterTheRetriesIsNotMarked() {
+		// There is nothing to explain: the page says that no part was found.
+		assertThat(searcher.search(query("zzzz qqqq")).relaxation()).isNull();
+		assertThat(searcher.search(query("zzz qqq xyzzy")).relaxation()).isNull();
+	}
+
+	@Test
 	void aBrandNameInTheTextNarrowsTheResults() {
 		assertThat(codes(query("calloway brake"))).containsExactlyInAnyOrder("CAL-BP-20002", "CAL-BR-30001");
 	}

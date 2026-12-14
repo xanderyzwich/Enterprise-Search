@@ -609,3 +609,14 @@ Add one line per notable change or decision, newest last.
 - 2026-12-16: BACKLOG.md is in the repository now (branch `docs/readme-examples-decisions`). It was a local file; it is rewritten for
   readers: finished items moved to "Done" with their PR numbers, the answered README plan removed, the 400-errors item
   narrowed to "more than 20 filter values", and an interview item and a hybrid-search idea added.
+- 2026-12-17: A relaxed search is marked (branch `feature/relaxed-search-notice`). `PartSearchResult`, `SearchPage` and
+  `SearchResponse` get an optional `relaxation` (`kind` ONE_WORD_MAY_MISS or PRODUCT_WORD_ONLY, and `searchedText`).
+  It is set in the retry ladder of `PartSearcher.search`, and left out when the search ran as typed or when even
+  the retries found nothing (nothing to explain). The page shows a quiet line (`RelaxedNotice`, wording in
+  `utils/relaxation.ts`), as text and with `role="status"`. Golden queries: a new `relaxed:` expectation, and a line
+  without it must run as typed, so a change that relaxes more searches fails a test. Only 2 of the 283 lines
+  needed the mark ("oil pan gasket", "valve cover gasket"); "brake pds" and "xxyy zzqq blade" were added. Found on
+  the way: "spark plug set" never needed the retry (3 words need 75% to match), so the README row and a code
+  comment that used it as the example were wrong; both are fixed. 460 API tests, 80 frontend unit tests and 33
+  browser tests pass.
+

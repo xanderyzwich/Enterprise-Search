@@ -137,6 +137,24 @@ class SearchEndpointTests {
 	}
 
 	@Test
+	void aLooserSearchIsReportedAndASearchAsTypedIsNot() throws Exception {
+		assertThat(get("/search?q=brake+pads").body()).doesNotContain("relaxation");
+
+		Response oneWord = get("/search?q=ceramic+rotor");
+		assertThat(json(oneWord, "$.relaxation.kind", String.class)).isEqualTo("ONE_WORD_MAY_MISS");
+		assertThat(json(oneWord, "$.relaxation.searchedText", String.class)).isEqualTo("ceramic rotor");
+
+		Response product = get("/search?q=zzz+qqq+rotor");
+		assertThat(json(product, "$.relaxation.kind", String.class)).isEqualTo("PRODUCT_WORD_ONLY");
+		assertThat(json(product, "$.relaxation.searchedText", String.class)).isEqualTo("rotor");
+
+		// Nothing found even by the retries: the page says so, with no notice.
+		Response nothing = get("/search?q=zzzz+qqqq");
+		assertThat(json(nothing, "$.total", Integer.class)).isZero();
+		assertThat(nothing.body()).doesNotContain("relaxation");
+	}
+
+	@Test
 	void badInputGivesProblemDetailsWithStatus400() throws Exception {
 		for (String bad : List.of("/search?page=0", "/search?pageSize=500", "/search?sort=name",
 				"/search?brandType=used", "/search?q=" + "x".repeat(201), "/search?minPrice=50&maxPrice=10", "/search?year=1850&make=Honda")) {

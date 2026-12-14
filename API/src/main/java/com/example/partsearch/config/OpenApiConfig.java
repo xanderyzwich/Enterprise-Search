@@ -23,7 +23,7 @@ public class OpenApiConfig {
 	 */
 	static final Map<String, Set<String>> OPTIONAL_FIELDS = Map.of(
 			"Item", Set.of("snippet"),
-			"SearchResponse", Set.of("debug"),
+			"SearchResponse", Set.of("debug", "relaxation"),
 			"Suggestion", Set.of("skuCode"),
 			// An error has only the fields the handler sets.
 			"ProblemResponse", Set.of("type", "title", "status", "detail", "code", "retryable"));

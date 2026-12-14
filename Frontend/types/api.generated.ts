@@ -135,6 +135,15 @@ export interface components {
             title?: string;
             type?: string;
         };
+        Relaxation: {
+            /**
+             * @description ONE_WORD_MAY_MISS: a part may lack one of the words. PRODUCT_WORD_ONLY: only the last word was searched.
+             * @enum {string}
+             */
+            kind: "ONE_WORD_MAY_MISS" | "PRODUCT_WORD_ONLY";
+            /** @description The text that was searched. For PRODUCT_WORD_ONLY it is the last word. */
+            searchedText: string;
+        };
         SearchResponse: {
             /** @description Only when the request has debug=true. */
             debug?: components["schemas"]["Debug"];
@@ -144,6 +153,8 @@ export interface components {
             page: number;
             /** Format: int32 */
             pageSize: number;
+            /** @description Only when no part matched the text as typed and a looser search ran. Absent when the search ran as typed, and when nothing was found. */
+            relaxation?: components["schemas"]["Relaxation"];
             /** Format: int64 */
             total: number;
         };

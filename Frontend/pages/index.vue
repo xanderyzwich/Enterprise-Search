@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { useCategoryShortcuts } from '~/composables/useCategoryShortcuts'
-import { paramsFromRoute, routeQueryFromParams } from '~/utils/search-params'
-import type { SearchParams } from '~/utils/search-params'
+import { useSearchUrl } from '~/composables/useSearchUrl'
 
 useHead({ title: 'Parts search' })
 
 const categories = await useCategoryShortcuts()
-
-function search(values: Partial<SearchParams>) {
-  return navigateTo({ path: '/search', query: routeQueryFromParams({ ...paramsFromRoute({}), ...values }) })
-}
+const { newSearch } = useSearchUrl()
 </script>
 
 <template>
@@ -25,7 +21,7 @@ function search(values: Partial<SearchParams>) {
 
     <Card>
       <CardContent>
-        <SearchForm @search="search" />
+        <SearchForm @search="newSearch" />
       </CardContent>
     </Card>
 

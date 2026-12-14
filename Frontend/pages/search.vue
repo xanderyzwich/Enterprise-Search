@@ -1,24 +1,13 @@
 <script setup lang="ts">
 import { useSearch } from '~/composables/useSearch'
+import { useSearchUrl } from '~/composables/useSearchUrl'
 import type { SearchItem } from '~/types/api'
-import { toggled } from '~/utils/filters'
-import { brandTypeLabel } from '~/utils/format'
-import {
-  PAGE_SIZE,
-  PRICE_BUCKETS,
-  SORTS,
-  paramsFromRoute,
-  routeQueryFromParams,
-} from '~/utils/search-params'
-import type { SearchParams } from '~/utils/search-params'
+import { chipsFor } from '~/utils/filters'
+import { PAGE_SIZE, SORTS } from '~/utils/search-params'
 import { vehicleLabel } from '~/utils/vehicle'
 import { X } from 'lucide-vue-next'
 
-const route = useRoute()
-const router = useRouter()
-
-// The URL is the state: back, refresh and a copied link all work.
-const params = computed(() => paramsFromRoute(route.query))
+const { params, update, newSearch } = useSearchUrl()
 const vehicle = computed(() => vehicleLabel(params.value))
 
 const { data, failure, status, refresh } = await useSearch(params)
@@ -31,24 +20,7 @@ const problem = computed(() => failure.value?.problem)
 // A failed connection has no status and can be retried. An answer can be retried when it says so.
 const canRetry = computed(() => problem.value?.retryable === true || !failure.value?.status)
 
-/** Changes some parameters. A new search or filter starts again on page 1. */
-function update(patch: Partial<SearchParams>) {
-  const next = { ...params.value, ...patch }
-  if (!('page' in patch)) next.page = 1
-  return router.push({ path: '/search', query: routeQueryFromParams(next) })
-}
-
-function newSearch(values: Partial<SearchParams>) {
-  // A new search keeps nothing but what the form holds.
-  return router.push({ path: '/search', query: routeQueryFromParams({ ...paramsFromRoute({}), ...values }) })
-}
-
-const chips = computed(() => [
-  ...params.value.category.map(value => ({ label: value, remove: () => update({ category: toggled(params.value.category, value) }) })),
-  ...params.value.brand.map(value => ({ label: value, remove: () => update({ brand: toggled(params.value.brand, value) }) })),
-  ...params.value.brandType.map(value => ({ label: brandTypeLabel(value), remove: () => update({ brandType: toggled(params.value.brandType, value) }) })),
-  ...(params.value.price ? [{ label: PRICE_BUCKETS.find(b => b.key === params.value.price)?.label ?? '', remove: () => update({ price: '' }) }] : []),
-])
+const chips = computed(() => chipsFor(params.value))
 
 const warehousePart = ref<SearchItem | null>(null)
 </script>
@@ -112,7 +84,7 @@ const warehousePart = ref<SearchItem | null>(null)
                 type="button"
                 class="rounded-full p-0.5 hover:bg-foreground/10"
                 :aria-label="`Remove filter ${chip.label}`"
-                @click="chip.remove()"
+                @click="update(chip.patch)"
               >
                 <X class="size-3" aria-hidden="true" />
               </button>

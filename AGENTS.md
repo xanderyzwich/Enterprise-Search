@@ -461,3 +461,7 @@ Add one line per notable change or decision, newest last.
   Composable tests mock the client and check late answers, failures and the typing pause (mutation-checked: removing
   the latest-answer guard makes them fail). Added Playwright end-to-end tests (`npm run e2e`, not in CI). They ran
   24/24 on the old build first, then on the refactored code, so they show the behavior did not change.
+- 2026-12-15: Frontend restructure, step 4. `useSearchUrl()` owns the URL state (`params`, `update`, `newSearch`),
+  and `chipsFor(params)` in `utils/filters.ts` builds the filter chips as `{label, patch}`, with tests. The pages keep
+  layout and wiring only. Added end-to-end tests for the chips, the page reset and the category shortcuts, and ran
+  them on the old build too (27/27 on both).

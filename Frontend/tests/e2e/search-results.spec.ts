@@ -86,3 +86,39 @@ test('when the search API is down the page shows the problem and a retry', async
   await expect(page.getByText('Search is unavailable')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
 })
+
+test('chosen filters show as chips, a chip removes its filter, and "Clear all" removes them all', async ({ page }) => {
+  await page.goto('/search?q=pads&category=Brake+Pads&brandType=OEM&price=25-50')
+  const chips = page.getByRole('list', { name: 'Chosen filters' })
+  await expect(chips).toContainText('Brake Pads')
+  await expect(chips).toContainText('OEM')
+  await expect(chips).toContainText('$25 to $50')
+
+  await page.getByRole('button', { name: 'Remove filter OEM' }).click()
+  await expect(page).not.toHaveURL(/brandType=/)
+  await expect(page).toHaveURL(/category=Brake\+Pads/)
+  await expect(page).toHaveURL(/price=25-50/)
+
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page).not.toHaveURL(/category=|price=/)
+  await expect(chips).toHaveCount(0)
+})
+
+test('changing the sort or a filter goes back to page 1', async ({ page }) => {
+  await page.goto('/search?q=brake&page=2')
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+  await page.locator('#sort').selectOption('price-asc')
+  await expect(page).toHaveURL(/sort=price-asc/)
+  await expect(page).not.toHaveURL(/page=/)
+})
+
+test('the home page offers category shortcuts that open that category', async ({ page }) => {
+  await page.goto('/')
+  const shortcuts = page.getByRole('region', { name: 'Browse by category' }).getByRole('link')
+  await expect(shortcuts.first()).toBeVisible()
+  const name = (await shortcuts.first().innerText()).trim()
+  await shortcuts.first().click()
+  await expect(page).toHaveURL(/\/search\?/)
+  expect(new URL(page.url()).searchParams.get('category')).toBe(name)
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+})

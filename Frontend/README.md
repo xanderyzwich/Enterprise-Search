@@ -101,8 +101,11 @@ error, and it fails when the API changes. An error answer becomes an `ApiError` 
 problem body (RFC 9457). A failed connection is not wrapped: it has no status.
 
 The composables are `useVehicleOptions`, `useSuggestions` and `useWarehouseCheck`. They use only Vue and
-our own modules, so a unit test runs them with a fake client. `useSearch` and `useCategoryShortcuts`
-use Nuxt's data fetching and belong to a page. The end-to-end tests cover them.
+our own modules, so a unit test runs them with a fake client. `useSearch`, `useCategoryShortcuts` and
+`useSearchUrl` use Nuxt's data fetching or the router and belong to a page. The end-to-end tests cover them.
+
+`useSearchUrl` holds the search parameters. They are read from the URL, and a change pushes a new URL.
+The pages keep only layout and wiring. The rules for the filter chips are in `utils/filters.ts`.
 
 The browser calls only `/api/...`. A proxy removes the `/api` prefix and sends the request
 to the API. For example, `/api/readyz` becomes `/readyz`.

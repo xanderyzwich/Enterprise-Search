@@ -507,3 +507,17 @@ Add one line per notable change or decision, newest last.
   name, or, for an alias, when its name is inside the alias; plural endings are ignored in that comparison. A typed
   plural also tries the singular, because the prefix fields do not stem. Tests: `SynonymRulesTests` and
   `SuggestionServiceTests` need no containers; the endpoint tests cover `windshield`, an alias with an unfinished word, and a plural.
+- 2026-12-15: Alias list expanded (branch `feature/search-aliases`, second commit). `search/synonyms.txt` now has about
+  150 lines in groups (brakes, engine, filters, electrical, batteries, lighting, cooling, suspension, exhaust, fluids,
+  wipers, accessories): old names (`generator`, `cam belt`, `sealed beam`, `fan belt`), counter slang (`blinker`, `jump box`),
+  UK spellings (`windscreen`, `silencer`, `tyre`), trade names and short forms (`atf`, `o2 sensor`, `ps fluid`). Method: wrote 157
+  aliases with the category each should reach, ran them against the running stack on the 50,000 parts, before and after:
+  144 of 159 had a problem in search or type-ahead before, 0 of 157 after. Decisions: (1) most lines are one way, since an
+  equal line made "wiper" mean "wiper blade" and "windshield wiper motor" returned blades, and "battery" mean "car battery";
+  I removed those two groups. (2) `brake shoe` used to be equal to `brake pad`, so a search for pads showed shoes. It is
+  now one way (shoe also shows pads, for an old timer; pads do not show shoes). (3) `brake pad, brake pads` stays as an
+  equal line on purpose: it keeps the words together as one clause, so "ceramic brake pads" still needs both clauses
+  (a test showed that removing the line returned all pads). (4) I did not add "tranny" (slang for a transmission, and
+  an offensive word in another sense): `trans`, `atf` and `trans fluid` cover it. (5) Misspellings are not covered.
+  Found and left for the relevance work: "synthetic oil" ranks Oil Filters first, because the filter names hold both words.
+  Tests: `SynonymFileTests` (the file follows its own rules) and alias cases in `PartSearcherTests` and the endpoint tests.

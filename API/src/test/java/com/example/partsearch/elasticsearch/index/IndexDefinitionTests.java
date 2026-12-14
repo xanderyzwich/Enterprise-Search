@@ -17,14 +17,15 @@ class IndexDefinitionTests {
 			assertThat(rule).doesNotStartWith("#");
 			assertThat(rule).isNotBlank();
 		});
-		assertThat(new SynonymRules().rules()).contains("brake pad, brake pads, brake shoe");
+		assertThat(new SynonymRules().rules()).contains("rotor, brake rotor, brake disc, brake disk");
 	}
 
 	@Test
 	void theJsonHasTheRulesInPlaceOfThePlaceholder() {
 		String json = definition.json();
 		assertThat(json).doesNotContain("__SYNONYMS__");
-		assertThat(json).contains("\"brake pad, brake pads, brake shoe\"");
+		assertThat(json).contains("\"rotor, brake rotor, brake disc, brake disk\"");
+		assertThat(json).contains("\"brake line, brake lines => brake hose\"");
 		assertThat(json).contains("\"dynamic\": \"strict\"");
 	}
 

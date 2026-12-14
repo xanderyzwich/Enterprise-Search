@@ -1,14 +1,125 @@
-# One rule for each line. Terms before => are replaced; a plain list means "all mean the same".
-# Lower case. Keep it to terms a shopper really uses for the same part.
-brake pad, brake pads, brake shoe
+# The names a shopper may use for a part: the old name, the slang, the trade name, the short
+# form and the UK spelling. A counter rep types what the customer said, even when it is not
+# what the catalog calls the part. Both search and type-ahead read this file.
+#
+# Two kinds of line, one rule on each line, all in lower case:
+#   a, b, c          all the terms mean the same (use it when the catalog uses every term).
+#   a, b => c, d     a search for a or b also finds c and d, but a search for c does not find a
+#                    or b. Use it for an alias: the left side is what is said, the right side is
+#                    what the catalog calls the part.
+# Prefer the one-way line. An equal line makes a short term pull in a longer one ("wiper" would
+# also mean "wiper blade"), and that ranks the wrong parts first.
+# The longest left side wins: "windshield wiper motor" is read as a whole before "windshield".
+# After a change, rebuild the index (SEARCH_INDEX_ON_STARTUP=always) and run the alias tests.
+
+# ---- Brakes
+# "brake pad, brake pads" has no second meaning. It keeps the two words together as one clause, so
+# "ceramic brake pads" needs both "ceramic" and "brake pads", and not 2 of 3 words.
+brake pad, brake pads
+disc pad, disc pads => brake pad
+# An old timer says "shoes" for any brake friction part, so "brake shoe" also shows pads. A search for pads does not show shoes.
+brake shoe, brake shoes => brake shoe, brake pad
+brake lining, brake linings => brake pad, brake shoe
 rotor, brake rotor, brake disc, brake disk
+disc rotor, rotor disc => brake rotor
+brake line, brake lines => brake hose
+brake clip, brake clips, brake clip kit, brake hardware => brake hardware kit
+dot 3, dot 4, dot 5 => brake fluid
+
+# ---- Engine
+spark plug, spark plugs, sparkplug, sparkplugs
+plug, plugs => spark plug
+coil pack, coil on plug, ignition coil pack => ignition coil
+cam belt, cambelt => timing belt
+fan belt, serpentine belt, serpentine, v belt, vee belt, accessory belt, alternator belt => drive belt
+motor mount, motor mounts, engine mounting => engine mount
+o2 sensor, o2 sensors, lambda sensor, air fuel sensor, air fuel ratio sensor, a/f sensor => oxygen sensor
+gas pump, petrol pump => fuel pump
+
+# ---- Filters
+air cleaner, air cleaner element, air filter element => air filter
+engine air filter => air filter
+pollen filter, cabin filter, interior air filter, hvac filter, ac filter, a/c filter => cabin air filter
+gas filter, petrol filter => fuel filter
+trans filter => transmission filter
+
+# ---- Electrical
 alternator, generator
-wiper blade, wiper, windshield wiper
-spark plug, sparkplug
-motor oil, engine oil
-air filter, engine air filter
-headlight, head lamp, headlamp
+starting motor, cranking motor => starter motor
+key switch, ignition key switch => ignition switch
+wire harness, wiring loom, harness, loom => wiring harness
+
+# ---- Batteries
+auto battery, automotive battery, vehicle battery => car battery
+battery lead, battery leads, jumper cable, jumper cables, booster cable, booster cables => battery cable
+battery post, battery clamp, battery clamps, battery connector => battery terminal
+trickle charger, battery tender, battery maintainer => battery charger
+jump box, jump pack, booster pack, battery booster => jump starter
+
+# ---- Lighting
+headlight, head lamp, headlamp, head light
+sealed beam, sealed beam headlight => headlight assembly
 tail light, taillight, tail lamp
-shock, shock absorber, strut
+brake light, brake lights, stop light, stop lamp, rear light, rear lamp => tail light
+fog lamp, foglight, driving light, driving lights, driving lamp => fog light
+blinker, blinker bulb, turn signal light, turn signal lamp, indicator bulb, flasher bulb, signal light => turn signal bulb
+dome light, dome lamp, map light, courtesy light, courtesy lamp, cargo light, trunk light, interior light => interior bulb
+
+# ---- Cooling
+rad => radiator
+rad cap, rad caps, pressure cap => radiator cap
+rad hose, upper hose, lower hose, upper radiator hose, lower radiator hose, coolant hose => radiator hose
+antifreeze, anti freeze => coolant
+radiator fan, rad fan, electric fan, engine fan => cooling fan
+coolant reservoir, coolant bottle, coolant tank, expansion tank, recovery tank, coolant recovery tank, overflow bottle, header tank => overflow tank
+
+# ---- Suspension and steering
+shock, shock absorber, strut, damper
+a arm, wishbone, lower arm, upper arm => control arm
+tierod, tie rod, track rod end, outer tie rod, inner tie rod => tie rod end
+stabilizer link, stabilizer bar link, stabiliser link, sway bar end link, sway link, anti roll bar link, end link => sway bar link
+spring, springs => coil spring
+hub bearing, wheel hub, hub assembly => wheel bearing
+bush, bushes => bushing
+
+# ---- Exhaust
+silencer, exhaust muffler => muffler
+cat, cat con, cat converter, catalyst => catalytic converter
+tail pipe, tailpipe, exhaust tube, down pipe, downpipe => exhaust pipe
+header, headers, exhaust header => exhaust manifold
+flex joint, flex section, flexible pipe => flex pipe
+muffler hanger, exhaust bracket, exhaust isolator => exhaust hanger
+
+# ---- Oil and fluids
+motor oil, engine oil
+full synthetic, full synthetic oil, synthetic motor oil, synth oil => synthetic oil
+atf, trans fluid, trans oil, automatic transmission fluid, transmission oil => transmission fluid
+differential fluid, differential oil, diff fluid, diff oil, gear lube, rear end oil => gear oil
+ps fluid, p s fluid, power steering oil, steering fluid => power steering fluid
+fuel treatment, gas treatment, injector cleaner, fuel injector cleaner, fuel system cleaner, octane booster, fuel stabilizer => fuel additive
+chassis grease, chassis lube, lithium grease, lube => grease
+
+# ---- Wipers and washers
+# "windshield" is the US word and "windscreen" the UK word; an old timer says "windshield wiper".
+# The wiper rules are one way on purpose: "wiper" must not also mean "wiper blade".
+windshield, windscreen => wiper, washer
+windshield wiper, windshield wipers, windscreen wiper, windscreen wipers, wiper insert, wiper inserts, wiper refill, wiper refills, wiper rubber => wiper blade
+windshield wiper blade, windshield wiper blades, windscreen wiper blade => wiper blade
+windshield wiper arm, windscreen wiper arm => wiper arm
+windshield wiper motor, windscreen wiper motor => wiper motor
+windshield washer, windscreen washer => washer
+windshield washer fluid, windscreen washer fluid, windshield washer solvent, wiper fluid, washer solvent, windshield cleaner => washer fluid
+windshield washer pump, windscreen washer pump, washer motor => washer pump
+
+# ---- Accessories
+car mat, car mats, carpet mat, carpet mats, rubber mat, rubber mats, all weather mat, all weather mats, auto mat => floor mat
+seat protector, seat skin => seat cover
+trunk liner, trunk mat, cargo mat, cargo tray => cargo liner
+phone holder, cell phone holder, phone cradle, phone stand, phone clip, cell holder, smartphone mount => phone mount
+tyre gauge, tire pressure gauge, tyre pressure gauge, pressure gauge, air pressure gauge => tire gauge
+vehicle cover, auto cover => car cover
+tow rope, tow cable, recovery strap => tow strap
+deodorizer, deodoriser, car freshener, car deodorizer => air freshener
+
+# ---- Short forms
 ac, a/c, air conditioning
-battery, car battery

@@ -39,7 +39,8 @@ The API defines and builds the index. This directory only runs the container.
   [`search/synonyms.txt`](../../API/src/main/resources/search/synonyms.txt).
 - One document for each SKU, with a nested `fitment` object for each vehicle it fits. Stock
   is not indexed. The API reads it live from Postgres.
-- Analyzers: English text with a stemmer for names, synonyms at search time only, and
+- Analyzers: English text with a stemmer for names, synonyms at search time only (type-ahead reads
+  the same alias file in the API, see the [API README](../../API/README.md#aliases)), and
   edge n-grams for type-ahead on names and part numbers. Part numbers also have an exact,
   case-insensitive keyword field.
 - Versioned indices (`parts-<timestamp>`) behind the alias `parts`. A rebuild fills a new

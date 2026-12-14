@@ -197,6 +197,14 @@ class VehicleAndSuggestionEndpointTests {
 	}
 
 	@Test
+	void aPartWithTheTypedWordsRanksAboveOneFoundOnlyByAnAlias() throws Exception {
+		// "brake lining" means pads and shoes; the pads are all that this catalog has, and they are listed.
+		Response r = get("/search/suggestions?q=brake+lining");
+
+		assertThat(list(r, "$.suggestions[?(@.type=='CATEGORY')].text")).containsExactly("Brake Pads");
+	}
+
+	@Test
 	void aPartHasItsNameAndPartNumber() throws Exception {
 		Response r = get("/search/suggestions?q=ceramic+brake");
 

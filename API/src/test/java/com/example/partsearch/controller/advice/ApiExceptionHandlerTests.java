@@ -1,9 +1,10 @@
 package com.example.partsearch.controller.advice;
 
+import com.example.partsearch.service.exception.SearchUnavailableException;
+import com.example.partsearch.service.exception.SkuNotFoundException;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.example.partsearch.service.SearchUnavailableException;
-import com.example.partsearch.service.SkuNotFoundException;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;

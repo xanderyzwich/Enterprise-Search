@@ -1,4 +1,4 @@
-package com.example.partsearch.service;
+package com.example.partsearch.service.dto;
 
 import java.math.BigDecimal;
 import java.util.List;

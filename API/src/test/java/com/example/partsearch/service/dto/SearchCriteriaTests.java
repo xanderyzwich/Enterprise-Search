@@ -1,4 +1,4 @@
-package com.example.partsearch.service;
+package com.example.partsearch.service.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

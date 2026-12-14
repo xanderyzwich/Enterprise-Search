@@ -12,6 +12,8 @@ import com.example.partsearch.elasticsearch.index.entity.PartDocument;
 import com.example.partsearch.postgres.entity.SkuEntity;
 import com.example.partsearch.postgres.entity.VehicleEntity;
 import com.example.partsearch.postgres.repository.SkuRepository;
+import com.example.partsearch.service.dto.IndexResult;
+import com.example.partsearch.service.dto.Part;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;

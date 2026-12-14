@@ -11,6 +11,10 @@ import javax.sql.DataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.example.partsearch.TestcontainersConfiguration;
+import com.example.partsearch.service.dto.SearchCriteria;
+import com.example.partsearch.service.dto.SearchPage;
+import com.example.partsearch.service.dto.WarehouseStock;
+import com.example.partsearch.service.exception.SkuNotFoundException;
 import com.example.partsearch.support.TestCatalog;
 
 import io.micrometer.core.instrument.MeterRegistry;

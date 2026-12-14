@@ -1,4 +1,4 @@
-package com.example.partsearch.service;
+package com.example.partsearch.service.exception;
 
 /** Search cannot run now because the index cannot answer. The caller may try again later. */
 public class SearchUnavailableException extends RuntimeException {

@@ -3,7 +3,7 @@ package com.example.partsearch.controller;
 import com.example.partsearch.controller.dto.ProblemResponse;
 import com.example.partsearch.controller.dto.WarehouseCheckResponse;
 import com.example.partsearch.service.InventoryService;
-import com.example.partsearch.service.WarehouseStock;
+import com.example.partsearch.service.dto.WarehouseStock;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

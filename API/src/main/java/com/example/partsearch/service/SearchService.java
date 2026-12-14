@@ -13,6 +13,9 @@ import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
 import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 import com.example.partsearch.postgres.entity.SkuEntity;
 import com.example.partsearch.postgres.repository.SkuRepository;
+import com.example.partsearch.service.dto.SearchCriteria;
+import com.example.partsearch.service.dto.SearchPage;
+import com.example.partsearch.service.exception.SearchUnavailableException;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;

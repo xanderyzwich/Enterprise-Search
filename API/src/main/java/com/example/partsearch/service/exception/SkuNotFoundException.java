@@ -1,4 +1,4 @@
-package com.example.partsearch.service;
+package com.example.partsearch.service.exception;
 
 public class SkuNotFoundException extends RuntimeException {
 

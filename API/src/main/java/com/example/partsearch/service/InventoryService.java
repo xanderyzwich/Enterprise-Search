@@ -8,6 +8,8 @@ import com.example.partsearch.postgres.entity.InventoryEntity;
 import com.example.partsearch.postgres.entity.SkuEntity;
 import com.example.partsearch.postgres.repository.InventoryRepository;
 import com.example.partsearch.postgres.repository.SkuRepository;
+import com.example.partsearch.service.dto.WarehouseStock;
+import com.example.partsearch.service.exception.SkuNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

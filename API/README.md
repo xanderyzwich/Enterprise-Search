@@ -133,7 +133,9 @@ Packages are layers. Each layer has its own types, and the service maps between 
 | `controller.advice` | One error shape for the API (RFC 9457 problem details) | `ApiExceptionHandler` |
 | `controller.dto` | The JSON the controllers return (and what OpenAPI describes) | `SearchResponse`, `WarehouseCheckResponse`, `SuggestionsResponse`, `ProblemResponse` |
 | `config` | Application-wide setup | `OpenApiConfig` |
-| `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
+| `service` | Business logic | `SearchService`, `VehicleService` and the other services |
+| `service.dto` | What the services take and return | `Part`, `SearchCriteria`, `SearchPage`, `WarehouseStock` |
+| `service.exception` | Business failures the controllers handle | `SearchUnavailableException`, `SkuNotFoundException` |
 | `postgres.repository` | Reads Postgres (Spring Data, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository` |
 | `postgres.entity` | The rows, as JPA entities | `SkuEntity`, `BrandEntity`, `CategoryEntity`, `InventoryEntity`, `VehicleEntity` |
 | `elasticsearch.index` | Builds and manages the index: settings, mapping, alias | `PartIndex`, `IndexDefinition` |

@@ -56,6 +56,31 @@ and reasoning, not the number of optional features.
 - Write "frontend" as one word, to match the `Frontend/` directory. `Requirements.md`
   keeps the exercise's own wording ("front end").
 
+## Code structure
+
+Rules for the Java packages under `com.example.partsearch`. Follow them for new code. Update the
+package table in `API/README.md` in the same commit.
+
+- **Layers by role, and calls go down.** `controller`, then `service`, then `postgres` or
+  `elasticsearch`. A store package never imports a service.
+- **A package holds one kind of thing.** Do not mix classes that do work with the data they pass
+  around. Put the data and the exceptions in subpackages. The classes that do the work stay at
+  the top of their layer.
+- **One name for one meaning, in every layer:**
+  - `dto`: data passed in or out of the layer (requests, responses, results).
+  - `entity`: something that is stored (a JPA entity, an index document).
+  - `exception`: the exceptions the layer throws.
+  - `advice`: error handling that applies to every endpoint.
+  - `config`: application-wide setup, not tied to one layer.
+- **Split a large layer by job**, as `elasticsearch` is split into `index` (writing) and `search`
+  (reading). A subpackage may use its sibling in one direction only. Never in both.
+- **A one-class package is fine** when its name states a role. Do not create a package for a
+  single class with no role name.
+- **Visibility.** Package-private does not reach a parent or a child package. A class that must
+  cross a package line is `public`. Keep its members package-private if nothing else needs them.
+- **Move, do not rewrite.** A restructure is a pure move (`git mv`): no behavior change, and the
+  OpenAPI file and frontend types must not change. Run the full suite before the commit.
+
 ## Data rules
 
 - All catalog data is synthetic. No real retailer data, names, part numbers, code or
@@ -99,7 +124,7 @@ and reasoning, not the number of optional features.
 | OpenAPI and frontend types | Code-first. springdoc 3.2.1 describes the controllers; `API/openapi.json` is committed; `Frontend/types/api.generated.ts` is made from it with `openapi-typescript`; `Frontend/types/api.ts` re-exports the names the pages use. Three scripts (`API/scripts/generate-openapi.sh`, `Frontend/scripts/generate-types.sh`, `./sync-api-types.sh`) and a pre-commit hook in `.githooks` (turn on with `git config core.hooksPath .githooks`) that runs only when API code or the generated files are in the commit, regenerates both files and adds them to the commit. A spec failure blocks the commit. CI checks both files as two separate checks in `api-contract.yml` (no path filter, so they can be required branch checks) | Chosen by the user. A spec test (`OpenApiSpecTests`, web layer only, mocked services, no containers, about 4 s) fails when `openapi.json` is stale; `-Dopenapi.write=true` rewrites it, and only when the content changed. Fields are required unless listed in `OpenApiConfig.OPTIONAL_FIELDS`; enums are declared with `allowableValues`; error bodies are described by `ProblemResponse` (the real body is a Spring `ProblemDetail`); the server URL is `/api`. The generated files are committed because the frontend image builds from `Frontend/` only. `/v3/api-docs` is enabled in the running API (it is the public contract; switch off with `springdoc.api-docs.enabled=false`) |
 | Outages | A data store that cannot answer gives 503 with problem details, `Retry-After: 5`, `code` and `retryable`. Elasticsearch: connection failure, 5xx, 429 and 404 (no index). Postgres: connection failures. Other Elasticsearch errors (such as 400) stay 500 so a bug is not hidden. Each 503 logs one error line with the query and root cause, and counts `api.unavailable{code}` | Chosen by the user, to log the 503 and tell the frontend what is happening. Checked with Elasticsearch stopped under a running stack: 503 in 1 second, recovery about 22 seconds after restart, no API restart |
 | API paths | Nouns are singular when the path addresses one item, and the identifier is the last segment: `GET /api/sku/warehouse-check/{code}`. A collection result has no id: `GET /api/search`. The frontend proxy removes `/api`, so the controllers map `/search` and `/sku/warehouse-check/{code}` | Chosen by the user. REST convention is often `/skus/{code}/warehouse`; this keeps one rule for every endpoint |
-| API package layout | Layers by role: `controller` (the endpoints) with `controller.dto` (the response records, which OpenAPI describes), `controller.advice` (the error handler), `config` (OpenAPI setup), `service` (business types such as `Part`), `postgres` (`postgres.repository` for the Spring Data repositories and `postgres.entity` for the JPA entities), `elasticsearch` with `index` (index and alias management, `index.entity` for stored documents), `search` (queries, `search.dto` for the query and result records) and `exception`. Calls go down only | Each layer owns its types and the service maps between them. `entity` means something stored and `dto` means data passed in or out, in every layer. Inside `elasticsearch`, `search` may use `index`, never the reverse. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
+| API package layout | Layers by role: `controller` (the endpoints) with `controller.dto` (the response records, which OpenAPI describes), `controller.advice` (the error handler), `config` (OpenAPI setup), `service` (with `service.dto` for the business records such as `Part`, and `service.exception`), `postgres` (`postgres.repository` for the Spring Data repositories and `postgres.entity` for the JPA entities), `elasticsearch` with `index` (index and alias management, `index.entity` for stored documents), `search` (queries, `search.dto` for the query and result records) and `exception`. Calls go down only | Each layer owns its types and the service maps between them. `entity` means something stored and `dto` means data passed in or out, in every layer. Inside `elasticsearch`, `search` may use `index`, never the reverse. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
 | Search index | One document per SKU. `fitment` is `nested` (one object for each vehicle) so make, model and year match on the same vehicle. Stock is not indexed. Versioned index behind alias `parts`; the API builds it (`IndexService`), at startup if the alias is missing | `dynamic: strict` mapping. Synonyms apply at search time only (`synonyms.txt`). Name and part number have edge-ngram sub-fields for type-ahead. A failed rebuild deletes the new index and leaves the alias alone; an empty catalog is refused. No Spring Data Elasticsearch: the official client sits behind `PartIndex` |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
 | Priority | Relevance over feature count | Build an evaluation query set with expected top results |
@@ -413,3 +438,7 @@ Add one line per notable change or decision, newest last.
 - 2026-12-14 (later): The three repositories moved to `postgres.repository`, so `postgres` holds two packages and no
   loose classes, like `elasticsearch`. Done at the user's request after the entities moved. Spring Data finds the
   repositories without any setting, because it scans from the application package down.
+- 2026-12-14 (later): The `service` package got the same treatment: records (`Part`, `SearchCriteria`, `SearchPage`,
+  `Suggestion`, `VehicleOptions`, `WarehouseStock`, `IndexResult`) in `service.dto` and the two exceptions in
+  `service.exception`. `dto` is right for these because the rule is "data passed in or out of the layer". The rule
+  is now written in the new "Code structure" section. `IndexStartupRunner` stays with the services.

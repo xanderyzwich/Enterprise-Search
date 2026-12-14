@@ -10,6 +10,8 @@ import java.util.Set;
 import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
 import com.example.partsearch.elasticsearch.search.PartSuggester;
 import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
+import com.example.partsearch.service.dto.Suggestion;
+import com.example.partsearch.service.exception.SearchUnavailableException;
 
 
 import lombok.RequiredArgsConstructor;

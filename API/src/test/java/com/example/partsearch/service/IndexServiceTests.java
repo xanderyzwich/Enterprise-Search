@@ -15,6 +15,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import com.example.partsearch.TestcontainersConfiguration;
 import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.service.dto.IndexResult;
 import com.example.partsearch.support.TestCatalog;
 
 import org.junit.jupiter.api.AfterEach;

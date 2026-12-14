@@ -2,6 +2,8 @@ package com.example.partsearch.controller.dto;
 
 import java.util.List;
 
+import com.example.partsearch.service.dto.Suggestion;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 

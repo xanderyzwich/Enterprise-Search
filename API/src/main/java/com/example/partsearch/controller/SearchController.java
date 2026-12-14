@@ -5,9 +5,9 @@ import java.util.List;
 
 import com.example.partsearch.controller.dto.ProblemResponse;
 import com.example.partsearch.controller.dto.SearchResponse;
-import com.example.partsearch.service.SearchCriteria;
-import com.example.partsearch.service.SearchPage;
 import com.example.partsearch.service.SearchService;
+import com.example.partsearch.service.dto.SearchCriteria;
+import com.example.partsearch.service.dto.SearchPage;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

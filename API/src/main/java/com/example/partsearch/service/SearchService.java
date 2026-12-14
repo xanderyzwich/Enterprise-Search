@@ -40,6 +40,8 @@ public class SearchService {
 
 	private final MeterRegistry meters;
 
+	private final CategoryMatcher categoryMatcher;
+
 	public SearchPage search(SearchCriteria criteria, boolean debug) {
 		long start = System.nanoTime();
 		PartSearchResult result;
@@ -89,7 +91,7 @@ public class SearchService {
 		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details);
 	}
 
-	private static PartSearchQuery toQuery(SearchCriteria c) {
+	private PartSearchQuery toQuery(SearchCriteria c) {
 		PartSearchQuery.Vehicle vehicle = c.vehicle() == null ? null
 				: new PartSearchQuery.Vehicle(blankToNull(c.vehicle().make()), blankToNull(c.vehicle().model()),
 						c.vehicle().year(), blankToNull(c.vehicle().engine()));
@@ -99,7 +101,8 @@ public class SearchService {
 			default -> PartSearchQuery.Sort.RELEVANCE;
 		};
 		return new PartSearchQuery(blankToNull(c.text()), vehicle, c.categories(), c.brands(), c.brandTypes(),
-				c.minPrice(), c.maxPrice(), sort, (c.page() - 1) * c.pageSize(), c.pageSize());
+				c.minPrice(), c.maxPrice(), sort, (c.page() - 1) * c.pageSize(), c.pageSize(),
+				categoryMatcher.match(c.text()));
 	}
 
 	private static String blankToNull(String value) {

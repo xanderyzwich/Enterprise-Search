@@ -50,6 +50,11 @@ toy-is-17919		first: TOY-IS-17919
 TOY-IS		codes: TOY-IS
 HON-BP		codes: HON-BP
 
+# The more specific name wins: an oil filter is a filter, whatever the oil is
+oil filters		category: Oil Filters
+synthetic oil filter		category: Oil Filters
+synthetic oil		category: Synthetic Oil
+
 # Brand and type of brand with a part
 honda brake pads		category: Brake Pads
 toyota oem alternator		category: Alternators
@@ -77,7 +82,7 @@ synthetic oil		category: Synthetic Oil;Motor Oil
 synthetic motor oil		category: Synthetic Oil;Motor Oil
 full synthetic		category: Synthetic Oil;Motor Oil
 spark plug set		category: Spark Plugs
-engine oil filter		category: Oil Filters	the alias "engine oil" counts as one word, so Motor Oil wins
+engine oil filter		category: Oil Filters
 suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings
 lighting		category: Headlight Bulbs;Headlight Assemblies;Tail Lights;Fog Lights;Turn Signal Bulbs;Interior Bulbs
 

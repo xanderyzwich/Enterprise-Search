@@ -64,6 +64,19 @@ public class SynonymRules {
 	 * The typed text itself is not returned.
 	 */
 	public List<String> alternatives(String typed) {
+		return find(typed, true);
+	}
+
+	/**
+	 * The same as {@link #alternatives(String)}, but a term must be complete: "brake" does not
+	 * become "brake pad", because that is a guess about what the shopper will type next. For
+	 * a reader of the whole text, such as the category matcher.
+	 */
+	public List<String> expansions(String typed) {
+		return find(typed, false);
+	}
+
+	private List<String> find(String typed, boolean completeTheStartOfATerm) {
 		String text = normalize(typed);
 		if (text.isEmpty()) {
 			return List.of();
@@ -71,7 +84,7 @@ public class SynonymRules {
 		Set<String> found = new LinkedHashSet<>();
 		for (Rule rule : parsed) {
 			for (String term : rule.from()) {
-				if (term.equals(text) || (text.length() >= MIN_PREFIX && term.startsWith(text))) {
+				if (term.equals(text) || (completeTheStartOfATerm && text.length() >= MIN_PREFIX && term.startsWith(text))) {
 					found.addAll(rule.to());
 				}
 				else if (text.startsWith(term + " ")) {

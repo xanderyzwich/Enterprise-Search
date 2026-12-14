@@ -34,6 +34,17 @@ class SynonymRulesTests {
 	}
 
 	@Test
+	void expansionsNeedACompleteTerm() {
+		// "windshield" is a whole term, so it expands. "windshield wip" is the start of one: that is a
+		// guess for type-ahead (alternatives), and not a name to read the text with (expansions).
+		assertThat(synonyms.expansions("windshield")).contains("wiper", "washer");
+		assertThat(synonyms.expansions("windshield wip")).doesNotContain("wiper blade");
+		assertThat(synonyms.alternatives("windshield wip")).contains("wiper blade");
+		// A whole term with more words keeps the rest, as in alternatives.
+		assertThat(synonyms.expansions("headlamp bulb")).containsExactly("headlight bulb", "head lamp bulb");
+	}
+
+	@Test
 	void anAliasWithMoreWordsKeepsTheRest() {
 		assertThat(synonyms.alternatives("headlamp bulb")).containsExactly("headlight bulb", "head lamp bulb");
 		assertThat(synonyms.alternatives("cam belt kit")).containsExactly("timing belt kit");

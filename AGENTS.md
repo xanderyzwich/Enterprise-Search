@@ -557,4 +557,15 @@ Add one line per notable change or decision, newest last.
   would have to tick 21 boxes of one list (the lists hold up to 50 values). Not checked in the UI, a backlog item. Not covered: a URL typed by hand with
   `page=900` or a long `q` still shows the error alert (it is the right answer to a wrong URL). Unit test for
   `pageCount`, 2 browser tests; 31 of 31 browser tests pass on the rebuilt stack.
+- 2026-12-15: Category specificity (branch `feature/category-specificity`). New `CategoryMatcher` (service layer):
+  a category matches when every word of its name is in the text (after plural cut and alias expansion); weight is
+  4 per word, plus 4 when the category's last word is the last word of the text (the head noun: an oil filter is a
+  filter). `SearchService` puts the top 3 matches in `PartSearchQuery.categoryBoosts`; `PartSearcher` adds a `term`
+  should clause on `category` with that boost. A boost, never a filter. "engine oil filter" is fixed (it was the
+  known failure), and "synthetic oil filter" gives Oil Filters on purpose. Decisions to review: (1) new
+  `SynonymRules.expansions()` is `alternatives()` without the "start of a term" guess, because "brake" must not
+  become "brake pad" here; (2) the matcher reads the 93 category names once and again after each index rebuild
+  (`IndexService` calls `refresh()`). A 10-minute cache was my first version: in the full suite another test class
+  filled it with its small catalog and the golden test failed. (3) The weights (4 and 4) were not tuned: all 215
+  golden lines passed at the first values. 381 API tests pass.
 

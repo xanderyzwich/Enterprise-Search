@@ -128,7 +128,7 @@ public class PartSearcher {
 		List<Query> filter = new ArrayList<>();
 		filter.add(Query.of(f -> f.term(t -> t.field("status").value("ACTIVE"))));
 		if (hasText(q.text())) {
-			must.add(textQuery(q.text().strip(), relaxed));
+			must.add(textQuery(q.text().strip(), relaxed, q.categoryBoosts()));
 		}
 		if (q.vehicle() != null && !q.vehicle().isEmpty()) {
 			filter.add(vehicleQuery(q.vehicle()));
@@ -143,7 +143,7 @@ public class PartSearcher {
 
 	/** A part number, or the start of one, or words in the name, brand, category or description.
 	 * Up to two words must all match; with more words, 75% of them must. */
-	private static Query textQuery(String text, boolean relaxed) {
+	private static Query textQuery(String text, boolean relaxed, List<PartSearchQuery.CategoryBoost> categoryBoosts) {
 		Query partNumber = Query.of(x -> x.term(t -> t.field("sku_code").value(text.toLowerCase()).boost(20f)));
 		Query partNumberStart = Query.of(x -> x.match(m -> m.field("sku_code.prefix").query(text).operator(Operator.And).boost(4f)));
 		Query words = Query.of(x -> x.multiMatch(m -> m
@@ -154,8 +154,14 @@ public class PartSearcher {
 		// "synthetic oil" ranks Oil Filters ("Synthetic Oil Filter") above the Synthetic Oil category.
 		Query categoryPhrase = Query.of(x -> x.matchPhrase(m -> m.field("category.text").query(text).boost(CATEGORY_PHRASE_BOOST)));
 		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field("name").query(text).boost(NAME_PHRASE_BOOST)));
-		return Query.of(x -> x.bool(b -> b.should(partNumber).should(partNumberStart).should(words)
-				.should(categoryPhrase).should(namePhrase).minimumShouldMatch("1")));
+		return Query.of(x -> x.bool(b -> {
+			b.should(partNumber).should(partNumberStart).should(words).should(categoryPhrase).should(namePhrase);
+			// The text names these categories (see CategoryMatcher): their parts rank higher.
+			for (PartSearchQuery.CategoryBoost boost : categoryBoosts) {
+				b.should(s -> s.term(t -> t.field("category").value(boost.category()).boost(boost.weight())));
+			}
+			return b.minimumShouldMatch("1");
+		}));
 	}
 
 	/** The part fits this vehicle (one vehicle matches every given field) or fits any vehicle. */

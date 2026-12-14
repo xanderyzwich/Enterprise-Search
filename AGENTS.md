@@ -58,28 +58,10 @@ and reasoning, not the number of optional features.
 
 ## Code structure
 
-Rules for the Java packages under `com.example.partsearch`. Follow them for new code. Update the
-package table in `API/README.md` in the same commit.
-
-- **Layers by role, and calls go down.** `controller`, then `service`, then `postgres` or
-  `elasticsearch`. A store package never imports a service.
-- **A package holds one kind of thing.** Do not mix classes that do work with the data they pass
-  around. Put the data and the exceptions in subpackages. The classes that do the work stay at
-  the top of their layer.
-- **One name for one meaning, in every layer:**
-  - `dto`: data passed in or out of the layer (requests, responses, results).
-  - `entity`: something that is stored (a JPA entity, an index document).
-  - `exception`: the exceptions the layer throws.
-  - `advice`: error handling that applies to every endpoint.
-  - `config`: application-wide setup, not tied to one layer.
-- **Split a large layer by job**, as `elasticsearch` is split into `index` (writing) and `search`
-  (reading). A subpackage may use its sibling in one direction only. Never in both.
-- **A one-class package is fine** when its name states a role. Do not create a package for a
-  single class with no role name.
-- **Visibility.** Package-private does not reach a parent or a child package. A class that must
-  cross a package line is `public`. Keep its members package-private if nothing else needs them.
-- **Move, do not rewrite.** A restructure is a pure move (`git mv`): no behavior change, and the
-  OpenAPI file and frontend types must not change. Run the full suite before the commit.
+Before you add, move or rename a Java class, read
+[API/docs/code-structure.md](API/docs/code-structure.md). It holds the package rules: layers by role, one name for one meaning (`dto`, `entity`, `exception`,
+`advice`, `config`), and a restructure is a pure move. Update the package table in
+`API/README.md` in the same commit.
 
 ## Data rules
 
@@ -133,7 +115,7 @@ package table in `API/README.md` in the same commit.
 ## Repository layout
 
 - `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
-- `API/` Spring Boot app: `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
+- `API/` Spring Boot app: `docs/code-structure.md` (the package rules), `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
@@ -448,3 +430,8 @@ Add one line per notable change or decision, newest last.
   only `generate-openapi.sh` and `jdk.sh` in that folder (any other script change no longer starts it). `Frontend/`
   and `DataSources/` keep their scripts at the top of their folders for now. The Dockerfile and compose file stay
   in `API/`.
+- 2026-12-14 (later): The "Code structure" rules moved from this file to `API/docs/code-structure.md` (they are Java rules, so
+  they live with the API; the frontend gets its own file if it needs one); this file now only points to it. Also removed five unused imports that the service move had added by mistake (the word `Part` or
+  `Suggestion` matched a nested record of the same name). They never broke the build, because the nested type hides
+  the import, and no store class imports `service`. Lesson for the next big move: check for unused imports after a
+  scripted move.

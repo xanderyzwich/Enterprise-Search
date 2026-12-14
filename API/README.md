@@ -125,7 +125,8 @@ on localhost only. Its health check calls `/readyz`.
 The code uses Lombok to cut boilerplate (constructors for injection, getters on the entities,
 loggers). Your IDE needs the Lombok plugin and annotation processing turned on.
 
-Packages are layers. Each layer has its own types, and the service maps between them.
+Packages are layers. Each layer has its own types, and the service maps between them. The rules for the packages are in
+[docs/code-structure.md](docs/code-structure.md).
 
 | Package | Job | Types |
 |---|---|---|

@@ -9,7 +9,7 @@ set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 
 # Only these paths can change the contract (or the files made from it).
-relevant='^(API/src/main/|API/pom\.xml$|API/openapi\.json$|API/scripts/|API/src/test/java/com/example/partsearch/controller/OpenApiSpecTests\.java$|Frontend/types/api\.generated\.ts$|Frontend/scripts/generate-types\.sh$|sync-api-types\.sh$)'
+relevant='^(API/src/main/|API/pom\.xml$|API/openapi\.json$|API/scripts/(generate-openapi|jdk)\.sh$|API/src/test/java/com/example/partsearch/controller/OpenApiSpecTests\.java$|Frontend/types/api\.generated\.ts$|Frontend/scripts/generate-types\.sh$|sync-api-types\.sh$)'
 if ! git diff --cached --name-only | grep -Eq "$relevant"; then
   exit 0
 fi

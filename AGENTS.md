@@ -56,6 +56,13 @@ and reasoning, not the number of optional features.
 - Write "frontend" as one word, to match the `Frontend/` directory. `Requirements.md`
   keeps the exercise's own wording ("front end").
 
+## Code structure
+
+Before you add, move or rename a Java class, read
+[API/docs/code-structure.md](API/docs/code-structure.md). It holds the package rules: layers by role, one name for one meaning (`dto`, `entity`, `exception`,
+`advice`, `config`), and a restructure is a pure move. Update the package table in
+`API/README.md` in the same commit.
+
 ## Data rules
 
 - All catalog data is synthetic. No real retailer data, names, part numbers, code or
@@ -87,7 +94,7 @@ and reasoning, not the number of optional features.
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Local database setup | `DataSources/Postgres/setup.sh`: start the container, migrate, load the catalog (skipped when SKUs exist; `--reload` forces it). `run.sh` calls it | Shows a spinner and elapsed time for each slow step and a progress bar for the load (it follows the `\echo LOAD <table>` lines of `load.sql`); plain lines when there is no terminal; on failure shows the step's output, then a last line that names the failed step (`run.sh` adds that nothing else was started). Helpers in `DataSources/progress.sh`. The Elasticsearch, API and frontend scripts still print Docker's own output |
-| Seed generator | Built. Java command-line program inside `API/` (`API/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Seed generator | Built. Java command-line program inside `API/` (`API/scripts/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
 | Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
 | Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /api/sku/warehouse-check/{code}`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
@@ -99,7 +106,7 @@ and reasoning, not the number of optional features.
 | OpenAPI and frontend types | Code-first. springdoc 3.2.1 describes the controllers; `API/openapi.json` is committed; `Frontend/types/api.generated.ts` is made from it with `openapi-typescript`; `Frontend/types/api.ts` re-exports the names the pages use. Three scripts (`API/scripts/generate-openapi.sh`, `Frontend/scripts/generate-types.sh`, `./sync-api-types.sh`) and a pre-commit hook in `.githooks` (turn on with `git config core.hooksPath .githooks`) that runs only when API code or the generated files are in the commit, regenerates both files and adds them to the commit. A spec failure blocks the commit. CI checks both files as two separate checks in `api-contract.yml` (no path filter, so they can be required branch checks) | Chosen by the user. A spec test (`OpenApiSpecTests`, web layer only, mocked services, no containers, about 4 s) fails when `openapi.json` is stale; `-Dopenapi.write=true` rewrites it, and only when the content changed. Fields are required unless listed in `OpenApiConfig.OPTIONAL_FIELDS`; enums are declared with `allowableValues`; error bodies are described by `ProblemResponse` (the real body is a Spring `ProblemDetail`); the server URL is `/api`. The generated files are committed because the frontend image builds from `Frontend/` only. `/v3/api-docs` is enabled in the running API (it is the public contract; switch off with `springdoc.api-docs.enabled=false`) |
 | Outages | A data store that cannot answer gives 503 with problem details, `Retry-After: 5`, `code` and `retryable`. Elasticsearch: connection failure, 5xx, 429 and 404 (no index). Postgres: connection failures. Other Elasticsearch errors (such as 400) stay 500 so a bug is not hidden. Each 503 logs one error line with the query and root cause, and counts `api.unavailable{code}` | Chosen by the user, to log the 503 and tell the frontend what is happening. Checked with Elasticsearch stopped under a running stack: 503 in 1 second, recovery about 22 seconds after restart, no API restart |
 | API paths | Nouns are singular when the path addresses one item, and the identifier is the last segment: `GET /api/sku/warehouse-check/{code}`. A collection result has no id: `GET /api/search`. The frontend proxy removes `/api`, so the controllers map `/search` and `/sku/warehouse-check/{code}` | Chosen by the user. REST convention is often `/skus/{code}/warehouse`; this keeps one rule for every endpoint |
-| API package layout | Layers by role: `controller` (HTTP types), `service` (business types such as `Part`), `postgres` (read-only JPA entities and repositories), `elasticsearch` (documents, index definition, index and alias management, queries). Calls go down only | Each layer owns its types and the service maps between them. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
+| API package layout | Layers by role: `controller` (the endpoints) with `controller.dto` (the response records, which OpenAPI describes), `controller.advice` (the error handler), `config` (OpenAPI setup), `service` (with `service.dto` for the business records such as `Part`, and `service.exception`), `postgres` (`postgres.repository` for the Spring Data repositories and `postgres.entity` for the JPA entities), `elasticsearch` with `index` (index and alias management, `index.entity` for stored documents), `search` (queries, `search.dto` for the query and result records) and `exception`. Calls go down only | Each layer owns its types and the service maps between them. `entity` means something stored and `dto` means data passed in or out, in every layer. Inside `elasticsearch`, `search` may use `index`, never the reverse. A store package never imports a service. Chosen by the user over a package-by-feature layout. The generator stays in `seed` |
 | Search index | One document per SKU. `fitment` is `nested` (one object for each vehicle) so make, model and year match on the same vehicle. Stock is not indexed. Versioned index behind alias `parts`; the API builds it (`IndexService`), at startup if the alias is missing | `dynamic: strict` mapping. Synonyms apply at search time only (`synonyms.txt`). Name and part number have edge-ngram sub-fields for type-ahead. A failed rebuild deletes the new index and leaves the alias alone; an empty catalog is refused. No Spring Data Elasticsearch: the official client sits behind `PartIndex` |
 | Seed data | Generator in repo, run once, output committed (gzipped CSV or JSONL) | Not a database dump or Elasticsearch snapshot |
 | Priority | Relevance over feature count | Build an evaluation query set with expected top results |
@@ -108,7 +115,7 @@ and reasoning, not the number of optional features.
 ## Repository layout
 
 - `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
-- `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `API/` Spring Boot app: `docs/code-structure.md` (the package rules), `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
@@ -124,7 +131,7 @@ Roughly in order:
 
 1. ~~Settle the fixed vehicle set and category tree.~~ Done: see `API/src/main/resources/seed/`.
 2. ~~Data schema.~~ Done: `V1__create_schema.sql`, `migrate.sh`, Flyway starter removed from the API.
-3. ~~Seed generator.~~ Done: `API/seed.sh` makes 50,000 SKUs in about 3 seconds, as gzipped CSV in
+3. ~~Seed generator.~~ Done: `API/scripts/seed.sh` makes 50,000 SKUs in about 3 seconds, as gzipped CSV in
    `DataSources/Postgres/seed`; `load.sh` loads them (`run.sh` does it for a local database);
    `SeedRules` and `CommittedSeedDataTests` check the cross-row rules. Cut from the first version to
    keep the project on schedule: `fitment_groups.csv` (cross-model fitment), aftermarket SKUs that
@@ -391,3 +398,52 @@ Add one line per notable change or decision, newest last.
   rows, 8 makes, 32 models, 97 make/model/engine combinations, so it would be small) and rejected by the user in favor
   of one request for each choice, which also scales to a large catalog. Open: with a year typed, a make that has no
   car in that year disappears from the make list, which can surprise a shopper.
+- 2026-12-14: Moved the response records (`SearchResponse`, `WarehouseCheckResponse`, `VehicleOptionsResponse`,
+  `SuggestionsResponse`, `ProblemResponse`) from `controller` into `controller.dto`, at the user's request. A pure
+  move: `openapi.json` and the frontend types did not change, 125 tests pass. There are no request records:
+  every input is a `@RequestParam`. A new endpoint's response record goes in `controller.dto`. The records are
+  public (the controllers are package-private), and the javadoc links to `OpenApiConfig` and `ApiExceptionHandler`
+  became `{@code}` because those classes stay package-private in `controller`.
+- 2026-12-14 (later): `ApiExceptionHandler` moved to `controller.advice` and `OpenApiConfig` to `config`, because they
+  apply to every endpoint and are not endpoints. The user accepts a one-class package when it names a role. Both
+  classes became public so `OpenApiSpecTests` (in `controller`) can `@Import` them; Java has no parent/child access
+  between packages. The handler's test moved with it. Their members stay package-private. The spec is unchanged.
+- 2026-12-14 (later): `elasticsearch` split by job and by kind, at the user's direction: `index` (`PartIndex`,
+  `IndexDefinition`) and `search` (`PartSearcher`, `PartSuggester`), each with its own `entity` or `dto` below it, and
+  `exception` for `IndexUnavailableException`. `PartDocument` is in `index.entity`, not directly in `index`, because a
+  second index would bring its own documents. Naming rule used in every layer: `entity` is something stored, `dto` is
+  data passed in or out (so the search query and result records are `dto`, not `entity`). `search` depends on `index`
+  (the alias name), never the reverse. Tests moved to the package of the class they test.
+- 2026-12-14 (later): The five JPA entities moved to `postgres.entity`; the repositories stay in `postgres`. Same rule as
+  `elasticsearch`: `entity` is something stored. Entity scanning needs no setting, because Spring Boot scans from the
+  application package down.
+- 2026-12-14 (later): The three repositories moved to `postgres.repository`, so `postgres` holds two packages and no
+  loose classes, like `elasticsearch`. Done at the user's request after the entities moved. Spring Data finds the
+  repositories without any setting, because it scans from the application package down.
+- 2026-12-14 (later): The `service` package got the same treatment: records (`Part`, `SearchCriteria`, `SearchPage`,
+  `Suggestion`, `VehicleOptions`, `WarehouseStock`, `IndexResult`) in `service.dto` and the two exceptions in
+  `service.exception`. `dto` is right for these because the rule is "data passed in or out of the layer". The rule
+  is now written in the new "Code structure" section. `IndexStartupRunner` stays with the services.
+- 2026-12-14 (later): The API's shell scripts (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`) moved into
+  `API/scripts/`, next to `generate-openapi.sh`, at the user's request. Paths inside them now go up one more level
+  (`../../config/local.env`), the root `run.sh` and `stop.sh` call the new paths, and the pre-commit hook now watches
+  only `generate-openapi.sh` and `jdk.sh` in that folder (any other script change no longer starts it). `Frontend/`
+  and `DataSources/` keep their scripts at the top of their folders for now. The Dockerfile and compose file stay
+  in `API/`.
+- 2026-12-14 (later): The "Code structure" rules moved from this file to `API/docs/code-structure.md` (they are Java rules, so
+  they live with the API; the frontend gets its own file if it needs one); this file now only points to it. Also removed five unused imports that the service move had added by mistake (the word `Part` or
+  `Suggestion` matched a nested record of the same name). They never broke the build, because the nested type hides
+  the import, and no store class imports `service`. Lesson for the next big move: check for unused imports after a
+  scripted move.
+- 2026-12-14 (later): Added `.editorconfig` at the root (UTF-8, LF, final newline, no trailing spaces, 2-space indent;
+  Markdown keeps trailing spaces; `.cmd` keeps CRLF) and `API/.editorconfig` (tabs for Java and `pom.xml`, which is what
+  the code already uses; `mvnw` untouched). It records the existing style and changes no code, apart from one missing
+  final newline in `Frontend/assets/css/tailwind.css`. Import order is NOT in it: the files are not consistent
+  (tests put static imports first, some blocks mix project and third-party imports), so an IDE layout rule
+  would reshuffle files. No formatter or linter was added for Java, because there is no drift to fix.
+- 2026-12-14 (later): Import order defined at the user's request (project imports above the libraries) in
+  `API/.editorconfig` for IntelliJ and in `API/docs/code-structure.md`: `com.example`, then `java`/`javax`, then the
+  libraries, then static imports; each block sorted by name; no star imports. Applied to 34 Java files by script (a
+  pure reorder, no code change). This replaces the earlier note that import order was left out. Google Java Style was
+  considered as a base and not adopted (see the answer in the session: it uses 2-space indent, one sorted import block
+  and a 100-column limit, which would reformat every file and conflict with the tabs and the project-first order).

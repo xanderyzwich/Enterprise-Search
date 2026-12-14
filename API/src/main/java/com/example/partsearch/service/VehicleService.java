@@ -1,6 +1,7 @@
 package com.example.partsearch.service;
 
-import com.example.partsearch.postgres.VehicleRepository;
+import com.example.partsearch.postgres.repository.VehicleRepository;
+import com.example.partsearch.service.dto.VehicleOptions;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

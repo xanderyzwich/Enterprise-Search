@@ -1,5 +1,7 @@
 package com.example.partsearch.controller;
 
+import com.example.partsearch.controller.dto.ProblemResponse;
+import com.example.partsearch.controller.dto.SuggestionsResponse;
 import com.example.partsearch.service.SuggestionService;
 
 import io.swagger.v3.oas.annotations.Operation;

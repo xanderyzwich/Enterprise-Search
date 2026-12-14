@@ -43,7 +43,7 @@ The tests use Testcontainers. Your user must have access to the Docker daemon.
 
 ## Seed data
 
-`API/seed.sh` generates the synthetic catalog (50,000 SKUs by default) as gzipped CSV files in
+`API/scripts/seed.sh` generates the synthetic catalog (50,000 SKUs by default) as gzipped CSV files in
 `DataSources/Postgres/seed`. It needs only JDK 21. The input files and the method are in
 [src/main/resources/seed](src/main/resources/seed/README.md). Postgres loads the files with
 `DataSources/Postgres/load.sh`.
@@ -68,11 +68,11 @@ Then start the API:
 
 ```bash
 ./run.sh --dev
-API/dev.sh              # watch mode
-API/dev.sh --no-watch   # your IDE does the building
+API/scripts/dev.sh              # watch mode
+API/scripts/dev.sh --no-watch   # your IDE does the building
 ```
 
-`dev.sh` does these tasks:
+`scripts/dev.sh` does these tasks:
 
 - It reads the config file (`CONFIG_FILE`, default `config/local.env`).
 - It finds a JDK 21 or newer. It does not change your default Java.
@@ -107,15 +107,15 @@ The API uses Spring Boot Actuator. It serves two ports.
 ## Run as a container
 
 ```bash
-API/start.sh   # builds the image, starts the container, waits until healthy
-API/stop.sh
+API/scripts/start.sh   # builds the image, starts the container, waits until healthy
+API/scripts/stop.sh
 ```
 
 The [Dockerfile](Dockerfile) builds the jar with Maven in a JDK 21 image. It runs the jar
 in a JRE 21 image as a non-root user. The image build does not run the tests, because
 they need Docker. Run `./mvnw verify` separately.
 
-`start.sh` connects to a local store by its Compose service name. It connects to a remote
+`scripts/start.sh` connects to a local store by its Compose service name. It connects to a remote
 store at the host in the config file. Any mix of local and remote stores works. The
 container listens on `API_PORT` (default 8080) and `API_MANAGEMENT_PORT` (default 8081),
 on localhost only. Its health check calls `/readyz`.
@@ -125,18 +125,31 @@ on localhost only. Its health check calls `/readyz`.
 The code uses Lombok to cut boilerplate (constructors for injection, getters on the entities,
 loggers). Your IDE needs the Lombok plugin and annotation processing turned on.
 
-Packages are layers. Each layer has its own types, and the service maps between them.
+Packages are layers. Each layer has its own types, and the service maps between them. The rules for the packages are in
+[docs/code-structure.md](docs/code-structure.md).
 
 | Package | Job | Types |
 |---|---|---|
-| `controller` | HTTP only: parse the request, call a service, return a response | `SearchResponse`, `WarehouseCheckResponse` |
-| `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
-| `postgres` | Reads Postgres (JPA, read only) | `SkuEntity` and friends, `SkuRepository` |
-| `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition`, `PartSearcher` |
+| `controller` | HTTP only: parse the request, call a service, return a response | `SearchController` and the other controllers |
+| `controller.advice` | One error shape for the API (RFC 9457 problem details) | `ApiExceptionHandler` |
+| `controller.dto` | The JSON the controllers return (and what OpenAPI describes) | `SearchResponse`, `WarehouseCheckResponse`, `SuggestionsResponse`, `ProblemResponse` |
+| `config` | Application-wide setup | `OpenApiConfig` |
+| `service` | Business logic | `SearchService`, `VehicleService` and the other services |
+| `service.dto` | What the services take and return | `Part`, `SearchCriteria`, `SearchPage`, `WarehouseStock` |
+| `service.exception` | Business failures the controllers handle | `SearchUnavailableException`, `SkuNotFoundException` |
+| `postgres.repository` | Reads Postgres (Spring Data, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository` |
+| `postgres.entity` | The rows, as JPA entities | `SkuEntity`, `BrandEntity`, `CategoryEntity`, `InventoryEntity`, `VehicleEntity` |
+| `elasticsearch.index` | Builds and manages the index: settings, mapping, alias | `PartIndex`, `IndexDefinition` |
+| `elasticsearch.index.entity` | What is stored in an index | `PartDocument` |
+| `elasticsearch.search` | Queries the index | `PartSearcher`, `PartSuggester` |
+| `elasticsearch.search.dto` | What goes into and comes out of a search | `PartSearchQuery`, `PartSearchResult`, `PartSuggestions` |
+| `elasticsearch.exception` | Store failures a caller can retry | `IndexUnavailableException` |
 | `seed` | The seed data generator (a tool) | |
 
 Calls go down: `controller`, then `service`, then `postgres` or `elasticsearch`. A store
-package never imports a service.
+package never imports a service. Inside `elasticsearch`, `search` may use `index` (it reads the
+alias name), and `index` never uses `search`. `entity` means something stored, and `dto` means
+data passed in or out. Each name means the same in every layer.
 
 ## Search index
 

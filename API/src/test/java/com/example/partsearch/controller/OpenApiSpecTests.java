@@ -1,18 +1,17 @@
 package com.example.partsearch.controller;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import com.example.partsearch.config.OpenApiConfig;
+import com.example.partsearch.controller.advice.ApiExceptionHandler;
+import com.example.partsearch.service.InventoryService;
+import com.example.partsearch.service.SearchService;
+import com.example.partsearch.service.SuggestionService;
+import com.example.partsearch.service.VehicleService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.example.partsearch.service.InventoryService;
-import com.example.partsearch.service.SearchService;
-import com.example.partsearch.service.SuggestionService;
-import com.example.partsearch.service.VehicleService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
@@ -30,6 +29,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Keeps {@code API/openapi.json} in step with the controllers. The file is the contract the

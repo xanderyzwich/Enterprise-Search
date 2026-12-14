@@ -1,11 +1,9 @@
 package com.example.partsearch.support;
 
 import java.io.IOException;
-
 import javax.sql.DataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
-
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.JdbcTemplate;
 

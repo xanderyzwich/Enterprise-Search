@@ -100,7 +100,7 @@ Start the data stores and the API first. From the repository root:
 
 ```bash
 ./run.sh --dev
-API/dev.sh
+API/scripts/dev.sh
 Frontend/dev.sh
 ```
 

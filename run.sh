@@ -34,10 +34,10 @@ echo "Config: $CONFIG_FILE"
 if [[ "$dev" == 1 ]]; then
   echo
   echo "Data stores ready. Run the apps with watch, each in its own terminal:"
-  echo "  CONFIG_FILE=$CONFIG_FILE API/dev.sh"
+  echo "  CONFIG_FILE=$CONFIG_FILE API/scripts/dev.sh"
   echo "  CONFIG_FILE=$CONFIG_FILE Frontend/dev.sh"
   exit 0
 fi
 
-"$root/API/start.sh"
+"$root/API/scripts/start.sh"
 "$root/Frontend/start.sh"

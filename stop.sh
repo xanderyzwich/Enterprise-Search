@@ -23,6 +23,6 @@ done
 export CONFIG_FILE="$(cd "$(dirname "$config")" && pwd)/$(basename "$config")"
 
 "$root/Frontend/stop.sh"
-"$root/API/stop.sh"
+"$root/API/scripts/stop.sh"
 "$root/DataSources/Elasticsearch/stop.sh" ${volumes[@]+"${volumes[@]}"}
 "$root/DataSources/Postgres/stop.sh" ${volumes[@]+"${volumes[@]}"}

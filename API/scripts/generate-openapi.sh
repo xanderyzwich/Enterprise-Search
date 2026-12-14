@@ -7,7 +7,7 @@ set -euo pipefail
 
 api="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck disable=SC1091
-source "$api/jdk.sh"
+source "$api/scripts/jdk.sh"
 use_jdk
 
 cd "$api"

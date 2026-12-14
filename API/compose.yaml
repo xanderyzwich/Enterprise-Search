@@ -3,7 +3,7 @@ services:
     build: .
     image: enterprise-search-api:local
     environment:
-      # Inside Docker the stores are reached by service name; API/start.sh overrides
+      # Inside Docker the stores are reached by service name; API/scripts/start.sh overrides
       # these (API_*) when a store is remote.
       POSTGRES_HOST: ${API_POSTGRES_HOST:-postgres}
       POSTGRES_PORT: ${API_POSTGRES_PORT:-5432}

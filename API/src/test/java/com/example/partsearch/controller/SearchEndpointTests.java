@@ -1,6 +1,8 @@
 package com.example.partsearch.controller;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import com.example.partsearch.TestcontainersConfiguration;
+import com.example.partsearch.service.IndexService;
+import com.example.partsearch.support.TestCatalog;
 
 import java.io.IOException;
 import java.net.URI;
@@ -8,27 +10,24 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
-
 import javax.sql.DataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import com.example.partsearch.TestcontainersConfiguration;
-import com.example.partsearch.service.IndexService;
-import com.example.partsearch.support.TestCatalog;
 import com.jayway.jsonpath.JsonPath;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The HTTP contract: paths, parameters, JSON shape and error responses. The frontend proxy

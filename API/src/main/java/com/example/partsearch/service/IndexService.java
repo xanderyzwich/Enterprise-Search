@@ -1,17 +1,19 @@
 package com.example.partsearch.service;
 
+import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.elasticsearch.index.entity.PartDocument;
+import com.example.partsearch.postgres.entity.SkuEntity;
+import com.example.partsearch.postgres.entity.VehicleEntity;
+import com.example.partsearch.postgres.repository.SkuRepository;
+import com.example.partsearch.service.dto.IndexResult;
+import com.example.partsearch.service.dto.Part;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import com.example.partsearch.elasticsearch.PartDocument;
-import com.example.partsearch.elasticsearch.PartIndex;
-import com.example.partsearch.postgres.SkuEntity;
-import com.example.partsearch.postgres.SkuRepository;
-import com.example.partsearch.postgres.VehicleEntity;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;

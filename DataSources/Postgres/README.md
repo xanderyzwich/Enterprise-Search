@@ -101,7 +101,7 @@ The rules for the data are in [docs/data-rules.md](../../docs/data-rules.md).
 ## Seed data
 
 The directory [seed](seed) holds the generated catalog as gzipped CSV files (50,000 SKUs)
-and `load.sql`. Make new files with `API/seed.sh`.
+and `load.sql`. Make new files with `API/scripts/seed.sh`.
 
 ```bash
 ./DataSources/Postgres/load.sh             # replace all catalog data with the seed files

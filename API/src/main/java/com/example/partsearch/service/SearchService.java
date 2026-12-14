@@ -7,10 +7,10 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import com.example.partsearch.elasticsearch.IndexUnavailableException;
-import com.example.partsearch.elasticsearch.PartSearchQuery;
-import com.example.partsearch.elasticsearch.PartSearchResult;
-import com.example.partsearch.elasticsearch.PartSearcher;
+import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.search.PartSearcher;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
 

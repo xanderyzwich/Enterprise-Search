@@ -1,8 +1,12 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.search;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+
+import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;

@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.example.partsearch.elasticsearch.PartDocument;
-import com.example.partsearch.elasticsearch.PartIndex;
+import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.elasticsearch.index.entity.PartDocument;
 import com.example.partsearch.postgres.SkuEntity;
 import com.example.partsearch.postgres.SkuRepository;
 import com.example.partsearch.postgres.VehicleEntity;

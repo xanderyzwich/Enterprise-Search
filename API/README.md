@@ -135,11 +135,17 @@ Packages are layers. Each layer has its own types, and the service maps between 
 | `config` | Application-wide setup | `OpenApiConfig` |
 | `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
 | `postgres` | Reads Postgres (JPA, read only) | `SkuEntity` and friends, `SkuRepository` |
-| `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition`, `PartSearcher` |
+| `elasticsearch.index` | Builds and manages the index: settings, mapping, alias | `PartIndex`, `IndexDefinition` |
+| `elasticsearch.index.entity` | What is stored in an index | `PartDocument` |
+| `elasticsearch.search` | Queries the index | `PartSearcher`, `PartSuggester` |
+| `elasticsearch.search.dto` | What goes into and comes out of a search | `PartSearchQuery`, `PartSearchResult`, `PartSuggestions` |
+| `elasticsearch.exception` | Store failures a caller can retry | `IndexUnavailableException` |
 | `seed` | The seed data generator (a tool) | |
 
 Calls go down: `controller`, then `service`, then `postgres` or `elasticsearch`. A store
-package never imports a service.
+package never imports a service. Inside `elasticsearch`, `search` may use `index` (it reads the
+alias name), and `index` never uses `search`. `entity` means something stored, and `dto` means
+data passed in or out. Each name means the same in every layer.
 
 ## Search index
 

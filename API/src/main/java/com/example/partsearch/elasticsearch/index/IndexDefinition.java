@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.index;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

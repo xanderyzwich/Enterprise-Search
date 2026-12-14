@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.index.entity;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;

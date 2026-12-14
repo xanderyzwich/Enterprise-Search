@@ -1,4 +1,6 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.index;
+
+import com.example.partsearch.elasticsearch.index.entity.PartDocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

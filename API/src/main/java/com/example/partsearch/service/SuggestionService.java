@@ -7,9 +7,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import com.example.partsearch.elasticsearch.IndexUnavailableException;
-import com.example.partsearch.elasticsearch.PartSuggester;
-import com.example.partsearch.elasticsearch.PartSuggestions;
+import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.search.PartSuggester;
+import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
+
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

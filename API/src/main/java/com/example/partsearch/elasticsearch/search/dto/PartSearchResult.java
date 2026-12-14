@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.search.dto;
 
 import java.util.List;
 import java.util.Map;

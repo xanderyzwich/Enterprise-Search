@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -12,6 +12,8 @@ import javax.sql.DataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.example.partsearch.TestcontainersConfiguration;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 import com.example.partsearch.service.IndexService;
 import com.example.partsearch.support.TestCatalog;
 

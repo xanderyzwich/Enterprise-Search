@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.search;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.index.PartIndex;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
+import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;

@@ -1,4 +1,4 @@
-package com.example.partsearch.elasticsearch;
+package com.example.partsearch.elasticsearch.exception;
 
 /**
  * The index cannot answer right now: Elasticsearch is down or overloaded, or the {@code parts}

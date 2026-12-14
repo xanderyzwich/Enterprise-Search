@@ -144,7 +144,9 @@ the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
   validation test checks the rules.
 - **Browser tests run against the whole system.** Playwright checks the search screen end to end. CI runs the
   API tests, the contract checks and the frontend lint, type check and unit tests. It does not start the
-  whole system, so the browser tests run locally.
+  whole system, so the browser tests run locally. `./test-all.sh` runs everything, including them. The fake API
+  answers in the frontend tests are built from the generated API types, so a contract change breaks them at
+  compile time.
 
 ### Left out on purpose
 
@@ -164,6 +166,18 @@ the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
   optional. The configuration already supports remote data stores.
 - **Known limits.** Misspellings need fuzzy matching. A one-word search such as "brake" does not choose
   between categories, because no popularity data exists. These and the next work are in [BACKLOG.md](BACKLOG.md).
+
+## Tests
+
+```bash
+./test-all.sh
+```
+
+It runs, in order: the frontend lint, type check and unit tests; all API tests (Docker must run, because
+Testcontainers starts its own databases); then it starts the system, runs the browser tests and stops it. It
+stops at the first failure and prints a summary. `--skip-api`, `--skip-e2e` and `--keep-running` change what it
+does (`--help` lists them). It needs JDK 21, `npm ci` done in `Frontend/`, and a Chromium for the browser tests.
+Each part also runs alone: see [API/README.md](API/README.md) and [Frontend/README.md](Frontend/README.md).
 
 ## Git hooks
 
@@ -191,6 +205,7 @@ The workflow has no path filter, so the checks report on every pull request.
 | [DataSources](DataSources) | PostgreSQL and Elasticsearch containers |
 | [config](config) | Configuration files for all components |
 | `run.sh`, `stop.sh` | Start and stop the system |
+| `test-all.sh` | Run every test: frontend, API and browser |
 | `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
 | [BACKLOG.md](BACKLOG.md) | Upcoming work |
 | [.githooks](.githooks) | The pre-commit hook |

@@ -3,7 +3,7 @@ import { nextTick, ref } from 'vue'
 import { useVehicleOptions } from '~/composables/useVehicleOptions'
 import { api } from '~/api/client'
 import type { Vehicle } from '~/utils/vehicle'
-import { deferred, failure, ok } from '../helpers/api'
+import { deferred, failure, ok, vehicleLists as lists } from '../helpers/api'
 
 vi.mock('~/api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/api/client')>()
@@ -13,7 +13,6 @@ const get = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>
 
 const settle = async () => { for (let i = 0; i < 5; i++) await nextTick() }
 const noVehicle = (): Vehicle => ({ make: '', model: '', year: '', engine: '' })
-const lists = (makes: string[] = [], models: string[] = [], engines: string[] = []) => ({ makes, models, engines })
 const queryOf = (call: number) => get.mock.calls[call]?.[1].params.query
 
 describe('useVehicleOptions', () => {

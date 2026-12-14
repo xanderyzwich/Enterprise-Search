@@ -129,7 +129,7 @@ enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the sam
 - `BACKLOG.md` upcoming work (move an item to "Done" with the pull request that did it)
 - `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
   lists every variable and explains remote stores
-- `run.sh`, `stop.sh`, `compose.yaml` at the root
+- `run.sh`, `stop.sh`, `test-all.sh` (every test: frontend, API, browser), `compose.yaml` at the root
 
 ## Next steps (after the boilerplate PR)
 
@@ -619,4 +619,13 @@ Add one line per notable change or decision, newest last.
   the way: "spark plug set" never needed the retry (3 words need 75% to match), so the README row and a code
   comment that used it as the example were wrong; both are fixed. 460 API tests, 80 frontend unit tests and 33
   browser tests pass.
+- 2026-12-17: Test refinement, tier one (branch `test/tier-one-refinement`). (1) The filter cap is 50, not 20: the facets
+  list up to 50 values (`PartSearcher.FACET_SIZE`), so with a cap of 20 a shopper could tick a 21st box and get a 400.
+  A test ties the two numbers. This replaces the unguarded case that the 2026-12-15 entry left open. (2) The frontend
+  test fakes are built by typed builders in `tests/helpers/api.ts`, from the generated types. Checked by breaking a
+  builder on purpose: `npm run typecheck` failed with TS2353. (3) New unit tests for `useSearch` and `useSearchUrl`
+  (the Nuxt functions are stubbed with `vi.stubGlobal`). Checked by mutation: removing the page reset and the abort
+  signal each fails a test. (4) `./test-all.sh` runs the frontend checks, the API tests and the browser tests (it starts
+  and stops the system, and finds a Chromium on the machine without downloading one). One run passed: 88 unit tests,
+  461 API tests, 33 browser tests.
 

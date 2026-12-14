@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, describeFailure, unwrap } from '~/api/client'
-import { failure, ok } from '../helpers/api'
+import { failure, ok, searchResponse } from '../helpers/api'
 
 // What unwrap throws for an error answer.
 const thrownBy = (answer: ReturnType<typeof failure>) =>
@@ -8,7 +8,7 @@ const thrownBy = (answer: ReturnType<typeof failure>) =>
 
 describe('unwrap', () => {
   it('gives the data of a successful answer', async () => {
-    expect(await unwrap(Promise.resolve(ok({ total: 3 })))).toEqual({ total: 3 })
+    expect(await unwrap(Promise.resolve(ok(searchResponse({ total: 3 }))))).toEqual(searchResponse({ total: 3 }))
   })
 
   it('throws an ApiError with the status and the problem for an error answer', async () => {

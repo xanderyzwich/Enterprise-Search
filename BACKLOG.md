@@ -21,15 +21,8 @@ docs (see [AGENTS.md](AGENTS.md)).
 
 ### Testing
 
-- [ ] **Type the frontend test fakes with the generated API types** (`SearchResponse`, `Problem` and so on), so a
-  contract change breaks them at compile time. Today the fakes in `Frontend/tests/helpers/api.ts` accept any shape.
-- [ ] **More than 20 values in one filter list.** The API answers 400, and the UI has no guard. A person has to tick
-  21 boxes of one list. Decide: disable the extra boxes, or show a message. Test it.
 - [ ] **A real outage browser test.** Stop Elasticsearch and check the alert. The 503 test today uses a
   hand-written body.
-- [ ] **One command for everything.** A root `./test-all.sh`: API tests, frontend lint, type check and unit tests,
-  start the system, run the browser tests, stop it. CI does not start the whole system, so nothing runs the
-  browser tests automatically.
 - [ ] **Accessibility scan** of both screens (`@axe-core/playwright`).
 - [ ] **A rough latency check** of search and type-ahead on the 50,000 parts.
 
@@ -57,6 +50,9 @@ docs (see [AGENTS.md](AGENTS.md)).
 
 ## Done
 
+- Test refinement, tier one: the frontend test fakes are typed from the generated API types, the filter cap is 50 (the
+  most values a facet lists, so the page cannot offer more than the API accepts), tests for `useSearch` and
+  `useSearchUrl`, and `./test-all.sh` (branch `test/tier-one-refinement`).
 - A relaxed search is marked: the optional `relaxation` field of the search response and a quiet line above the results (branch `feature/relaxed-search-notice`).
 - README: sample queries, how relevance is checked, and the key technical decisions in four groups (branch
   `docs/readme-examples-decisions`).

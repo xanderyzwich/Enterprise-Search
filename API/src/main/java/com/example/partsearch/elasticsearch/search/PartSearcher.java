@@ -52,6 +52,12 @@ public class PartSearcher {
 	private static final String PRICE_FACET = "price";
 
 	/** Extra score when the category holds the whole typed phrase. */
+	/**
+	 * Most values of one facet that the index returns, so most checkboxes the page can show in one list.
+	 * {@code SearchCriteria.MAX_FILTER_VALUES} must not be lower: a test checks it.
+	 */
+	public static final int FACET_SIZE = 50;
+
 	private static final float CATEGORY_PHRASE_BOOST = 8f;
 
 	/** Extra score when the name holds the whole typed phrase. Less than the category: see textQuery. */
@@ -232,7 +238,7 @@ public class PartSearcher {
 
 	private static Aggregation termsFacet(PartSearchQuery q, String name) {
 		return Aggregation.of(a -> a.filter(facetFilter(q, name)).aggregations("values",
-				Aggregation.of(v -> v.terms(t -> t.field(FACET_FIELDS.get(name)).size(50)))));
+				Aggregation.of(v -> v.terms(t -> t.field(FACET_FIELDS.get(name)).size(FACET_SIZE)))));
 	}
 
 	private static Aggregation priceFacet(PartSearchQuery q) {

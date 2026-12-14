@@ -29,7 +29,7 @@ and reasoning, not the number of optional features.
 - **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
-- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
+- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint, the type check, the unit tests and
   `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
   Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
   workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/` and

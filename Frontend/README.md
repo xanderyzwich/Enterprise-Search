@@ -133,6 +133,15 @@ It serves the app with `nginx:alpine`.
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 
+## Tests
+
+```bash
+npm test    # Vitest: unit tests for the plain TypeScript code
+```
+
+The unit tests are in `tests/`, in folders that match the source (`tests/utils/` for `utils/`).
+They run in Node with no browser and no Nuxt, so they take about a second. CI runs them.
+
 ## Lint and type check
 
 ```bash

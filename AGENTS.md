@@ -465,3 +465,8 @@ Add one line per notable change or decision, newest last.
   and `chipsFor(params)` in `utils/filters.ts` builds the filter chips as `{label, patch}`, with tests. The pages keep
   layout and wiring only. Added end-to-end tests for the chips, the page reset and the category shortcuts, and ran
   them on the old build too (27/27 on both).
+- 2026-12-15: Frontend restructure, step 5. Components are grouped by feature (`components/search/`,
+  `components/results/`, `ui/`), with `pathPrefix: false` so names stay `<VehicleFields>`; `ui/` is left to the shadcn
+  module. Fixed the mis-indented template of `SearchTextField`. Checked: Nuxt registers each name once, build and 27
+  end-to-end tests pass. The dev log shows `Failed to resolve import "#app-manifest"` eight times; `main` shows it
+  too, so it is a Nuxt dev message, not ours.

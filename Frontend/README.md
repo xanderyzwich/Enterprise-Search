@@ -69,7 +69,10 @@ only when neither fits.
   `Combobox` is the type-ahead list: a native `<datalist>` cannot group lines or match part numbers. They live in `components/ui`. Add one with
   `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
   than 22.12. These files are vendored, so lint skips them.
-- **Our components** are page parts, not a UI kit:
+- **Our components** are page parts, not a UI kit. They are grouped by feature in folders:
+  `components/search/` (the form and its fields), `components/results/` (the cards, the filters and the
+  warehouse dialog) and `components/ui/` (shadcn). The folder is not part of the name:
+  `components/search/VehicleFields.vue` is `<VehicleFields>` (`pathPrefix: false` in `nuxt.config.ts`).
   - `SearchTextField`: the search text with its label and type-ahead. It gets its suggestions from
     `useSuggestions`.
   - `VehicleFields`: year, make, model and engine. It gets its lists from `useVehicleOptions`.

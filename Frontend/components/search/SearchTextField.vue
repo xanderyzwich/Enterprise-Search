@@ -43,37 +43,37 @@ function pick(value: unknown) {
   <div class="grid gap-2">
     <Label :for="id">{{ label }}</Label>
     <!-- model-value stays empty: the box shows what the shopper typed, and a pick is an event.
-       The input is type=text, not search: Chrome clears a search input when Escape is pressed,
-       and Escape here must only close the list. -->
-  <Combobox
-    v-model:open="open"
-    model-value=""
-    ignore-filter
-    :reset-search-term-on-blur="false"
-    :reset-search-term-on-select="false"
-    @update:model-value="pick"
-  >
-    <ComboboxAnchor>
-      <ComboboxInput
-        :id="id"
-        v-model="text"
-        type="text"
-        enterkeyhint="search"
-        placeholder="Part name, part number or brand"
-        autocomplete="off"
-        class="h-8"
-      />
-    </ComboboxAnchor>
-    <ComboboxList class="w-(--reka-combobox-anchor-width)">
-      <ComboboxViewport>
-        <ComboboxGroup v-for="group in groups" :key="group.title" :heading="group.title">
-          <ComboboxItem v-for="item in group.items" :key="key(item)" :value="key(item)">
-            <span class="flex-1 truncate">{{ item.text }}</span>
-            <span v-if="item.skuCode" class="font-mono text-xs text-muted-foreground">{{ item.skuCode }}</span>
-          </ComboboxItem>
-        </ComboboxGroup>
-      </ComboboxViewport>
-    </ComboboxList>
-  </Combobox>
+         The input is type=text, not search: Chrome clears a search input when Escape is pressed,
+         and Escape here must only close the list. -->
+    <Combobox
+      v-model:open="open"
+      model-value=""
+      ignore-filter
+      :reset-search-term-on-blur="false"
+      :reset-search-term-on-select="false"
+      @update:model-value="pick"
+    >
+      <ComboboxAnchor>
+        <ComboboxInput
+          :id="id"
+          v-model="text"
+          type="text"
+          enterkeyhint="search"
+          placeholder="Part name, part number or brand"
+          autocomplete="off"
+          class="h-8"
+        />
+      </ComboboxAnchor>
+      <ComboboxList class="w-(--reka-combobox-anchor-width)">
+        <ComboboxViewport>
+          <ComboboxGroup v-for="group in groups" :key="group.title" :heading="group.title">
+            <ComboboxItem v-for="item in group.items" :key="key(item)" :value="key(item)">
+              <span class="flex-1 truncate">{{ item.text }}</span>
+              <span v-if="item.skuCode" class="font-mono text-xs text-muted-foreground">{{ item.skuCode }}</span>
+            </ComboboxItem>
+          </ComboboxGroup>
+        </ComboboxViewport>
+      </ComboboxList>
+    </Combobox>
   </div>
 </template>

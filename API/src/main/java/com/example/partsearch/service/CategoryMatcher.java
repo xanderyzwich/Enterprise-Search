@@ -26,7 +26,8 @@ import org.springframework.stereotype.Component;
  * of a name is the product and the words before it describe it (an oil filter is a filter), so a
  * category that ends with the last word of the text gets a bonus. That decides
  * "synthetic oil filter": Oil Filters and Synthetic Oil match two words each, and only Oil
- * Filters ends with "filter".
+ * Filters ends with "filter". A category also matches when it holds the last word and more than half of
+ * its words are in the text (and at least two): "brake pad hardware" names Brake Hardware Kits.
  *
  * <p>The text is also read with its aliases ("cam belt" as "timing belt"). The result is a boost
  * only: nothing is hidden when a guess is wrong.
@@ -70,10 +71,16 @@ public class CategoryMatcher {
 		Map<String, Float> best = new LinkedHashMap<>();
 		for (String reading : readings) {
 			List<String> words = words(reading);
+			String product = words.get(words.size() - 1);
 			for (Category category : categories()) {
-				if (words.containsAll(category.words())) {
-					float weight = category.words().size() * WEIGHT_PER_WORD
-							+ (category.last().equals(words.get(words.size() - 1)) ? HEAD_WORD_BONUS : 0);
+				long matched = category.words().stream().filter(words::contains).count();
+				boolean every = matched == category.words().size();
+				// Not every word, but the product and most of the name: "brake pad hardware" is the
+				// Brake Hardware Kits ("kit" is not typed). Two words at least, so one word never does it.
+				boolean most = matched >= 2 && matched * 2 > category.words().size() && category.words().contains(product);
+				if (every || most) {
+					float weight = matched * WEIGHT_PER_WORD
+							+ (category.last().equals(product) || (most && !every) ? HEAD_WORD_BONUS : 0);
 					best.merge(category.name(), weight, Math::max);
 				}
 			}

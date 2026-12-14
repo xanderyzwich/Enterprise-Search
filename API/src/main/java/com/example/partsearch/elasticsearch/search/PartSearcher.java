@@ -67,6 +67,13 @@ public class PartSearcher {
 			// finds the spark plugs, though no part says "set".
 			request = build(query, true);
 			response = run(request);
+			String[] words = query.text().strip().split("\\s+");
+			if (total(response) == 0 && words.length >= 3) {
+				// Still nothing: two words are in no part ("oil pan gasket"). The last word is the product
+				// and the words before it describe it, so look for the product alone.
+				request = build(query.withText(words[words.length - 1]), false);
+				response = run(request);
+			}
 		}
 		List<PartSearchResult.Hit> hits = new ArrayList<>();
 		for (Hit<Void> hit : response.hits().hits()) {

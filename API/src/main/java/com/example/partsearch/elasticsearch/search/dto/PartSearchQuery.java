@@ -33,6 +33,12 @@ public record PartSearchQuery(
 		this(text, vehicle, categories, brands, brandTypes, minPrice, maxPrice, sort, from, size, List.of());
 	}
 
+	/** The same search with other text. The category boosts are for the old text, so they are dropped. */
+	public PartSearchQuery withText(String other) {
+		return new PartSearchQuery(other, vehicle, categories, brands, brandTypes, minPrice, maxPrice, sort, from, size,
+				List.of());
+	}
+
 	/** A category that the text names. It only raises the score of its parts; it is not a filter. */
 	public record CategoryBoost(String category, float weight) {
 	}

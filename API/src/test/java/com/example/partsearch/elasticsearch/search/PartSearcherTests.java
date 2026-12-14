@@ -122,7 +122,15 @@ class PartSearcherTests {
 		// "brake pads" is one clause (the synonym file keeps the two words together), so
 		// "ceramic brake pads" has two clauses and both must match: only the ceramic pads.
 		assertThat(codes(query("ceramic brake pads"))).containsExactly("CAL-BP-20002");
-		assertThat(codes(query("ceramic rotor"))).isEmpty();
+	}
+
+	@Test
+	void whenNoPartHasEveryWordTheSearchTriesAgainWithOneWordLess() {
+		// No rotor is ceramic and no pad is a rotor, so nothing has both words. The second try finds
+		// the parts with one of them. A search that finds a full match never gets here (see above).
+		assertThat(codes(query("ceramic rotor"))).containsExactlyInAnyOrder("CAL-BR-30001", "CAL-BP-20002");
+		assertThat(codes(query("zzzz qqqq"))).isEmpty();
+		assertThat(codes(query("ceramic"))).containsExactly("CAL-BP-20002");
 	}
 
 	@Test

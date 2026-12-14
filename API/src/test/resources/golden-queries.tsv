@@ -60,8 +60,12 @@ brake pads	Honda/Civic/2015	category: Brake Pads
 oil filter	Toyota/Camry/2015	category: Oil Filters
 brake pads honda civic 2015		category: Brake Pads
 
+# One word that no part has: the search still finds the rest
+tail light bulb		category: Tail Lights
+
 # Nothing to find
 qzxvbnm		total: 0-0
+zzzz qqqq		total: 0-0
 
 # A department name finds the parts below it
 electrical		category: Alternators;Starters;Ignition Switches;Relays;Fuses;Wiring Harnesses
@@ -72,8 +76,8 @@ cooling		category: Radiators;Water Pumps;Thermostats;Radiator Hoses;Coolant and 
 synthetic oil		category: Synthetic Oil;Motor Oil
 synthetic motor oil		category: Synthetic Oil;Motor Oil
 full synthetic		category: Synthetic Oil;Motor Oil
-spark plug set		category: Spark Plugs	no part says set, so one extra word gives no result
-engine oil filter		category: Oil Filters	no filter says engine, so one extra word gives no result
+spark plug set		category: Spark Plugs
+engine oil filter		category: Oil Filters	the alias "engine oil" counts as one word, so Motor Oil wins
 suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings
 lighting		category: Headlight Bulbs;Headlight Assemblies;Tail Lights;Fog Lights;Turn Signal Bulbs;Interior Bulbs
 

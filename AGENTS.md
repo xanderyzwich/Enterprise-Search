@@ -542,4 +542,11 @@ Add one line per notable change or decision, newest last.
   gives 6,465 now; "lighting" 4,201; "electrical" 3,934. Cost to know: "engine" went from 924 to 6,368 results and
   "battery" from 1,379 to 1,565 (the whole department); the top results are unchanged. Needs a reindex (mapping change).
   Two known marks removed; 3 lines added. All API tests pass.
+- 2026-12-15: Relevance fix 3, retry when nothing is found (branch `feature/search-relevance`). `PartSearcher.search`
+  runs the query a second time with `minimum_should_match: "-1"` when the first finds 0 results and the text has two
+  or more words. "spark plug set" and "tail light bulb" find their parts now. Decisions to review: (1) the response
+  does not say that the search was relaxed (the debug JSON shows the second request); (2) "brake pds" (a typo) used
+  to find nothing and now returns the brake parts; real misspelling handling needs fuzzy matching (BACKLOG.md);
+  (3) "engine oil filter" is still a known failure: the alias "engine oil" counts as one word, so Motor Oil wins.
+  All API tests pass.
 

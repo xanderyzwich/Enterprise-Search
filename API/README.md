@@ -278,6 +278,9 @@ builds its TypeScript types from that file. The running API also serves it at `/
   ("Synthetic Oil Filter"), which name both words in a short name.
 - The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
   that department. A name in a part name still ranks higher.
+- When a search of two or more words finds nothing, it runs once more with one word allowed to miss.
+  "spark plug set" finds the spark plugs, though no part says "set". The caller is not told. A search
+  with a misspelled word ("brake pds") finds the parts of the other word.
 - Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
   shopper may use for a part, so a counter rep can type what the customer said. An old name
   (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,

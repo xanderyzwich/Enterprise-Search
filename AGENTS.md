@@ -435,3 +435,9 @@ Add one line per notable change or decision, newest last.
   `Suggestion` matched a nested record of the same name). They never broke the build, because the nested type hides
   the import, and no store class imports `service`. Lesson for the next big move: check for unused imports after a
   scripted move.
+- 2026-12-14 (later): Added `.editorconfig` at the root (UTF-8, LF, final newline, no trailing spaces, 2-space indent;
+  Markdown keeps trailing spaces; `.cmd` keeps CRLF) and `API/.editorconfig` (tabs for Java and `pom.xml`, which is what
+  the code already uses; `mvnw` untouched). It records the existing style and changes no code, apart from one missing
+  final newline in `Frontend/assets/css/tailwind.css`. Import order is NOT in it: the files are not consistent
+  (tests put static imports first, some blocks mix project and third-party imports), so an IDE layout rule
+  would reshuffle files. No formatter or linter was added for Java, because there is no drift to fix.

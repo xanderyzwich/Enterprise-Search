@@ -1,0 +1,14 @@
+# The API uses tabs for Java and for the Maven file. Everything else follows the root file.
+
+[*.java]
+indent_style = tab
+tab_width = 4
+
+[pom.xml]
+indent_style = tab
+tab_width = 4
+
+# Written by the Maven Wrapper. Leave its indentation alone.
+[mvnw]
+indent_style = unset
+indent_size = unset

@@ -273,11 +273,30 @@ builds its TypeScript types from that file. The running API also serves it at `/
   and description matches.
 - One or two words must all match. With more words, 75% must match. A synonym group such
   as "brake pad, brake pads" counts as one word, so "ceramic brake pads" needs both clauses.
+- A part whose category holds the whole typed phrase gets a bonus, and a part whose name holds
+  it gets a smaller one. "synthetic oil" then ranks the Synthetic Oil category above the Oil Filters
+  ("Synthetic Oil Filter"), which name both words in a short name.
+- The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
+  that department. A name in a part name still ranks higher.
+- When a search of two or more words finds nothing, it runs once more with one word allowed to miss.
+  "spark plug set" finds the spark plugs, though no part says "set". The caller is not told. A search
+  with a misspelled word ("brake pds") finds the parts of the other word.
 - Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
   shopper may use for a part, so a counter rep can type what the customer said. An old name
   (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,
   `silencer`) and a short form (`o2 sensor`) all find the catalog's part. See "Aliases" below.
 - Equal scores sort by price, then id, so the order does not change between calls.
+
+## Golden queries
+
+`GoldenQueryTests` runs the searches a shopper makes on the real catalog: the committed 50,000-part
+seed, loaded with COPY, and the real index. It takes about one minute. Each line of
+`src/test/resources/golden-queries.tsv` is one test: a query, an optional vehicle and what the best
+answer is (a category, a first part number, a part number prefix or a range of totals).
+
+A line with a note in the last column is a known failure. It must fail. When a change makes it pass,
+the test fails and asks you to remove the note, so a fix is never missed. Add a line when you find a
+bad result, mark it as known, and then fix it.
 
 ## Aliases
 

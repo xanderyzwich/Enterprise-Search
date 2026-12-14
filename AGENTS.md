@@ -525,3 +525,36 @@ Add one line per notable change or decision, newest last.
   results" failed because "brake pads" now returns only pads (806; it used to mix in shoes), so the first filter checkbox,
   the "Brake Pads" category, no longer narrows anything. The test now picks a brand on purpose. Added a browser test for
   "windshield" (an old name completes to Wiper Blades). All 29 browser tests pass against the rebuilt containers.
+- 2026-12-15: Golden queries (branch `feature/search-relevance`). `GoldenQueryTests` loads the committed 50,000-part seed
+  into the test containers (`SeedCatalog`, COPY in the order of `load.sql`) and runs 207 lines of
+  `golden-queries.tsv`: part types, extra words, part numbers, brand, vehicle and the 157 aliases. A line marked as
+  known must fail, so a fix cannot go unnoticed. Seven known failures: the synthetic oil group (3), one extra word that
+  no part has ("spark plug set", "engine oil filter"), and department names that are not searched ("suspension",
+  "lighting"). Run needs JDK 21 (`~/.jdks/...`); the default `java` here is 8.
+- 2026-12-15: Relevance fix 1, phrase bonus (branch `feature/search-relevance`). `PartSearcher.textQuery` adds two
+  should clauses: `match_phrase` on `category.text` (boost 8) and on `name` (boost 3). The category bonus is larger
+  because "Synthetic Oil Filter" holds the phrase "synthetic oil" in its name too. "synthetic oil", "synthetic motor
+  oil" and "full synthetic" now rank the Synthetic Oil category first (before, Oil Filters). "synthetic oil filter"
+  still gives filters. The 3 known marks are removed. 361 API tests pass (154 + 207 golden). The boosts are tuned
+  on these queries only: change them with the golden queries running.
+- 2026-12-15: Relevance fix 2, departments (branch `feature/search-relevance`). `category_group` got a `text` sub-field
+  (`part_text` analyzers) and `category_group.text` (weight 1) joins the `multi_match`. "suspension" gave 0 results and
+  gives 6,465 now; "lighting" 4,201; "electrical" 3,934. Cost to know: "engine" went from 924 to 6,368 results and
+  "battery" from 1,379 to 1,565 (the whole department); the top results are unchanged. Needs a reindex (mapping change).
+  Two known marks removed; 3 lines added. All API tests pass.
+- 2026-12-15: Relevance fix 3, retry when nothing is found (branch `feature/search-relevance`). `PartSearcher.search`
+  runs the query a second time with `minimum_should_match: "-1"` when the first finds 0 results and the text has two
+  or more words. "spark plug set" and "tail light bulb" find their parts now. Decisions to review: (1) the response
+  does not say that the search was relaxed (the debug JSON shows the second request); (2) "brake pds" (a typo) used
+  to find nothing and now returns the brake parts; real misspelling handling needs fuzzy matching (BACKLOG.md);
+  (3) "engine oil filter" is still a known failure: the alias "engine oil" counts as one word, so Motor Oil wins.
+  All API tests pass.
+- 2026-12-15: UI limits of the API (branch `feature/search-relevance`). Checked what the UI does with the three 400 cases
+  of the API. Two were real: (1) the search box had no limit, so 201 characters gave an error; it has `maxlength` 200
+  now (`MAX_TEXT_LENGTH`); (2) the pager counted all pages (35,600 results = 1,780 pages) and the API returns only
+  the first 10,000 results, so page 501 and more gave an error. `pageCount()` stops at 500 pages and the results page
+  says "Only the first 10,000 results can be shown". The third case, more than 20 filter values, is not guarded: a person
+  would have to tick 21 boxes of one list (the lists hold up to 50 values). Not checked in the UI, a backlog item. Not covered: a URL typed by hand with
+  `page=900` or a long `q` still shows the error alert (it is the right answer to a wrong URL). Unit test for
+  `pageCount`, 2 browser tests; 31 of 31 browser tests pass on the rebuilt stack.
+

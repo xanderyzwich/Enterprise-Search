@@ -18,6 +18,15 @@ export interface SearchParams extends Vehicle {
 
 export const PAGE_SIZE = 20
 
+// The API rejects more than this many characters of text, and results after this position.
+export const MAX_TEXT_LENGTH = 200
+export const MAX_PAGEABLE_RESULTS = 10_000
+
+/** The pages the API will return: all of them, up to its limit of 10,000 results. */
+export function pageCount(total: number): number {
+  return Math.max(1, Math.min(Math.ceil(total / PAGE_SIZE), Math.floor(MAX_PAGEABLE_RESULTS / PAGE_SIZE)))
+}
+
 export const SORTS = [
   { value: 'relevance', label: 'Best match' },
   { value: 'price-asc', label: 'Price: low to high' },

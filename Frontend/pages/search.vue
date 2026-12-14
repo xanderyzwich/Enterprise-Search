@@ -3,7 +3,7 @@ import { useSearch } from '~/composables/useSearch'
 import { useSearchUrl } from '~/composables/useSearchUrl'
 import type { SearchItem } from '~/types/api'
 import { chipsFor } from '~/utils/filters'
-import { PAGE_SIZE, SORTS } from '~/utils/search-params'
+import { MAX_PAGEABLE_RESULTS, SORTS, pageCount } from '~/utils/search-params'
 import { vehicleLabel } from '~/utils/vehicle'
 import { X } from 'lucide-vue-next'
 
@@ -14,7 +14,7 @@ const { data, failure, status, refresh } = await useSearch(params)
 
 useHead({ title: computed(() => (params.value.q ? `${params.value.q} - Parts search` : 'Parts search')) })
 
-const totalPages = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / PAGE_SIZE)))
+const totalPages = computed(() => pageCount(data.value?.total ?? 0))
 const loading = computed(() => status.value === 'pending')
 const problem = computed(() => failure.value?.problem)
 // A failed connection has no status and can be retried. An answer can be retried when it says so.
@@ -164,6 +164,9 @@ const warehousePart = ref<SearchItem | null>(null)
             Next
           </Button>
         </nav>
+        <p v-if="data && data.total > MAX_PAGEABLE_RESULTS" class="text-center text-sm text-muted-foreground">
+          Only the first {{ MAX_PAGEABLE_RESULTS.toLocaleString('en-US') }} results can be shown. Narrow the search to see more.
+        </p>
       </section>
     </div>
 

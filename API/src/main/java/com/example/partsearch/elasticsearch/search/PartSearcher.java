@@ -51,10 +51,36 @@ public class PartSearcher {
 
 	private static final String PRICE_FACET = "price";
 
+	/** Extra score when the category holds the whole typed phrase. */
+	private static final float CATEGORY_PHRASE_BOOST = 8f;
+
+	/** Extra score when the name holds the whole typed phrase. Less than the category: see textQuery. */
+	private static final float NAME_PHRASE_BOOST = 3f;
+
 	private final ElasticsearchClient client;
 
 	public PartSearchResult search(PartSearchQuery query) {
-		SearchRequest request = build(query);
+		SearchRequest request = build(query, false);
+		SearchResponse<Void> response = run(request);
+		if (total(response) == 0 && hasText(query.text()) && query.text().strip().contains(" ")) {
+			// Nothing has every word. Try once more with one word allowed to miss: "spark plug set"
+			// finds the spark plugs, though no part says "set".
+			request = build(query, true);
+			response = run(request);
+		}
+		List<PartSearchResult.Hit> hits = new ArrayList<>();
+		for (Hit<Void> hit : response.hits().hits()) {
+			hits.add(new PartSearchResult.Hit(Long.parseLong(hit.id()), hit.score() == null ? 0 : hit.score(),
+					first(hit.highlight().get("name")), first(hit.highlight().get("description"))));
+		}
+		return new PartSearchResult(total(response) == 0 ? hits.size() : total(response), hits, facets(response), response.took(), json(request));
+	}
+
+	private static long total(SearchResponse<Void> response) {
+		return response.hits().total() == null ? response.hits().hits().size() : response.hits().total().value();
+	}
+
+	private SearchResponse<Void> run(SearchRequest request) {
 		SearchResponse<Void> response;
 		try {
 			response = client.search(request, Void.class);
@@ -71,19 +97,18 @@ public class PartSearcher {
 			}
 			throw e;
 		}
-		List<PartSearchResult.Hit> hits = new ArrayList<>();
-		for (Hit<Void> hit : response.hits().hits()) {
-			hits.add(new PartSearchResult.Hit(Long.parseLong(hit.id()), hit.score() == null ? 0 : hit.score(),
-					first(hit.highlight().get("name")), first(hit.highlight().get("description"))));
-		}
-		long total = response.hits().total() == null ? hits.size() : response.hits().total().value();
-		return new PartSearchResult(total, hits, facets(response), response.took(), json(request));
+		return response;
 	}
 
 	SearchRequest build(PartSearchQuery q) {
+		return build(q, false);
+	}
+
+	/** {@code relaxed}: one word of the text may be missing from a part. */
+	private SearchRequest build(PartSearchQuery q, boolean relaxed) {
 		return SearchRequest.of(s -> {
 			s.index(PartIndex.ALIAS).from(q.from()).size(q.size()).trackTotalHits(t -> t.enabled(true))
-					.source(src -> src.fetch(false)).query(baseQuery(q)).postFilter(facetFilter(q, null));
+					.source(src -> src.fetch(false)).query(baseQuery(q, relaxed)).postFilter(facetFilter(q, null));
 			sort(s, q.sort());
 			s.aggregations(FACET_FIELDS.keySet().stream().collect(LinkedHashMap::new,
 					(map, name) -> map.put(name, termsFacet(q, name)), Map::putAll));
@@ -98,12 +123,12 @@ public class PartSearcher {
 
 	// ---- the query: text and vehicle (always applied, so they narrow the facets too)
 
-	private static Query baseQuery(PartSearchQuery q) {
+	private static Query baseQuery(PartSearchQuery q, boolean relaxed) {
 		List<Query> must = new ArrayList<>();
 		List<Query> filter = new ArrayList<>();
 		filter.add(Query.of(f -> f.term(t -> t.field("status").value("ACTIVE"))));
 		if (hasText(q.text())) {
-			must.add(textQuery(q.text().strip()));
+			must.add(textQuery(q.text().strip(), relaxed));
 		}
 		if (q.vehicle() != null && !q.vehicle().isEmpty()) {
 			filter.add(vehicleQuery(q.vehicle()));
@@ -118,15 +143,19 @@ public class PartSearcher {
 
 	/** A part number, or the start of one, or words in the name, brand, category or description.
 	 * Up to two words must all match; with more words, 75% of them must. */
-	private static Query textQuery(String text) {
+	private static Query textQuery(String text, boolean relaxed) {
 		Query partNumber = Query.of(x -> x.term(t -> t.field("sku_code").value(text.toLowerCase()).boost(20f)));
 		Query partNumberStart = Query.of(x -> x.match(m -> m.field("sku_code.prefix").query(text).operator(Operator.And).boost(4f)));
 		Query words = Query.of(x -> x.multiMatch(m -> m
 				.query(text)
-				.fields("name^3", "brand.text^2", "category.text^2", "description", "attributes_text")
-				.minimumShouldMatch("2<75%")));
+				.fields("name^3", "brand.text^2", "category.text^2", "category_group.text", "description", "attributes_text")
+				.minimumShouldMatch(relaxed ? "-1" : "2<75%")));
+		// Rewards only: a part whose category or name holds the whole phrase comes first. Without it,
+		// "synthetic oil" ranks Oil Filters ("Synthetic Oil Filter") above the Synthetic Oil category.
+		Query categoryPhrase = Query.of(x -> x.matchPhrase(m -> m.field("category.text").query(text).boost(CATEGORY_PHRASE_BOOST)));
+		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field("name").query(text).boost(NAME_PHRASE_BOOST)));
 		return Query.of(x -> x.bool(b -> b.should(partNumber).should(partNumberStart).should(words)
-				.minimumShouldMatch("1")));
+				.should(categoryPhrase).should(namePhrase).minimumShouldMatch("1")));
 	}
 
 	/** The part fits this vehicle (one vehicle matches every given field) or fits any vehicle. */

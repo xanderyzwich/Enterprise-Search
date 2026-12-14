@@ -6,6 +6,7 @@
 // With the list open, the first line is highlighted: Enter picks it, and the arrow keys move.
 // Escape closes the list and keeps the text, and Enter then submits the form as usual.
 import { useSuggestions } from '~/composables/useSuggestions'
+import { MAX_TEXT_LENGTH } from '~/utils/search-params'
 import type { Suggestion } from '~/composables/useSuggestions'
 
 withDefaults(defineProps<{ id?: string, label?: string }>(), {
@@ -58,6 +59,7 @@ function pick(value: unknown) {
           :id="id"
           v-model="text"
           type="text"
+          :maxlength="MAX_TEXT_LENGTH"
           enterkeyhint="search"
           placeholder="Part name, part number or brand"
           autocomplete="off"

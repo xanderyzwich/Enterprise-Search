@@ -19,6 +19,23 @@ test('a brand filter narrows the results and is part of the URL', async ({ page 
   await expect(total).not.toHaveText(before)
 })
 
+test('the pager stops at the last page the API returns, and says why', async ({ page }) => {
+  // About 35,000 parts match: 1,780 pages of 20, but the API returns only the first 10,000 results.
+  await page.goto('/search?q=aftermarket+replacement')
+  await expect(page.getByText('Page 1 of 500')).toBeVisible()
+  await expect(page.getByText(/Only the first 10,000 results can be shown/)).toBeVisible()
+  await page.goto('/search?q=aftermarket+replacement&page=500')
+  await expect(page.getByTestId('part-card').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
+})
+
+test('the text box takes at most 200 characters, which is what the API accepts', async ({ page }) => {
+  await page.goto('/')
+  const box = page.getByLabel('What are you looking for?')
+  await box.fill('a'.repeat(250))
+  await expect(box).toHaveValue('a'.repeat(200))
+})
+
 test('the filters survive a page refresh', async ({ page }) => {
   await page.goto('/search?q=brake+pads&sort=price-asc&make=Honda&model=Civic&year=2015')
   await expect(page.getByTestId('part-card').first()).toBeVisible()

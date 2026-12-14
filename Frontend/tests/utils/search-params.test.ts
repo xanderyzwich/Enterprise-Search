@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   PAGE_SIZE,
+  pageCount,
   PRICE_BUCKETS,
   apiQueryFromParams,
   paramsFromRoute,
@@ -125,5 +126,22 @@ describe('apiQueryFromParams', () => {
     for (const bucket of PRICE_BUCKETS) {
       expect(paramsFromRoute({ price: bucket.key }).price).toBe(bucket.key)
     }
+  })
+})
+
+describe('pageCount', () => {
+  it('is at least one page, also with no results', () => {
+    expect(pageCount(0)).toBe(1)
+    expect(pageCount(1)).toBe(1)
+  })
+
+  it('rounds up', () => {
+    expect(pageCount(PAGE_SIZE)).toBe(1)
+    expect(pageCount(PAGE_SIZE + 1)).toBe(2)
+  })
+
+  it('stops at the last page the API returns (10,000 results)', () => {
+    expect(pageCount(10_000)).toBe(500)
+    expect(pageCount(35_600)).toBe(500)
   })
 })

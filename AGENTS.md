@@ -549,4 +549,12 @@ Add one line per notable change or decision, newest last.
   to find nothing and now returns the brake parts; real misspelling handling needs fuzzy matching (BACKLOG.md);
   (3) "engine oil filter" is still a known failure: the alias "engine oil" counts as one word, so Motor Oil wins.
   All API tests pass.
+- 2026-12-15: UI limits of the API (branch `feature/search-relevance`). Checked what the UI does with the three 400 cases
+  of the API. Two were real: (1) the search box had no limit, so 201 characters gave an error; it has `maxlength` 200
+  now (`MAX_TEXT_LENGTH`); (2) the pager counted all pages (35,600 results = 1,780 pages) and the API returns only
+  the first 10,000 results, so page 501 and more gave an error. `pageCount()` stops at 500 pages and the results page
+  says "Only the first 10,000 results can be shown". The third case, more than 20 filter values, is not guarded: a person
+  would have to tick 21 boxes of one list (the lists hold up to 50 values). Not checked in the UI, a backlog item. Not covered: a URL typed by hand with
+  `page=900` or a long `q` still shows the error alert (it is the right answer to a wrong URL). Unit test for
+  `pageCount`, 2 browser tests; 31 of 31 browser tests pass on the rebuilt stack.
 

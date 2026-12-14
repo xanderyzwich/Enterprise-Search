@@ -1,75 +1,25 @@
 <script setup lang="ts">
-// The vehicle: model year, make, model and engine. It makes its own requests for the choices, so
+// The vehicle: model year, make, model and engine. It gets its choices from useVehicleOptions, so
 // a page can use it alone or inside a form. Its value is a Vehicle.
 //
 // The form is filled from the top down. Every make is listed; the models are those of the
 // make, and the engines those of the make and model. A year narrows all three lists. A list
 // stays disabled until the one above it has a choice, and changing a choice clears the ones
 // below it.
-import type { VehicleOptionsResponse } from '~/types/api'
-import type { Vehicle } from '~/utils/search'
+import { useVehicleOptions } from '~/composables/useVehicleOptions'
+import { emptyVehicle, hasVehicle, sanitizeYear } from '~/utils/vehicle'
+import type { Vehicle } from '~/utils/vehicle'
 
 const vehicle = defineModel<Vehicle>({ required: true })
 
-const options = ref<VehicleOptionsResponse>({ makes: [], models: [], engines: [] })
-const loaded = ref(false)
-const failed = ref(false)
-let latest = 0
-
-// Only a complete year narrows the lists.
-const yearForOptions = computed(() => (/^\d{4}$/.test(vehicle.value.year) ? vehicle.value.year : undefined))
+const { options, loaded, failed } = useVehicleOptions(vehicle)
 
 const noVehicles = computed(() => loaded.value && !options.value.makes.length)
 const chosen = computed(() => hasVehicle(vehicle.value))
 
-async function load() {
-  const mine = ++latest
-  const { make, model } = vehicle.value
-  try {
-    const response = await $fetch<VehicleOptionsResponse>('/api/vehicle/options', {
-      query: { make: make || undefined, model: model || undefined, year: yearForOptions.value },
-    })
-    // The choices changed while waiting: a newer request is on its way.
-    if (mine !== latest) return
-    options.value = response
-    failed.value = false
-    loaded.value = true
-    dropChoicesThatDoNotFit()
-  }
-  catch {
-    if (mine === latest) failed.value = true
-  }
-}
-
-/** A value that is not in its list (a typed URL, or a year that has no such car) is cleared, with all below it. */
-function dropChoicesThatDoNotFit() {
-  const v = { ...vehicle.value }
-  if (v.make && !options.value.makes.includes(v.make)) v.make = ''
-  if (!v.make) v.model = ''
-  if (v.model && !options.value.models.includes(v.model)) v.model = ''
-  if (!v.model) v.engine = ''
-  if (v.engine && !options.value.engines.includes(v.engine)) v.engine = ''
-  if (v.make !== vehicle.value.make || v.model !== vehicle.value.model || v.engine !== vehicle.value.engine) {
-    vehicle.value = v
-  }
-}
-
-onMounted(load)
-watch(() => [vehicle.value.make, vehicle.value.model, yearForOptions.value], load)
-
-// The lists below a changed choice are emptied at once, so the old ones cannot be picked while
-// the new ones load.
-function setMake(make: string) {
-  options.value = { ...options.value, models: [], engines: [] }
-  vehicle.value = { ...vehicle.value, make, model: '', engine: '' }
-}
-
-function setModel(model: string) {
-  options.value = { ...options.value, engines: [] }
-  vehicle.value = { ...vehicle.value, model, engine: '' }
-}
-
-
+// A higher choice clears the ones below it.
+const setMake = (make: string) => { vehicle.value = { ...vehicle.value, make, model: '', engine: '' } }
+const setModel = (model: string) => { vehicle.value = { ...vehicle.value, model, engine: '' } }
 const setEngine = (engine: string) => { vehicle.value = { ...vehicle.value, engine } }
 
 function onYearInput(event: Event) {

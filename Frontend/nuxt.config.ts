@@ -12,6 +12,13 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@nuxt/eslint', 'shadcn-nuxt'],
   css: ['~/assets/css/tailwind.css'],
+  // Our own utils/ and composables/ are imported explicitly, so a dependency is visible in the file
+  // and lint can check the direction of the layers. Vue and Nuxt functions are still automatic.
+  imports: { scan: false },
+  // Components are grouped by feature in folders. The folder is not part of the component name:
+  // components/search/VehicleFields.vue is <VehicleFields>. The shadcn components in ui/ are
+  // registered by the shadcn module below.
+  components: [{ path: '~/components', pathPrefix: false, ignore: ['ui/**'] }],
   vite: {
     plugins: [tailwindcss()],
   },

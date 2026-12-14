@@ -2,6 +2,10 @@
 // Filters built from the facets of the current results: only values that exist, with counts.
 // A chosen value stays in the list even when other filters leave it with no hits, so it can be unchosen.
 import type { Facet } from '~/types/api'
+import { toggled } from '~/utils/filters'
+import { brandTypeLabel } from '~/utils/format'
+import { PRICE_BUCKETS } from '~/utils/search-params'
+import type { SearchParams } from '~/utils/search-params'
 
 const props = defineProps<{ facets: Facet[], params: SearchParams }>()
 const emit = defineEmits<{ update: [patch: Partial<SearchParams>] }>()

@@ -7,7 +7,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="${CONFIG_FILE:-$here/../config/local.env}"
+CONFIG_FILE="${CONFIG_FILE:-$here/../../config/local.env}"
 
 set -a
 # shellcheck disable=SC1090
@@ -23,7 +23,7 @@ if [[ -z "${major:-}" ]] || ! { [[ "$major" -ge 23 ]] || [[ "$major" -eq 22 && "
   exit 1
 fi
 
-cd "$here"
+cd "$here/.."
 [[ -d node_modules ]] || npm ci --no-audit --no-fund
 
 export API_URL="http://localhost:${API_PORT:-8080}"

@@ -29,7 +29,7 @@ and reasoning, not the number of optional features.
 - **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
-- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint and
+- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint, the type check, the unit tests and
   `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
   Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
   workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/` and
@@ -62,6 +62,11 @@ Before you add, move or rename a Java class, read
 [API/docs/code-structure.md](API/docs/code-structure.md). It holds the package rules: layers by role, one name for one meaning (`dto`, `entity`, `exception`,
 `advice`, `config`), and a restructure is a pure move. Update the package table in
 `API/README.md` in the same commit.
+
+Before you add, move or rename a frontend file, read
+[Frontend/docs/code-structure.md](Frontend/docs/code-structure.md). It holds the layers (pages and components,
+composables, API client, plain code), explicit imports, and the composable and test rules. The layer rules are
+enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the same commit.
 
 ## Data rules
 
@@ -114,7 +119,7 @@ Before you add, move or rename a Java class, read
 
 ## Repository layout
 
-- `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `Frontend/` Vue 3 / Nuxt app: `scripts/` (`dev.sh`, `start.sh`, `stop.sh`), Dockerfile, compose file
 - `API/` Spring Boot app: `docs/code-structure.md` (the package rules), `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
@@ -447,3 +452,43 @@ Add one line per notable change or decision, newest last.
   pure reorder, no code change). This replaces the earlier note that import order was left out. Google Java Style was
   considered as a base and not adopted (see the answer in the session: it uses 2-space indent, one sorted import block
   and a 100-column limit, which would reformat every file and conflict with the tabs and the project-first order).
+- 2026-12-15: Frontend restructure branch (`feature/frontend-structure`), step 1 and 2. Added Vitest (`npm test`, in CI)
+  with 24 tests for the URL and formatting code, which closes the "no automated frontend tests" item above. Split
+  `utils/search.ts` into `search-params.ts`, `vehicle.ts`, `format.ts` and `filters.ts` (`SearchParams` now extends
+  `Vehicle`, so there is no circular import). Own code is imported explicitly (`imports.scan: false`); Vue and Nuxt
+  functions and components stay automatic. Checked that the setting works: a missing import is now a type error.
+  Internal imports (`~/`) come before libraries in the frontend, like the project-first order in Java.
+- 2026-12-15: Frontend restructure, step 3. Rule: components do not call the network; composables do; one typed
+  client (`api/client.ts`, `openapi-fetch` on the generated types) knows the URLs. `apiQueryFromParams` is typed with
+  the generated `/search` query type. The vehicle-fitting rule moved from the component into a pure util
+  (`fitVehicleToOptions`) with tests. `useSearch` returns `failure` (status and problem), because Nuxt wraps an error
+  thrown in a data fetch and keeps ours only as `cause`; the end-to-end test of a failed search caught this.
+  Composable tests mock the client and check late answers, failures and the typing pause (mutation-checked: removing
+  the latest-answer guard makes them fail). Added Playwright end-to-end tests (`npm run e2e`, not in CI). They ran
+  24/24 on the old build first, then on the refactored code, so they show the behavior did not change.
+- 2026-12-15: Frontend restructure, step 4. `useSearchUrl()` owns the URL state (`params`, `update`, `newSearch`),
+  and `chipsFor(params)` in `utils/filters.ts` builds the filter chips as `{label, patch}`, with tests. The pages keep
+  layout and wiring only. Added end-to-end tests for the chips, the page reset and the category shortcuts, and ran
+  them on the old build too (27/27 on both).
+- 2026-12-15: Frontend restructure, step 5. Components are grouped by feature (`components/search/`,
+  `components/results/`, `ui/`), with `pathPrefix: false` so names stay `<VehicleFields>`; `ui/` is left to the shadcn
+  module. Fixed the mis-indented template of `SearchTextField`. Checked: Nuxt registers each name once, build and 27
+  end-to-end tests pass. The dev log shows `Failed to resolve import "#app-manifest"` eight times; `main` shows it
+  too, so it is a Nuxt dev message, not ours.
+- 2026-12-15: Frontend restructure, step 6. Moved `dev.sh`, `start.sh` and `stop.sh` into `Frontend/scripts/`, like
+  `API/scripts/` (paths, `run.sh`, `stop.sh` and the READMEs updated). Decision: the Dockerfile, `compose.yaml` and
+  `nginx.conf.template` stay in `Frontend/`, like the API's, so both projects look the same (my first plan moved them
+  to `docker/`). Checked: the scripts pass a syntax check, `stop.sh` and `start.sh` rebuilt a healthy container,
+  all 27 end-to-end tests pass against it, and `dev.sh` starts the dev server and proxies `/api`.
+- 2026-12-15: Frontend restructure, step 7. Replaced the two `v-html` uses in `PartCard` with `HighlightedText` and
+  `utils/highlight.ts` (13 unit tests), and removed the lint suppressions. Reason: the API sends the raw part name,
+  not escaped, when Elasticsearch gives no name highlight (`SearchService`), so `v-html` could run HTML from a part
+  name. An end-to-end test with a hostile name fails on the old build and passes now (28/28). Open for the API:
+  escape that fallback, or send the name and its marks separately.
+- 2026-12-15: Frontend restructure, step 8. Added `Frontend/docs/code-structure.md` (layers, explicit imports,
+  composables, components, tests, style) and ESLint layer rules in `eslint.config.mjs`: no network calls and no
+  `~/api` imports in pages and components; `api/` below composables; composables not importing components; `utils/`
+  without Vue or Nuxt (type imports allowed). Checked by planting a violation for every rule, which failed the lint
+  with its message; the real code lints clean. A first run showed no errors only because the config was invalid
+  (`group` must be an array) and my filter hid the crash: check exit codes, not only filtered output. Not enforced
+  by lint, review only: import order (`~/` before libraries), since no import-order plugin is installed.

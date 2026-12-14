@@ -1,45 +1,26 @@
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
+import { useSearch } from '~/composables/useSearch'
+import { useSearchUrl } from '~/composables/useSearchUrl'
+import type { SearchItem } from '~/types/api'
+import { chipsFor } from '~/utils/filters'
+import { PAGE_SIZE, SORTS } from '~/utils/search-params'
+import { vehicleLabel } from '~/utils/vehicle'
 import { X } from 'lucide-vue-next'
-import type { Problem, SearchItem, SearchResponse } from '~/types/api'
 
-const route = useRoute()
-const router = useRouter()
-
-// The URL is the state: back, refresh and a copied link all work.
-const params = computed(() => paramsFromRoute(route.query))
+const { params, update, newSearch } = useSearchUrl()
 const vehicle = computed(() => vehicleLabel(params.value))
 
-const { data, error, status, refresh } = await useFetch<SearchResponse, FetchError<Problem>>('/api/search', {
-  query: computed(() => apiQueryFromParams(params.value)),
-  key: 'search',
-})
+const { data, failure, status, refresh } = await useSearch(params)
 
 useHead({ title: computed(() => (params.value.q ? `${params.value.q} - Parts search` : 'Parts search')) })
 
 const totalPages = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / PAGE_SIZE)))
 const loading = computed(() => status.value === 'pending')
-const problem = computed(() => error.value?.data)
-const canRetry = computed(() => problem.value?.retryable === true || !error.value?.statusCode)
+const problem = computed(() => failure.value?.problem)
+// A failed connection has no status and can be retried. An answer can be retried when it says so.
+const canRetry = computed(() => problem.value?.retryable === true || !failure.value?.status)
 
-/** Changes some parameters. A new search or filter starts again on page 1. */
-function update(patch: Partial<SearchParams>) {
-  const next = { ...params.value, ...patch }
-  if (!('page' in patch)) next.page = 1
-  return router.push({ path: '/search', query: routeQueryFromParams(next) })
-}
-
-function newSearch(values: Partial<SearchParams>) {
-  // A new search keeps nothing but what the form holds.
-  return router.push({ path: '/search', query: routeQueryFromParams({ ...paramsFromRoute({}), ...values }) })
-}
-
-const chips = computed(() => [
-  ...params.value.category.map(value => ({ label: value, remove: () => update({ category: toggled(params.value.category, value) }) })),
-  ...params.value.brand.map(value => ({ label: value, remove: () => update({ brand: toggled(params.value.brand, value) }) })),
-  ...params.value.brandType.map(value => ({ label: brandTypeLabel(value), remove: () => update({ brandType: toggled(params.value.brandType, value) }) })),
-  ...(params.value.price ? [{ label: PRICE_BUCKETS.find(b => b.key === params.value.price)?.label ?? '', remove: () => update({ price: '' }) }] : []),
-])
+const chips = computed(() => chipsFor(params.value))
 
 const warehousePart = ref<SearchItem | null>(null)
 </script>
@@ -52,7 +33,7 @@ const warehousePart = ref<SearchItem | null>(null)
       </CardContent>
     </Card>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="failure" variant="destructive">
       <AlertTitle>{{ problem?.title ?? 'Search failed' }}</AlertTitle>
       <AlertDescription>
         <p>{{ problem?.detail ?? 'Something went wrong. Try again.' }}</p>
@@ -103,7 +84,7 @@ const warehousePart = ref<SearchItem | null>(null)
                 type="button"
                 class="rounded-full p-0.5 hover:bg-foreground/10"
                 :aria-label="`Remove filter ${chip.label}`"
-                @click="chip.remove()"
+                @click="update(chip.patch)"
               >
                 <X class="size-3" aria-hidden="true" />
               </button>

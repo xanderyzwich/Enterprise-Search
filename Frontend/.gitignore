@@ -7,3 +7,7 @@ dist
 .cache
 *.log
 .env
+
+# Playwright
+test-results/
+playwright-report/

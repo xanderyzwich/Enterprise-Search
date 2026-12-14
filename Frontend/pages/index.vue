@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import type { SearchResponse } from '~/types/api'
+import { useCategoryShortcuts } from '~/composables/useCategoryShortcuts'
+import { useSearchUrl } from '~/composables/useSearchUrl'
 
 useHead({ title: 'Parts search' })
 
-// Category shortcuts come from the facets of an empty search. If the API is down they just do not show.
-const { data } = await useFetch<SearchResponse>('/api/search', { query: { pageSize: 1 }, key: 'home-categories' })
-const categories = computed(() => data.value?.facets.find(f => f.name === 'category')?.values.slice(0, 12) ?? [])
-
-function search(values: Partial<SearchParams>) {
-  return navigateTo({ path: '/search', query: routeQueryFromParams({ ...paramsFromRoute({}), ...values }) })
-}
+const categories = await useCategoryShortcuts()
+const { newSearch } = useSearchUrl()
 </script>
 
 <template>
@@ -25,7 +21,7 @@ function search(values: Partial<SearchParams>) {
 
     <Card>
       <CardContent>
-        <SearchForm @search="search" />
+        <SearchForm @search="newSearch" />
       </CardContent>
     </Card>
 

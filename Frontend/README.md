@@ -20,7 +20,7 @@ A card shows these things:
 The button opens a dialog. The dialog loads the warehouse count when it opens.
 
 - **The URL is the state.** `/search?q=brake+pads&make=Honda&year=2015&brand=Calloway+Parts&sort=price-asc&page=2`.
-  Back, refresh and a copied link all work. The URL rules are in `utils/search.ts`.
+  Back, refresh and a copied link all work. The URL rules are in `utils/search-params.ts`.
 - **Filters** come from the facets of the current results: only values that exist, with
   counts. A chosen value stays in the list so it can be unchosen. Long lists show eight values
   and "Show all". Price ranges are single choice; the other filters allow several values.
@@ -56,6 +56,12 @@ generated file. `types/api.ts` gives the types the short names the pages use (`S
 `SearchResponse` and so on). To change a type, change the Java record and run
 `./sync-api-types.sh` in the repository root. CI fails when the generated file is out of date.
 
+## Code structure
+
+The layers, the import rules, the composable and test rules are in
+[docs/code-structure.md](docs/code-structure.md). The import rules between layers fail the lint,
+so a component cannot call the network and plain code in `utils/` cannot import Vue.
+
 ## How the UI is built
 
 Order of preference: the browser's own elements first, then shadcn-vue, and a custom component
@@ -69,14 +75,19 @@ only when neither fits.
   `Combobox` is the type-ahead list: a native `<datalist>` cannot group lines or match part numbers. They live in `components/ui`. Add one with
   `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
   than 22.12. These files are vendored, so lint skips them.
-- **Our components** are page parts, not a UI kit:
-  - `SearchTextField`: the search text with its label and type-ahead. It makes its own requests.
-  - `VehicleFields`: year, make, model and engine. It makes its own requests.
+- **Our components** are page parts, not a UI kit. They are grouped by feature in folders:
+  `components/search/` (the form and its fields), `components/results/` (the cards, the filters and the
+  warehouse dialog) and `components/ui/` (shadcn). The folder is not part of the name:
+  `components/search/VehicleFields.vue` is `<VehicleFields>` (`pathPrefix: false` in `nuxt.config.ts`).
+  - `SearchTextField`: the search text with its label and type-ahead. It gets its suggestions from
+    `useSuggestions`.
+  - `VehicleFields`: year, make, model and engine. It gets its lists from `useVehicleOptions`.
   - `SearchForm`: holds the two above in a form and emits the values. Either one can be used on its
     own elsewhere, with `v-model`.
   - `PartCard`, `FilterPanel` and `WarehouseDialog`.
-- Highlights from the API are rendered as HTML (`v-html`). This is safe because the API escapes
-  the part text, and the only tags it adds are `<mark>`.
+- Highlights from the API are shown by `HighlightedText`, which builds text nodes and `<mark>`
+  elements. The frontend never uses `v-html`, so text from the API cannot add an element to the page,
+  whatever the API sends. `utils/highlight.ts` reads the `<mark>` tags and decodes the escaped text.
 
 Not built yet: a part detail page, and the alternatives of a part.
 
@@ -84,6 +95,27 @@ The frontend calls only the API in [API](../API/README.md). It never contacts
 Elasticsearch.
 
 ## How the frontend reaches the API
+
+Components do not call the network. Composables do, and one typed client knows the URLs:
+
+| Layer | Folder | Rule |
+|---|---|---|
+| Pages and components | `pages/`, `components/` | Show data and handle clicks. No request code. |
+| Composables | `composables/` | Load data and keep its state: loading, failed, latest answer. |
+| API client | `api/client.ts` | The only place with URLs. Typed from the OpenAPI description. |
+| Plain code | `utils/`, `types/` | Rules with no Vue and no network. Easy to test. |
+
+A call goes down this list, never up. The client is `openapi-fetch` on the generated
+`types/api.generated.ts`. A wrong path, a wrong parameter name or a wrong parameter type is a compile
+error, and it fails when the API changes. An error answer becomes an `ApiError` with the status and the
+problem body (RFC 9457). A failed connection is not wrapped: it has no status.
+
+The composables are `useVehicleOptions`, `useSuggestions` and `useWarehouseCheck`. They use only Vue and
+our own modules, so a unit test runs them with a fake client. `useSearch`, `useCategoryShortcuts` and
+`useSearchUrl` use Nuxt's data fetching or the router and belong to a page. The end-to-end tests cover them.
+
+`useSearchUrl` holds the search parameters. They are read from the URL, and a change pushes a new URL.
+The pages keep only layout and wiring. The rules for the filter chips are in `utils/filters.ts`.
 
 The browser calls only `/api/...`. A proxy removes the `/api` prefix and sends the request
 to the API. For example, `/api/readyz` becomes `/readyz`.
@@ -101,13 +133,13 @@ Start the data stores and the API first. From the repository root:
 ```bash
 ./run.sh --dev
 API/scripts/dev.sh
-Frontend/dev.sh
+Frontend/scripts/dev.sh
 ```
 
 Do not use `./run.sh` without `--dev` at the same time. It starts a frontend container on
 the same port.
 
-`Frontend/dev.sh` does these tasks:
+`Frontend/scripts/dev.sh` does these tasks:
 
 - It reads the config file (`CONFIG_FILE`, default `config/local.env`).
 - It installs the dependencies on the first run.
@@ -119,8 +151,8 @@ Node 20.19 or newer, or Node 22.12 or newer, is necessary.
 ## Run as a container
 
 ```bash
-Frontend/start.sh   # builds the image, starts nginx, waits until healthy
-Frontend/stop.sh
+Frontend/scripts/start.sh   # builds the image, starts nginx, waits until healthy
+Frontend/scripts/stop.sh
 ```
 
 The [Dockerfile](Dockerfile) builds the static app with `nuxt generate` in a Node 22 image.
@@ -133,6 +165,40 @@ It serves the app with `nginx:alpine`.
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 
+## Our own code is imported explicitly
+
+Nuxt can import `utils/` and `composables/` for you. This project turns that off
+(`imports: { scan: false }` in `nuxt.config.ts`). Import our own modules with `~/utils/...`, and
+the file shows what it depends on. Vue and Nuxt functions (`ref`, `computed`, `useRoute`) and
+components are still automatic.
+
+The plain modules are in `utils/`:
+
+| File | Content |
+|---|---|
+| `search-params.ts` | the search parameters, and how they map to the page URL and the API query |
+| `vehicle.ts` | the vehicle type, its label, and the year rules |
+| `format.ts` | how a price or a brand type is shown |
+| `filters.ts` | the rules for the filter lists |
+
+## Tests
+
+```bash
+npm test    # Vitest: unit tests, no browser
+npm run e2e # Playwright: a real browser against the running system
+```
+
+The unit tests are in `tests/`, in folders that match the source (`tests/utils/` for `utils/`,
+`tests/composables/` for `composables/`, `tests/api/` for `api/`). The composable tests replace the API
+client with a fake and check the hard cases: answers that arrive in the wrong order, failures, and the
+pause before a type-ahead request. They run in Node with no browser and no Nuxt, so they take about
+two seconds. CI runs them.
+
+The end-to-end tests are in `tests/e2e/`. They need the whole system: start it with `./run.sh` in the
+repository root, then run `npm run e2e`. They use `E2E_BASE_URL` (default `http://localhost:3000`).
+If Playwright's own browser is not installed, set `E2E_CHROMIUM` to a Chrome or Chromium. CI does not run
+them, because CI does not start the whole system.
+
 ## Lint and type check
 
 ```bash
@@ -144,7 +210,8 @@ npm run typecheck   # TypeScript check of the pages, components and generated AP
 
 Run lint and the type check before you commit frontend changes. CI runs both.
 
-- ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`).
+- ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`). The same file holds the layer
+  rules (`no-restricted-imports` and `no-restricted-syntax`). Each rule has a message that says what to use instead.
 - Stylelint extends `stylelint-config-standard` and `stylelint-config-recommended-vue`
   (`.stylelintrc.json`).
 - The project uses ESLint 9 and Stylelint 17. ESLint 10 and Stylelint 18 need a newer

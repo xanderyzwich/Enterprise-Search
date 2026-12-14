@@ -1,13 +1,12 @@
 // Everything about the search URL and its parameters, kept free of Vue so it is easy to test.
 // The page URL is the single source of truth: /search?q=pads&make=Honda&year=2015&brand=...
 import type { LocationQuery, LocationQueryValue } from 'vue-router'
+import type { SearchQuery } from '~/types/api'
+import { isValidYear } from '~/utils/vehicle'
+import type { Vehicle } from '~/utils/vehicle'
 
-export interface SearchParams {
+export interface SearchParams extends Vehicle {
   q: string
-  make: string
-  model: string
-  year: string
-  engine: string
   category: string[]
   brand: string[]
   brandType: string[]
@@ -41,12 +40,6 @@ const one = (value: QueryValue): string => (Array.isArray(value) ? value[0] : va
 
 const many = (value: QueryValue): string[] =>
   (Array.isArray(value) ? value : [value]).filter((v): v is string => !!v)
-
-/** A model year is four digits, or empty. */
-export const isValidYear = (value: string): boolean => value === '' || /^\d{4}$/.test(value)
-
-/** Keeps digits only, at most four. Used while the shopper types. */
-export const sanitizeYear = (value: string): string => value.replace(/\D/g, '').slice(0, 4)
 
 export function paramsFromRoute(query: LocationQuery): SearchParams {
   const year = one(query.year)
@@ -82,36 +75,21 @@ export function routeQueryFromParams(p: SearchParams): Record<string, string | s
   return query
 }
 
-/** The query string the API understands. */
-export function apiQueryFromParams(p: SearchParams): Record<string, string | number | string[]> {
-  const query: Record<string, string | number | string[]> = {
-    ...routeQueryFromParams({ ...p, price: '' }),
-    pageSize: PAGE_SIZE,
-  }
+/** The query the API understands. Its type is checked against the API description. */
+export function apiQueryFromParams(p: SearchParams): SearchQuery {
+  const query: SearchQuery = { pageSize: PAGE_SIZE }
+  if (p.q) query.q = p.q
+  if (p.make) query.make = p.make
+  if (p.model) query.model = p.model
+  if (p.year) query.year = Number(p.year)
+  if (p.engine) query.engine = p.engine
+  if (p.category.length) query.category = p.category
+  if (p.brand.length) query.brand = p.brand
+  if (p.brandType.length) query.brandType = p.brandType
   const bucket = PRICE_BUCKETS.find(b => b.key === p.price)
-  if (bucket) {
-    if ('minPrice' in bucket) query.minPrice = bucket.minPrice
-    if ('maxPrice' in bucket) query.maxPrice = bucket.maxPrice
-  }
+  if (bucket && 'minPrice' in bucket) query.minPrice = bucket.minPrice
+  if (bucket && 'maxPrice' in bucket) query.maxPrice = bucket.maxPrice
+  if (p.sort !== 'relevance') query.sort = p.sort
+  if (p.page > 1) query.page = p.page
   return query
 }
-
-/** The vehicle part of the search. All empty means no vehicle. */
-export type Vehicle = Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>
-
-export const emptyVehicle = (): Vehicle => ({ make: '', model: '', year: '', engine: '' })
-
-export const hasVehicle = (p: Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>): boolean =>
-  !!(p.make || p.model || p.year || p.engine)
-
-/** For example "2015 Honda Civic 1.8L I4". */
-export const vehicleLabel = (p: Pick<SearchParams, 'make' | 'model' | 'year' | 'engine'>): string =>
-  [p.year, p.make, p.model, p.engine].filter(Boolean).join(' ')
-
-export const formatPrice = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
-
-export const toggled = (list: string[], value: string): string[] =>
-  list.includes(value) ? list.filter(v => v !== value) : [...list, value]
-
-export const brandTypeLabel = (value: string): string => (value === 'OEM' ? 'OEM' : 'Aftermarket')

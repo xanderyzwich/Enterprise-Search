@@ -2,7 +2,7 @@
 // The search form: the search text and the vehicle, held together. Each part is its own
 // component and makes its own requests (suggestions, vehicle lists). This form only collects
 // the values and emits them; the page decides what to do with them.
-import type { Vehicle } from '~/utils/search'
+import type { Vehicle } from '~/utils/vehicle'
 
 type Values = { q: string } & Vehicle
 

@@ -40,7 +40,7 @@ For development with watch against any config file:
 ```bash
 ./run.sh --dev --config config/remote.env     # starts only the stores that are local
 CONFIG_FILE=config/remote.env API/scripts/dev.sh
-CONFIG_FILE=config/remote.env Frontend/dev.sh
+CONFIG_FILE=config/remote.env Frontend/scripts/dev.sh
 ```
 
 ## Changing ports

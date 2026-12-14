@@ -537,4 +537,9 @@ Add one line per notable change or decision, newest last.
   oil" and "full synthetic" now rank the Synthetic Oil category first (before, Oil Filters). "synthetic oil filter"
   still gives filters. The 3 known marks are removed. 361 API tests pass (154 + 207 golden). The boosts are tuned
   on these queries only: change them with the golden queries running.
+- 2026-12-15: Relevance fix 2, departments (branch `feature/search-relevance`). `category_group` got a `text` sub-field
+  (`part_text` analyzers) and `category_group.text` (weight 1) joins the `multi_match`. "suspension" gave 0 results and
+  gives 6,465 now; "lighting" 4,201; "electrical" 3,934. Cost to know: "engine" went from 924 to 6,368 results and
+  "battery" from 1,379 to 1,565 (the whole department); the top results are unchanged. Needs a reindex (mapping change).
+  Two known marks removed; 3 lines added. All API tests pass.
 

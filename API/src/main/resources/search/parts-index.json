@@ -62,7 +62,10 @@
         "fields": { "text": { "type": "text", "analyzer": "part_text", "search_analyzer": "part_text_search" } }
       },
       "category_path": { "type": "keyword" },
-      "category_group": { "type": "keyword" },
+      "category_group": {
+        "type": "keyword",
+        "fields": { "text": { "type": "text", "analyzer": "part_text", "search_analyzer": "part_text_search" } }
+      },
       "attributes": { "type": "flattened" },
       "attributes_text": { "type": "text", "analyzer": "part_text" },
       "price": { "type": "scaled_float", "scaling_factor": 100 },

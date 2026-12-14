@@ -129,7 +129,7 @@ public class PartSearcher {
 		Query partNumberStart = Query.of(x -> x.match(m -> m.field("sku_code.prefix").query(text).operator(Operator.And).boost(4f)));
 		Query words = Query.of(x -> x.multiMatch(m -> m
 				.query(text)
-				.fields("name^3", "brand.text^2", "category.text^2", "description", "attributes_text")
+				.fields("name^3", "brand.text^2", "category.text^2", "category_group.text", "description", "attributes_text")
 				.minimumShouldMatch("2<75%")));
 		// Rewards only: a part whose category or name holds the whole phrase comes first. Without it,
 		// "synthetic oil" ranks Oil Filters ("Synthetic Oil Filter") above the Synthetic Oil category.

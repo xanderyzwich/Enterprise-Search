@@ -276,6 +276,8 @@ builds its TypeScript types from that file. The running API also serves it at `/
 - A part whose category holds the whole typed phrase gets a bonus, and a part whose name holds
   it gets a smaller one. "synthetic oil" then ranks the Synthetic Oil category above the Oil Filters
   ("Synthetic Oil Filter"), which name both words in a short name.
+- The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
+  that department. A name in a part name still ranks higher.
 - Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
   shopper may use for a part, so a counter rep can type what the customer said. An old name
   (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,

@@ -63,14 +63,19 @@ brake pads honda civic 2015		category: Brake Pads
 # Nothing to find
 qzxvbnm		total: 0-0
 
+# A department name finds the parts below it
+electrical		category: Alternators;Starters;Ignition Switches;Relays;Fuses;Wiring Harnesses
+exhaust		category: Mufflers;Catalytic Converters;Exhaust Pipes;Exhaust Gaskets;Exhaust Manifolds;Flex Pipes;Exhaust Hangers
+cooling		category: Radiators;Water Pumps;Thermostats;Radiator Hoses;Coolant and Antifreeze;Cooling Fans;Radiator Caps;Overflow Tanks
+
 # Known failures. Each one is a relevance problem to fix (see BACKLOG.md).
 synthetic oil		category: Synthetic Oil;Motor Oil
 synthetic motor oil		category: Synthetic Oil;Motor Oil
 full synthetic		category: Synthetic Oil;Motor Oil
 spark plug set		category: Spark Plugs	no part says set, so one extra word gives no result
 engine oil filter		category: Oil Filters	no filter says engine, so one extra word gives no result
-suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings	a department name is not searched
-lighting		category: Headlight Bulbs;Headlight Assemblies;Tail Lights;Fog Lights;Turn Signal Bulbs;Interior Bulbs	a department name is not searched
+suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings
+lighting		category: Headlight Bulbs;Headlight Assemblies;Tail Lights;Fog Lights;Turn Signal Bulbs;Interior Bulbs
 
 # Old, slang and short names (every alias rule in search/synonyms.txt)
 windshield		category: Wiper Blades;Wiper Arms;Wiper Motors;Washer Pumps;Washer Fluid

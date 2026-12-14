@@ -126,6 +126,7 @@ enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the sam
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
   analyzers, synonyms) lives in `API/src/main/resources/search/`, because the API builds it
 - `docs/` data rules (`data-rules.md`)
+- `BACKLOG.md` upcoming work (move an item to "Done" with the pull request that did it)
 - `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
   lists every variable and explains remote stores
 - `run.sh`, `stop.sh`, `compose.yaml` at the root
@@ -602,6 +603,9 @@ Add one line per notable change or decision, newest last.
   (Search, Architecture, Quality, Left out on purpose) with the cost of each. The hybrid and vector search bullet
   is the text the user approved, plus the user's reason: an unpaid proof of concept with limited time and money (the
   free route is about a week of work; Elasticsearch's built-in models and RRF retriever need a paid license or a
-  trial, per Elastic's docs and forum, to be re-checked before relying on it). "Known limits" in the README repeats three open items of the local BACKLOG.md,
-  which is not committed, so the README does not link to it. Also fixed here: the Frontend UI row said highlights use
+  trial, per Elastic's docs and forum, to be re-checked before relying on it). "Known limits" in the README repeats three open items of `BACKLOG.md`, and
+  the README links to it. Also fixed here: the Frontend UI row said highlights use
   `v-html` (PR #10 replaced it).
+- 2026-12-16: BACKLOG.md is in the repository now (branch `docs/readme-examples-decisions`). It was a local file; it is rewritten for
+  readers: finished items moved to "Done" with their PR numbers, the answered README plan removed, the 400-errors item
+  narrowed to "more than 20 filter values", and an interview item and a hybrid-search idea added.

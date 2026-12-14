@@ -160,7 +160,7 @@ the synthetic data are in [docs/data-rules.md](docs/data-rules.md).
 - **No cart, checkout or cloud deployment.** The exercise puts the first two out of scope and the third is
   optional. The configuration already supports remote data stores.
 - **Known limits.** Misspellings need fuzzy matching. A one-word search such as "brake" does not choose
-  between categories, because no popularity data exists. A relaxed search is not marked in the response.
+  between categories, because no popularity data exists. A relaxed search is not marked in the response. These and the next work are in [BACKLOG.md](BACKLOG.md).
 
 ## Git hooks
 
@@ -189,4 +189,5 @@ The workflow has no path filter, so the checks report on every pull request.
 | [config](config) | Configuration files for all components |
 | `run.sh`, `stop.sh` | Start and stop the system |
 | `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
+| [BACKLOG.md](BACKLOG.md) | Upcoming work |
 | [.githooks](.githooks) | The pre-commit hook |

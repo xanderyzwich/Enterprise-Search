@@ -188,7 +188,7 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 The response has `total`, `page`, `pageSize`, `items` and `facets` (`category`, `brand`,
 `brand_type`, `price`). Each item has the part number, name, brand, brand type, category,
 price, `onHand`, `inStock`, `highlightedName` (matches in `<mark>` tags), a description
-`snippet`, `interchangeGroupId` and `universal` (the part fits any vehicle). Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
+`snippet`, `interchangeGroupId` and `universal` (the part fits any vehicle). The response also has `relaxation` when a looser search ran (see Ranking). Highlights are HTML-escaped; the only tags are `<mark>`. Price and stock come from Postgres, not from the index.
 
 A facet counts its values without its own filter, so choosing one brand still shows the
 other brands.
@@ -257,7 +257,7 @@ builds its TypeScript types from that file. The running API also serves it at `/
 - `OpenApiSpecTests` fails when `openapi.json` is stale. It needs no database or Elasticsearch,
   and takes a few seconds. `scripts/generate-openapi.sh` rewrites the file.
 - Every response field is **required**, except the fields listed in `OpenApiConfig.OPTIONAL_FIELDS`
-  (`snippet`, `debug` and the error fields). Add a field there when the API may leave it out.
+  (`snippet`, `debug`, `relaxation` and the error fields). Add a field there when the API may leave it out.
 - Give a text field with fixed values `@Schema(allowableValues = {...})`. The frontend then gets a
   union type such as `"OEM" | "AFTERMARKET"`.
 - Declare every response of an endpoint with `@ApiResponse`, including `200`. springdoc adds no
@@ -285,10 +285,13 @@ builds its TypeScript types from that file. The running API also serves it at `/
 - The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
   that department. A name in a part name still ranks higher.
 - When a search of two or more words finds nothing, it runs once more with one word allowed to miss.
-  "spark plug set" finds the spark plugs, though no part says "set". The caller is not told. A search
-  with a misspelled word ("brake pds") finds the parts of the other word.
+  A search with a misspelled word ("brake pds") finds the parts of the other word. (With three words or more,
+  75% of the words must match already, so "spark plug set" needs no retry.)
   With three words or more and still nothing ("oil pan gasket": "oil" and "pan" are in no part), the last
   word is searched alone, because the last word is the product.
+- The response says when a retry gave the results: the optional `relaxation` field has a `kind`
+  (`ONE_WORD_MAY_MISS` or `PRODUCT_WORD_ONLY`) and the `searchedText` (for the second kind, the last word). It is
+  absent when the search ran as typed, and when even the retries found nothing. The page shows a quiet line.
 - Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
   shopper may use for a part, so a counter rep can type what the customer said. An old name
   (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,

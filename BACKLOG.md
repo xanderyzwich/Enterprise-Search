@@ -10,10 +10,6 @@ docs (see [AGENTS.md](AGENTS.md)).
 
 - [ ] **Misspellings** ("brake pds", "alternater"). The alias file does not cover them. Needs fuzzy
   matching, with care for part numbers (fuzzy matching must not touch them).
-- [ ] **A relaxed search is not marked.** When a search finds nothing, it runs again with one word allowed to miss
-  ("brake pds" finds all brake parts). With three words or more it then searches the last word alone
-  ("xxyy zzqq blade" shows blades). The response could say so, and the page could show "No exact match". This
-  changes the API contract, so it needs a design check first.
 - [ ] **Ties between categories.** "mount" ranks Phone Mounts before Engine Mounts, and "brake" returns Brake Hoses.
   Equal scores sort by price. A popularity signal (sales, stock) or a category order for an auto parts counter
   would decide it. The seed has no such data, and the order is a product decision.
@@ -61,6 +57,7 @@ docs (see [AGENTS.md](AGENTS.md)).
 
 ## Done
 
+- A relaxed search is marked: the optional `relaxation` field of the search response and a quiet line above the results (branch `feature/relaxed-search-notice`).
 - README: sample queries, how relevance is checked, and the key technical decisions in four groups (branch
   `docs/readme-examples-decisions`).
 - Retry the Maven download in the API checks, and cache it (PR #15).

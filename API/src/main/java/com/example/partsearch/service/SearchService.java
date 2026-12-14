@@ -88,7 +88,10 @@ public class SearchService {
 				totalNanos / 1_000_000);
 
 		SearchPage.Debug details = debug ? new SearchPage.Debug(result.requestJson(), result.tookMillis()) : null;
-		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details);
+		SearchPage.Relaxation relaxation = result.relaxation() == null ? null
+				: new SearchPage.Relaxation(SearchPage.Relaxation.Kind.valueOf(result.relaxation().kind().name()),
+						result.relaxation().searchedText());
+		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details, relaxation);
 	}
 
 	private PartSearchQuery toQuery(SearchCriteria c) {

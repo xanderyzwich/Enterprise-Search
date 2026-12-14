@@ -7,6 +7,8 @@
 #   codes: PREFIX   every part number starts with this
 #   total: MIN-MAX  the number of results is in this range
 #   names: a;b      at least 90% of the names hold every one of these words
+#   relaxed: one   the search found nothing as typed, so one word was allowed to miss
+#   relaxed: product  the same, and then only the last word was searched. A line with neither must run as typed.
 # Several expectations may be joined with |, for example: category: Brake Pads | names: ceramic
 # A line with a "known" note must fail. When it passes, the test fails: remove the note.
 
@@ -70,8 +72,8 @@ aldercrest brake pads		category: Brake Pads | names: aldercrest
 # Names of two or three words, as the catalog calls the parts
 radiator cap		category: Radiator Caps
 radiator hose		category: Radiator Hoses
-oil pan gasket		category: Gaskets and Seals
-valve cover gasket		category: Gaskets and Seals
+oil pan gasket		category: Gaskets and Seals | relaxed: product
+valve cover gasket		category: Gaskets and Seals | relaxed: product
 brake pad hardware		category: Brake Hardware Kits
 brake hardware kit		category: Brake Hardware Kits
 tire gauge		category: Tire Gauges
@@ -319,3 +321,5 @@ tow rope		category: Tow Straps
 recovery strap		category: Tow Straps
 deodorizer		category: Air Fresheners
 air freshener		category: Air Fresheners
+brake pds		names: brake | relaxed: one
+xxyy zzqq blade		names: blade | relaxed: product

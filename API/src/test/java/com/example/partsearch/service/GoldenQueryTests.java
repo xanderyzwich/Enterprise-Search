@@ -109,6 +109,10 @@ class GoldenQueryTests {
 
 	/** What is wrong with the page, or null when it is as expected. Several expectations may be joined with |. */
 	private static String problem(String expect, SearchPage page) {
+		// A search runs as typed unless the line says "relaxed: one" or "relaxed: product".
+		if (!expect.contains("relaxed:") && page.relaxation() != null) {
+			return "the search was relaxed (" + page.relaxation().kind() + ") and the line has no relaxed: expectation";
+		}
 		for (String one : expect.split("\\|")) {
 			String problem = oneProblem(one.strip(), page);
 			if (problem != null) {
@@ -135,6 +139,16 @@ class GoldenQueryTests {
 				long right = top.stream().filter(i -> words.stream().allMatch(w -> i.name().toLowerCase().contains(w))).count();
 				return top.isEmpty() || right < Math.ceil(top.size() * SHARE)
 						? right + " of the top " + top.size() + " names do not hold every one of " + words : null;
+			}
+			case "relaxed" -> {
+				SearchPage.Relaxation.Kind wanted = switch (value) {
+					case "one" -> SearchPage.Relaxation.Kind.ONE_WORD_MAY_MISS;
+					case "product" -> SearchPage.Relaxation.Kind.PRODUCT_WORD_ONLY;
+					default -> null;
+				};
+				SearchPage.Relaxation actual = page.relaxation();
+				return (actual == null ? null : actual.kind()) == wanted ? null
+						: "the relaxation is " + (actual == null ? "none" : actual.kind()) + ", not " + value;
 			}
 			case "first" -> {
 				return !top.isEmpty() && top.get(0).skuCode().equalsIgnoreCase(value) ? null

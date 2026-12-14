@@ -119,6 +119,21 @@
         },
         "type" : "object"
       },
+      "Relaxation" : {
+        "properties" : {
+          "kind" : {
+            "description" : "ONE_WORD_MAY_MISS: a part may lack one of the words. PRODUCT_WORD_ONLY: only the last word was searched.",
+            "enum" : [ "ONE_WORD_MAY_MISS", "PRODUCT_WORD_ONLY" ],
+            "type" : "string"
+          },
+          "searchedText" : {
+            "description" : "The text that was searched. For PRODUCT_WORD_ONLY it is the last word.",
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "searchedText" ],
+        "type" : "object"
+      },
       "SearchResponse" : {
         "properties" : {
           "debug" : {
@@ -144,6 +159,10 @@
           "pageSize" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "relaxation" : {
+            "$ref" : "#/components/schemas/Relaxation",
+            "description" : "Only when no part matched the text as typed and a looser search ran. Absent when the search ran as typed, and when nothing was found."
           },
           "total" : {
             "format" : "int64",

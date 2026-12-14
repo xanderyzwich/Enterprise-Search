@@ -108,7 +108,8 @@ class OpenApiSpecTests {
 		assertThat(schemas.at("/Item/required").toString()).contains("skuCode", "price", "universal")
 				.doesNotContain("snippet");
 		assertThat(schemas.at("/SearchResponse/required").toString()).contains("items", "facets")
-				.doesNotContain("debug");
+				.doesNotContain("debug", "relaxation");
+		assertThat(schemas.at("/Relaxation/required").toString()).contains("kind", "searchedText");
 	}
 
 	/** Sorts object keys, so the file does not depend on the order the library used. */

@@ -10,7 +10,17 @@ public record SearchPage(
 		int pageSize,
 		List<Item> items,
 		List<Facet> facets,
-		Debug debug) {
+		Debug debug,
+		Relaxation relaxation) {
+
+	/** The search found nothing as typed, so a looser one ran. */
+	public record Relaxation(Kind kind, String searchedText) {
+
+		public enum Kind {
+			ONE_WORD_MAY_MISS,
+			PRODUCT_WORD_ONLY
+		}
+	}
 
 	/**
 	 * @param universal the part fits any vehicle

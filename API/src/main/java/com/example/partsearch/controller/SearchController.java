@@ -71,7 +71,9 @@ class SearchController {
 				f.values().stream().map(v -> new SearchResponse.FacetValue(v.value(), v.count())).toList())).toList();
 		SearchResponse.Debug debug = page.debug() == null ? null
 				: new SearchResponse.Debug(page.debug().elasticsearchRequest(), page.debug().elasticsearchMillis());
-		return new SearchResponse(page.total(), page.page(), page.pageSize(), items, facets, debug);
+		SearchResponse.Relaxation relaxation = page.relaxation() == null ? null
+				: new SearchResponse.Relaxation(page.relaxation().kind().name(), page.relaxation().searchedText());
+		return new SearchResponse(page.total(), page.page(), page.pageSize(), items, facets, debug, relaxation);
 	}
 
 }

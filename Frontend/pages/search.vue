@@ -102,6 +102,8 @@ const warehousePart = ref<SearchItem | null>(null)
           </li>
         </ul>
 
+        <RelaxedNotice v-if="data?.relaxation" :relaxation="data.relaxation" :typed="params.q" />
+
         <!-- One container for whatever the results area shows (loading, none found, or the cards).
              Tests look for it by data-testid. -->
         <div data-testid="search-results" :aria-busy="loading">

@@ -62,17 +62,21 @@ public class PartSearcher {
 	public PartSearchResult search(PartSearchQuery query) {
 		SearchRequest request = build(query, false);
 		SearchResponse<Void> response = run(request);
+		// Only a looser search that found something is reported. When nothing is found there is nothing to explain.
+		PartSearchResult.Relaxation relaxation = null;
 		if (total(response) == 0 && hasText(query.text()) && query.text().strip().contains(" ")) {
-			// Nothing has every word. Try once more with one word allowed to miss: "spark plug set"
-			// finds the spark plugs, though no part says "set".
+			// Nothing has every word. Try once more with one word allowed to miss: "brake pds"
+			// finds the brake parts, though no part says "pds".
 			request = build(query, true);
 			response = run(request);
+			relaxation = new PartSearchResult.Relaxation(PartSearchResult.Relaxation.Kind.ONE_WORD_MAY_MISS, query.text().strip());
 			String[] words = query.text().strip().split("\\s+");
 			if (total(response) == 0 && words.length >= 3) {
 				// Still nothing: two words are in no part ("oil pan gasket"). The last word is the product
 				// and the words before it describe it, so look for the product alone.
 				request = build(query.withText(words[words.length - 1]), false);
 				response = run(request);
+				relaxation = new PartSearchResult.Relaxation(PartSearchResult.Relaxation.Kind.PRODUCT_WORD_ONLY, words[words.length - 1]);
 			}
 		}
 		List<PartSearchResult.Hit> hits = new ArrayList<>();
@@ -80,7 +84,8 @@ public class PartSearcher {
 			hits.add(new PartSearchResult.Hit(Long.parseLong(hit.id()), hit.score() == null ? 0 : hit.score(),
 					first(hit.highlight().get("name")), first(hit.highlight().get("description"))));
 		}
-		return new PartSearchResult(total(response) == 0 ? hits.size() : total(response), hits, facets(response), response.took(), json(request));
+		return new PartSearchResult(total(response) == 0 ? hits.size() : total(response), hits, facets(response), response.took(), json(request),
+				total(response) == 0 ? null : relaxation);
 	}
 
 	private static long total(SearchResponse<Void> response) {

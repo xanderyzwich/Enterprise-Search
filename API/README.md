@@ -134,7 +134,7 @@ Packages are layers. Each layer has its own types, and the service maps between 
 | `controller.dto` | The JSON the controllers return (and what OpenAPI describes) | `SearchResponse`, `WarehouseCheckResponse`, `SuggestionsResponse`, `ProblemResponse` |
 | `config` | Application-wide setup | `OpenApiConfig` |
 | `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
-| `postgres` | Reads Postgres (JPA, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository` |
+| `postgres.repository` | Reads Postgres (Spring Data, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository` |
 | `postgres.entity` | The rows, as JPA entities | `SkuEntity`, `BrandEntity`, `CategoryEntity`, `InventoryEntity`, `VehicleEntity` |
 | `elasticsearch.index` | Builds and manages the index: settings, mapping, alias | `PartIndex`, `IndexDefinition` |
 | `elasticsearch.index.entity` | What is stored in an index | `PartDocument` |

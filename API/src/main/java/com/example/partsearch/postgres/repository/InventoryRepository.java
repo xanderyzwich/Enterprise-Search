@@ -1,4 +1,4 @@
-package com.example.partsearch.postgres;
+package com.example.partsearch.postgres.repository;
 
 import com.example.partsearch.postgres.entity.InventoryEntity;
 

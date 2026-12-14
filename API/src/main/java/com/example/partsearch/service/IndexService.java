@@ -9,9 +9,9 @@ import java.util.stream.Collectors;
 
 import com.example.partsearch.elasticsearch.index.PartIndex;
 import com.example.partsearch.elasticsearch.index.entity.PartDocument;
-import com.example.partsearch.postgres.SkuRepository;
 import com.example.partsearch.postgres.entity.SkuEntity;
 import com.example.partsearch.postgres.entity.VehicleEntity;
+import com.example.partsearch.postgres.repository.SkuRepository;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;

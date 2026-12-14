@@ -1,4 +1,4 @@
-package com.example.partsearch.postgres;
+package com.example.partsearch.postgres.repository;
 
 import java.util.Collection;
 import java.util.List;

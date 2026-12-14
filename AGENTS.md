@@ -114,7 +114,7 @@ Before you add, move or rename a Java class, read
 
 ## Repository layout
 
-- `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `Frontend/` Vue 3 / Nuxt app: `scripts/` (`dev.sh`, `start.sh`, `stop.sh`), Dockerfile, compose file
 - `API/` Spring Boot app: `docs/code-structure.md` (the package rules), `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
@@ -470,3 +470,8 @@ Add one line per notable change or decision, newest last.
   module. Fixed the mis-indented template of `SearchTextField`. Checked: Nuxt registers each name once, build and 27
   end-to-end tests pass. The dev log shows `Failed to resolve import "#app-manifest"` eight times; `main` shows it
   too, so it is a Nuxt dev message, not ours.
+- 2026-12-15: Frontend restructure, step 6. Moved `dev.sh`, `start.sh` and `stop.sh` into `Frontend/scripts/`, like
+  `API/scripts/` (paths, `run.sh`, `stop.sh` and the READMEs updated). Decision: the Dockerfile, `compose.yaml` and
+  `nginx.conf.template` stay in `Frontend/`, like the API's, so both projects look the same (my first plan moved them
+  to `docker/`). Checked: the scripts pass a syntax check, `stop.sh` and `start.sh` rebuilt a healthy container,
+  all 27 end-to-end tests pass against it, and `dev.sh` starts the dev server and proxies `/api`.

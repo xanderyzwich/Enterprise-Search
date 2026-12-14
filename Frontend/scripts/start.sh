@@ -9,7 +9,7 @@ set -euo pipefail
 export COMPOSE_IGNORE_ORPHANS=true
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="${CONFIG_FILE:-$here/../config/local.env}"
+CONFIG_FILE="${CONFIG_FILE:-$here/../../config/local.env}"
 
 set -a
 # shellcheck disable=SC1090
@@ -18,4 +18,4 @@ set +a
 
 echo "Frontend: starting container on port ${FRONTEND_PORT:-3000} (API at http://api:8080)"
 docker compose --project-name enterprise-search --env-file "$CONFIG_FILE" \
-  -f "$here/compose.yaml" up -d --build --wait frontend
+  -f "$here/../compose.yaml" up -d --build --wait frontend

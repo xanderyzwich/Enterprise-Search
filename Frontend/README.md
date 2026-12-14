@@ -126,13 +126,13 @@ Start the data stores and the API first. From the repository root:
 ```bash
 ./run.sh --dev
 API/scripts/dev.sh
-Frontend/dev.sh
+Frontend/scripts/dev.sh
 ```
 
 Do not use `./run.sh` without `--dev` at the same time. It starts a frontend container on
 the same port.
 
-`Frontend/dev.sh` does these tasks:
+`Frontend/scripts/dev.sh` does these tasks:
 
 - It reads the config file (`CONFIG_FILE`, default `config/local.env`).
 - It installs the dependencies on the first run.
@@ -144,8 +144,8 @@ Node 20.19 or newer, or Node 22.12 or newer, is necessary.
 ## Run as a container
 
 ```bash
-Frontend/start.sh   # builds the image, starts nginx, waits until healthy
-Frontend/stop.sh
+Frontend/scripts/start.sh   # builds the image, starts nginx, waits until healthy
+Frontend/scripts/stop.sh
 ```
 
 The [Dockerfile](Dockerfile) builds the static app with `nuxt generate` in a Node 22 image.

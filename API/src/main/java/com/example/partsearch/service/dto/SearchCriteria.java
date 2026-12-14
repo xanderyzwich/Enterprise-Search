@@ -27,10 +27,14 @@ public record SearchCriteria(
 
 	public static final int MAX_PAGE_SIZE = 100;
 
-	/** Longest search text, and most values for one filter. Real queries are far below both. */
+	/** Longest search text. Real queries are far below it. */
 	public static final int MAX_TEXT_LENGTH = 200;
 
-	public static final int MAX_FILTER_VALUES = 20;
+	/**
+	 * Most values for one filter. It equals the number of values a facet can list ({@code PartSearcher.FACET_SIZE}),
+	 * so a shopper can never tick more boxes than the API accepts. A test checks the two numbers together.
+	 */
+	public static final int MAX_FILTER_VALUES = 50;
 
 	/** Elasticsearch does not page past this many results by default. */
 	static final int MAX_WINDOW = 10_000;

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { useSuggestions } from '~/composables/useSuggestions'
 import { api } from '~/api/client'
-import { deferred, failure, ok } from '../helpers/api'
+import { deferred, failure, ok, suggestionList } from '../helpers/api'
 
 vi.mock('~/api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/api/client')>()
@@ -10,7 +10,7 @@ vi.mock('~/api/client', async (importOriginal) => {
 })
 const get = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>
 
-const answer = (...texts: string[]) => ok({ suggestions: texts.map(text => ({ type: 'CATEGORY', text })) })
+const answer = (...texts: string[]) => ok(suggestionList(...texts))
 const pause = (ms = 100) => vi.advanceTimersByTimeAsync(ms)
 
 describe('useSuggestions', () => {

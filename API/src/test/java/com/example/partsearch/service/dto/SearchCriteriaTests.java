@@ -3,6 +3,8 @@ package com.example.partsearch.service.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.example.partsearch.elasticsearch.search.PartSearcher;
+
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,7 +76,17 @@ class SearchCriteriaTests {
 		List<String> many = java.util.stream.IntStream.rangeClosed(1, SearchCriteria.MAX_FILTER_VALUES + 1)
 				.mapToObj(i -> "brand " + i).toList();
 		assertThatThrownBy(() -> new SearchCriteria(null, null, null, many, null, null, null, null, 1, 24))
-				.hasMessageContaining("at most 20 values");
+				.hasMessageContaining("at most " + SearchCriteria.MAX_FILTER_VALUES + " values");
+	}
+
+	@Test
+	void aFilterAcceptsEveryValueThatAFacetCanOffer() {
+		// The page offers at most FACET_SIZE checkboxes in one list. If the cap were lower, ticking them
+		// all would give a 400 error.
+		assertThat(SearchCriteria.MAX_FILTER_VALUES).isGreaterThanOrEqualTo(PartSearcher.FACET_SIZE);
+		List<String> all = java.util.stream.IntStream.rangeClosed(1, PartSearcher.FACET_SIZE)
+				.mapToObj(i -> "brand " + i).toList();
+		assertThat(new SearchCriteria(null, null, null, all, null, null, null, null, 1, 24)).isNotNull();
 	}
 
 	@Test

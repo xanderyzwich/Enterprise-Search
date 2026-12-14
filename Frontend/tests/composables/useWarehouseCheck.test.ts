@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useWarehouseCheck } from '~/composables/useWarehouseCheck'
 import { api } from '~/api/client'
-import { deferred, failure, ok } from '../helpers/api'
+import { deferred, failure, ok, stockOf } from '../helpers/api'
 
 vi.mock('~/api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/api/client')>()
@@ -9,7 +9,7 @@ vi.mock('~/api/client', async (importOriginal) => {
 })
 const get = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>
 
-const stock = (skuCode: string, warehouse: number) => ok({ skuCode, name: 'Part', warehouse })
+const stock = (skuCode: string, warehouse: number) => ok(stockOf(skuCode, warehouse))
 
 describe('useWarehouseCheck', () => {
   beforeEach(() => get.mockReset())

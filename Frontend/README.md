@@ -194,10 +194,18 @@ client with a fake and check the hard cases: answers that arrive in the wrong or
 pause before a type-ahead request. They run in Node with no browser and no Nuxt, so they take about
 two seconds. CI runs them.
 
+A composable that uses a Nuxt function (`useRoute`, `useRouter`, `useAsyncData`) gets a stand-in from its test
+with `vi.stubGlobal` (see `useSearchUrl.test.ts` and `useSearch.test.ts`).
+
+Build every fake API answer with the typed builders in `tests/helpers/api.ts` (`searchResponse`, `vehicleLists`,
+`suggestionList`, `stockOf`, and `failure` with a `Problem`). They take the generated API types, so when the
+contract changes the tests stop compiling until the fakes follow. `npm run typecheck` covers the test files.
+
 The end-to-end tests are in `tests/e2e/`. They need the whole system: start it with `./run.sh` in the
 repository root, then run `npm run e2e`. They use `E2E_BASE_URL` (default `http://localhost:3000`).
 If Playwright's own browser is not installed, set `E2E_CHROMIUM` to a Chrome or Chromium. CI does not run
-them, because CI does not start the whole system.
+them, because CI does not start the whole system. `./test-all.sh` in the repository root starts the system, finds
+a Chromium on the machine and runs them.
 
 ## Lint and type check
 

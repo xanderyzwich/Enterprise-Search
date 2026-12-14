@@ -179,7 +179,7 @@ serves the paths below. Nouns are singular for one item, and the identifier come
 |---|---|
 | `q` | Words, a part number, or the start of a part number (at most 200 characters) |
 | `make`, `model`, `year`, `engine` | The vehicle. A part must fit it, or be universal. Give any of them |
-| `category`, `brand`, `brandType` | Filters. Repeat a parameter to allow several values (OR, at most 20). `brandType` is `OEM` or `AFTERMARKET` |
+| `category`, `brand`, `brandType` | Filters. Repeat a parameter to allow several values (OR, at most 50: the most values a facet lists). `brandType` is `OEM` or `AFTERMARKET` |
 | `minPrice`, `maxPrice` | Price range |
 | `sort` | `relevance` (default), `price-asc` or `price-desc` |
 | `page`, `pageSize` | Page 1 is the first. `pageSize` is 1 to 100 (default 24). Results after position 10,000 cannot be paged |

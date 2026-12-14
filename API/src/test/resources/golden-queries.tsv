@@ -64,9 +64,9 @@ brake pads honda civic 2015		category: Brake Pads
 qzxvbnm		total: 0-0
 
 # Known failures. Each one is a relevance problem to fix (see BACKLOG.md).
-synthetic oil		category: Synthetic Oil;Motor Oil	the filters name both words and rank first
-synthetic motor oil		category: Synthetic Oil;Motor Oil	the filters name both words and rank first
-full synthetic		category: Synthetic Oil;Motor Oil	the filters name the word and rank first
+synthetic oil		category: Synthetic Oil;Motor Oil
+synthetic motor oil		category: Synthetic Oil;Motor Oil
+full synthetic		category: Synthetic Oil;Motor Oil
 spark plug set		category: Spark Plugs	no part says set, so one extra word gives no result
 engine oil filter		category: Oil Filters	no filter says engine, so one extra word gives no result
 suspension		category: Shocks and Struts;Control Arms;Ball Joints;Tie Rod Ends;Sway Bar Links;Coil Springs;Wheel Bearings;Bushings	a department name is not searched

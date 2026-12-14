@@ -531,4 +531,10 @@ Add one line per notable change or decision, newest last.
   known must fail, so a fix cannot go unnoticed. Seven known failures: the synthetic oil group (3), one extra word that
   no part has ("spark plug set", "engine oil filter"), and department names that are not searched ("suspension",
   "lighting"). Run needs JDK 21 (`~/.jdks/...`); the default `java` here is 8.
+- 2026-12-15: Relevance fix 1, phrase bonus (branch `feature/search-relevance`). `PartSearcher.textQuery` adds two
+  should clauses: `match_phrase` on `category.text` (boost 8) and on `name` (boost 3). The category bonus is larger
+  because "Synthetic Oil Filter" holds the phrase "synthetic oil" in its name too. "synthetic oil", "synthetic motor
+  oil" and "full synthetic" now rank the Synthetic Oil category first (before, Oil Filters). "synthetic oil filter"
+  still gives filters. The 3 known marks are removed. 361 API tests pass (154 + 207 golden). The boosts are tuned
+  on these queries only: change them with the golden queries running.
 

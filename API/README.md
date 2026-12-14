@@ -273,6 +273,9 @@ builds its TypeScript types from that file. The running API also serves it at `/
   and description matches.
 - One or two words must all match. With more words, 75% must match. A synonym group such
   as "brake pad, brake pads" counts as one word, so "ceramic brake pads" needs both clauses.
+- A part whose category holds the whole typed phrase gets a bonus, and a part whose name holds
+  it gets a smaller one. "synthetic oil" then ranks the Synthetic Oil category above the Oil Filters
+  ("Synthetic Oil Filter"), which name both words in a short name.
 - Aliases: [`search/synonyms.txt`](src/main/resources/search/synonyms.txt) holds the names a
   shopper may use for a part, so a counter rep can type what the customer said. An old name
   (`generator`, `cam belt`, `sealed beam`), slang (`blinker`), a UK spelling (`windscreen`,

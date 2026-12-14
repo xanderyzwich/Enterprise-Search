@@ -1,4 +1,4 @@
-package com.example.partsearch.controller;
+package com.example.partsearch.controller.advice;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

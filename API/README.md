@@ -130,7 +130,9 @@ Packages are layers. Each layer has its own types, and the service maps between 
 | Package | Job | Types |
 |---|---|---|
 | `controller` | HTTP only: parse the request, call a service, return a response | `SearchController` and the other controllers |
+| `controller.advice` | One error shape for the API (RFC 9457 problem details) | `ApiExceptionHandler` |
 | `controller.dto` | The JSON the controllers return (and what OpenAPI describes) | `SearchResponse`, `WarehouseCheckResponse`, `SuggestionsResponse`, `ProblemResponse` |
+| `config` | Application-wide setup | `OpenApiConfig` |
 | `service` | Business logic | `Part`, `SearchCriteria`, `SearchPage` |
 | `postgres` | Reads Postgres (JPA, read only) | `SkuEntity` and friends, `SkuRepository` |
 | `elasticsearch` | Builds and queries the index | `PartDocument`, `PartIndex`, `IndexDefinition`, `PartSearcher` |

@@ -1,4 +1,4 @@
-package com.example.partsearch.controller;
+package com.example.partsearch.controller.advice;
 
 import java.net.URI;
 
@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Slf4j
 @RequiredArgsConstructor
-class ApiExceptionHandler {
+public class ApiExceptionHandler {
 
 	static final String RETRY_AFTER_SECONDS = "5";
 

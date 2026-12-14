@@ -1,4 +1,4 @@
-package com.example.partsearch.controller;
+package com.example.partsearch.config;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 
 /** The header of the OpenAPI description. See API/README.md, "OpenAPI". */
 @Configuration(proxyBeanMethods = false)
-class OpenApiConfig {
+public class OpenApiConfig {
 
 	/**
 	 * The fields the API may leave out, by schema name. Every other field of a response is

@@ -63,6 +63,11 @@ Before you add, move or rename a Java class, read
 `advice`, `config`), and a restructure is a pure move. Update the package table in
 `API/README.md` in the same commit.
 
+Before you add, move or rename a frontend file, read
+[Frontend/docs/code-structure.md](Frontend/docs/code-structure.md). It holds the layers (pages and components,
+composables, API client, plain code), explicit imports, and the composable and test rules. The layer rules are
+enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the same commit.
+
 ## Data rules
 
 - All catalog data is synthetic. No real retailer data, names, part numbers, code or
@@ -480,3 +485,10 @@ Add one line per notable change or decision, newest last.
   not escaped, when Elasticsearch gives no name highlight (`SearchService`), so `v-html` could run HTML from a part
   name. An end-to-end test with a hostile name fails on the old build and passes now (28/28). Open for the API:
   escape that fallback, or send the name and its marks separately.
+- 2026-12-15: Frontend restructure, step 8. Added `Frontend/docs/code-structure.md` (layers, explicit imports,
+  composables, components, tests, style) and ESLint layer rules in `eslint.config.mjs`: no network calls and no
+  `~/api` imports in pages and components; `api/` below composables; composables not importing components; `utils/`
+  without Vue or Nuxt (type imports allowed). Checked by planting a violation for every rule, which failed the lint
+  with its message; the real code lints clean. A first run showed no errors only because the config was invalid
+  (`group` must be an array) and my filter hid the crash: check exit codes, not only filtered output. Not enforced
+  by lint, review only: import order (`~/` before libraries), since no import-order plugin is installed.

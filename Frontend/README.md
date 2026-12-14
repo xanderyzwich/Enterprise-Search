@@ -56,6 +56,12 @@ generated file. `types/api.ts` gives the types the short names the pages use (`S
 `SearchResponse` and so on). To change a type, change the Java record and run
 `./sync-api-types.sh` in the repository root. CI fails when the generated file is out of date.
 
+## Code structure
+
+The layers, the import rules, the composable and test rules are in
+[docs/code-structure.md](docs/code-structure.md). The import rules between layers fail the lint,
+so a component cannot call the network and plain code in `utils/` cannot import Vue.
+
 ## How the UI is built
 
 Order of preference: the browser's own elements first, then shadcn-vue, and a custom component
@@ -204,7 +210,8 @@ npm run typecheck   # TypeScript check of the pages, components and generated AP
 
 Run lint and the type check before you commit frontend changes. CI runs both.
 
-- ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`).
+- ESLint uses the configuration from `@nuxt/eslint` (`eslint.config.mjs`). The same file holds the layer
+  rules (`no-restricted-imports` and `no-restricted-syntax`). Each rule has a message that says what to use instead.
 - Stylelint extends `stylelint-config-standard` and `stylelint-config-recommended-vue`
   (`.stylelintrc.json`).
 - The project uses ESLint 9 and Stylelint 17. ESLint 10 and Stylelint 18 need a newer

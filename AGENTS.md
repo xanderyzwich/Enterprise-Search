@@ -582,4 +582,10 @@ Add one line per notable change or decision, newest last.
   results. 48 lines check names of two or three words in all 12 groups: 46 pass. Two known failures: "oil pan
   gasket" (0 results: two words are in no part and the retry lets only one miss) and "brake pad hardware" (the 806
   brake pads: Brake Pads names all its words, the hardware kit lacks "kit"). 283 golden lines in all.
+- 2026-12-16: Precision fix 1, the product word (branch `feature/relevance-precision`). `CategoryMatcher` also matches a
+  category that holds the last word of the text and more than half of its own words (at least two matched):
+  weight is 4 per matched word plus the head bonus 4. "brake pad hardware" now gives Brake Hardware Kits (it
+  lacked "kit") and not the 806 pads, whose full name matched but is only a modifier of the product "hardware".
+  Side effect to know: "brake pad kit" gives the hardware kits too. Two unit tests; one known mark removed.
+  451 API tests pass.
 

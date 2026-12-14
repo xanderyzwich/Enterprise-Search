@@ -280,7 +280,8 @@ builds its TypeScript types from that file. The running API also serves it at `/
   text ("oil filter" names Oil Filters; "oil" alone names none, so it stays general). A name with more
   words gets a bigger boost. The last word is the product and the words before it describe it, so a
   category ending with the last word of the text gets a bonus: "synthetic oil filter" gives Oil Filters,
-  not Synthetic Oil. Aliases are read first ("cam belt" as "timing belt"). It is a boost, never a filter.
+  not Synthetic Oil. A category also counts when it holds the last word and more than half of its own words
+  are in the text (two at least): "brake pad hardware" gives Brake Hardware Kits, not the pads. Aliases are read first ("cam belt" as "timing belt"). It is a boost, never a filter.
 - The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
   that department. A name in a part name still ranks higher.
 - When a search of two or more words finds nothing, it runs once more with one word allowed to miss.

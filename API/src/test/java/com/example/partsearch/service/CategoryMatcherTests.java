@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CategoryMatcherTests {
 
 	private static final List<String> NAMES = List.of("Oil Filters", "Synthetic Oil", "Motor Oil", "Gear Oil", "Brake Pads",
-			"Brake Hoses", "Timing Belts", "Drive Belts", "Starters", "Wiper Blades");
+			"Brake Hoses", "Brake Hardware Kits", "Timing Belts", "Drive Belts", "Starters", "Wiper Blades");
 
 	private final CategoryMatcher matcher = new CategoryMatcher(() -> NAMES, new SynonymRules());
 
@@ -79,6 +79,21 @@ class CategoryMatcherTests {
 		assertThat(own.match("oil filter")).isEmpty(); // not yet: the names are kept until a refresh
 		own.refresh();
 		assertThat(own.match("oil filter")).extracting(CategoryBoost::category).containsExactly("Oil Filters");
+	}
+
+	@Test
+	void theProductAndMostOfTheNameIsEnough() {
+		// "kit" is not typed, but "hardware" is the product, and "brake hardware" is most of the name.
+		// Brake Pads names all its words, and it is a modifier here: hardware for pads.
+		assertThat(names("brake pad hardware")).startsWith("Brake Hardware Kits");
+		assertThat(names("brake pad kit")).startsWith("Brake Hardware Kits");
+	}
+
+	@Test
+	void oneWordOrAnotherProductIsNotEnough() {
+		// One word of a name is never enough, and a text about pads is not about hardware kits.
+		assertThat(names("front hardware")).isEmpty();
+		assertThat(names("hardware brake pads")).doesNotContain("Brake Hardware Kits");
 	}
 
 	@Test

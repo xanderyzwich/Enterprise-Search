@@ -24,7 +24,18 @@ public record PartSearchQuery(
 		BigDecimal maxPrice,
 		Sort sort,
 		int from,
-		int size) {
+		int size,
+		List<CategoryBoost> categoryBoosts) {
+
+	/** A search without category boosts. */
+	public PartSearchQuery(String text, Vehicle vehicle, List<String> categories, List<String> brands,
+			List<String> brandTypes, BigDecimal minPrice, BigDecimal maxPrice, Sort sort, int from, int size) {
+		this(text, vehicle, categories, brands, brandTypes, minPrice, maxPrice, sort, from, size, List.of());
+	}
+
+	/** A category that the text names. It only raises the score of its parts; it is not a filter. */
+	public record CategoryBoost(String category, float weight) {
+	}
 
 	/** Any field may be null: only the given fields must match. */
 	public record Vehicle(String make, String model, Integer year, String engine) {

@@ -39,9 +39,13 @@ public class IndexService {
 
 	private final TransactionTemplate readOnly;
 
-	public IndexService(SkuRepository skus, PartIndex index, PlatformTransactionManager transactions) {
+	private final CategoryMatcher categoryMatcher;
+
+	public IndexService(SkuRepository skus, PartIndex index, PlatformTransactionManager transactions,
+			CategoryMatcher categoryMatcher) {
 		this.skus = skus;
 		this.index = index;
+		this.categoryMatcher = categoryMatcher;
 		this.readOnly = new TransactionTemplate(transactions);
 		this.readOnly.setReadOnly(true);
 	}
@@ -79,6 +83,8 @@ public class IndexService {
 						"Index " + name + " holds " + stored + " documents, but " + written + " were written");
 			}
 			index.switchAliasTo(name);
+			// The catalog may have new categories: read them again.
+			categoryMatcher.refresh();
 			IndexResult result = new IndexResult(name, written, java.time.Duration.ofNanos(System.nanoTime() - start));
 			log.info("Index {} is live behind alias {}: {} documents in {} ms", name, PartIndex.ALIAS, written,
 					result.took().toMillis());

@@ -276,6 +276,11 @@ builds its TypeScript types from that file. The running API also serves it at `/
 - A part whose category holds the whole typed phrase gets a bonus, and a part whose name holds
   it gets a smaller one. "synthetic oil" then ranks the Synthetic Oil category above the Oil Filters
   ("Synthetic Oil Filter"), which name both words in a short name.
+- The more specific category name wins. `CategoryMatcher` finds the categories whose every word is in the
+  text ("oil filter" names Oil Filters; "oil" alone names none, so it stays general). A name with more
+  words gets a bigger boost. The last word is the product and the words before it describe it, so a
+  category ending with the last word of the text gets a bonus: "synthetic oil filter" gives Oil Filters,
+  not Synthetic Oil. Aliases are read first ("cam belt" as "timing belt"). It is a boost, never a filter.
 - The department name is searched too, with a low weight: "suspension" or "lighting" finds the parts of
   that department. A name in a part name still ranks higher.
 - When a search of two or more words finds nothing, it runs once more with one word allowed to miss.

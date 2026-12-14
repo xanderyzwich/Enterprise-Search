@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the frontend locally with watch (Nuxt dev server with hot reload).
 # Requests to /api are proxied to the API at http://localhost:$API_PORT; start the API
-# first (API/dev.sh or run.sh). Needs Node 20.19+ or 22.12+.
+# first (API/scripts/dev.sh or run.sh). Needs Node 20.19+ or 22.12+.
 #
 # Config: CONFIG_FILE (default: <repo>/config/local.env). Port: FRONTEND_PORT (default 3000).
 set -euo pipefail

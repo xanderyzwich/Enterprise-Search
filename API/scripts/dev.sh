@@ -5,13 +5,13 @@
 # recompiles when a source file changes. The data stores are whatever the config file
 # says (local containers or remote); this script does not start them.
 #
-# Usage: API/dev.sh [--no-watch]
+# Usage: API/scripts/dev.sh [--no-watch]
 #   --no-watch   do not recompile on source changes (let your IDE build instead)
 # Config: CONFIG_FILE (default: <repo>/config/local.env). Needs JDK 21 or newer.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="${CONFIG_FILE:-$here/../config/local.env}"
+CONFIG_FILE="${CONFIG_FILE:-$here/../../config/local.env}"
 watch=1
 [[ "${1:-}" == "--no-watch" ]] && watch=0
 
@@ -27,7 +27,7 @@ source "$here/jdk.sh"
 use_jdk
 echo "API: Postgres ${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}, Elasticsearch ${ELASTICSEARCH_URI}"
 
-cd "$here"
+cd "$here/.."
 
 if [[ "$watch" == 1 ]]; then
   stamp="$(mktemp)"

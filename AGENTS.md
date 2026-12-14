@@ -112,7 +112,7 @@ package table in `API/README.md` in the same commit.
 | Health and metrics | Actuator. Liveness `/livez` (no dependencies) and readiness `/readyz` (Postgres, Elasticsearch) on the public port; health details, info, metrics and Prometheus on a separate management port (8081) that the proxy does not reach | Liveness checks no store, so an outage does not restart healthy instances. `env`, `heapdump`, `shutdown` stay off |
 | API dev mode | Spring Boot DevTools (runtime, optional) | Restarts on class changes; not in the packaged jar |
 | Local database setup | `DataSources/Postgres/setup.sh`: start the container, migrate, load the catalog (skipped when SKUs exist; `--reload` forces it). `run.sh` calls it | Shows a spinner and elapsed time for each slow step and a progress bar for the load (it follows the `\echo LOAD <table>` lines of `load.sql`); plain lines when there is no terminal; on failure shows the step's output, then a last line that names the failed step (`run.sh` adds that nothing else was started). Helpers in `DataSources/progress.sh`. The Elasticsearch, API and frontend scripts still print Docker's own output |
-| Seed generator | Built. Java command-line program inside `API/` (`API/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
+| Seed generator | Built. Java command-line program inside `API/` (`API/scripts/seed.sh`, JDK only, no Spring); default 50,000 SKUs, seed 42; output is gzipped CSV in `DataSources/Postgres/seed`, committed | Application-first and spec-driven: pick a category and an application (make, model, years, engines), create the OEM SKU, then 2 to 6 aftermarket alternatives; all share `interchange_group_id`. One spec file for each leaf category, `SplittableRandom` with a fixed seed, `--seed`, `--count` and `--out` options. A new seed, count or spec makes new parts. No Datafaker: the domain data comes from the specs |
 | Brands and fitment | OEM and aftermarket brands; one `<Make> OEM` brand for each make; fitment as scopes (make, model, year range, optional engines) that expand to `fitment` rows; universal parts flagged and have no rows | All rules, with ids, are in [docs/data-rules.md](docs/data-rules.md). A validation test checks them, so the rules hold however the data is made. No sister makes in the vehicle set |
 | Store experience | One store ("here") and one warehouse. Search results show price, category, part number (the SKU code) and on-hand stock. A "Check warehouse inventory" button on a result opens a modal that loads the warehouse count on demand (`GET /api/sku/warehouse-check/{code}`). A search for a vehicle's brake pads lists every part that fits. Alternatives of a SKU are the other SKUs in its interchange group, so an "alternatives" modal is cheap (optional) | Stock is live data: the index returns ids, and the API reads stock from Postgres with the records. A part detail page is optional. Searching by another brand's part number (interchange) is possible through the group and is a stretch goal |
 | Vehicle set | `API/src/main/resources/seed/vehicle_generations.csv`: 8 real makes, 32 models, 95 generations (2010 to 2024), expanded to 814 vehicles (year by engine) | Real public make and model names; generation years and engines are approximate. Fitment follows generations |
@@ -133,7 +133,7 @@ package table in `API/README.md` in the same commit.
 ## Repository layout
 
 - `Frontend/` Vue 3 / Nuxt app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
-- `API/` Spring Boot app: `dev.sh`, `start.sh`, `stop.sh`, Dockerfile, compose file
+- `API/` Spring Boot app: `scripts/` (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`, `generate-openapi.sh`), Dockerfile, compose file
 - `DataSources/Postgres/` container scripts, compose file, `setup.sh` (container, schema and catalog with progress), `migrate.sh`, `migrations/`, `load.sh` and `seed/` (generated catalog)
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
@@ -149,7 +149,7 @@ Roughly in order:
 
 1. ~~Settle the fixed vehicle set and category tree.~~ Done: see `API/src/main/resources/seed/`.
 2. ~~Data schema.~~ Done: `V1__create_schema.sql`, `migrate.sh`, Flyway starter removed from the API.
-3. ~~Seed generator.~~ Done: `API/seed.sh` makes 50,000 SKUs in about 3 seconds, as gzipped CSV in
+3. ~~Seed generator.~~ Done: `API/scripts/seed.sh` makes 50,000 SKUs in about 3 seconds, as gzipped CSV in
    `DataSources/Postgres/seed`; `load.sh` loads them (`run.sh` does it for a local database);
    `SeedRules` and `CommittedSeedDataTests` check the cross-row rules. Cut from the first version to
    keep the project on schedule: `fitment_groups.csv` (cross-model fitment), aftermarket SKUs that
@@ -442,3 +442,9 @@ Add one line per notable change or decision, newest last.
   `Suggestion`, `VehicleOptions`, `WarehouseStock`, `IndexResult`) in `service.dto` and the two exceptions in
   `service.exception`. `dto` is right for these because the rule is "data passed in or out of the layer". The rule
   is now written in the new "Code structure" section. `IndexStartupRunner` stays with the services.
+- 2026-12-14 (later): The API's shell scripts (`dev.sh`, `start.sh`, `stop.sh`, `seed.sh`, `jdk.sh`) moved into
+  `API/scripts/`, next to `generate-openapi.sh`, at the user's request. Paths inside them now go up one more level
+  (`../../config/local.env`), the root `run.sh` and `stop.sh` call the new paths, and the pre-commit hook now watches
+  only `generate-openapi.sh` and `jdk.sh` in that folder (any other script change no longer starts it). `Frontend/`
+  and `DataSources/` keep their scripts at the top of their folders for now. The Dockerfile and compose file stay
+  in `API/`.

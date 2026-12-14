@@ -10,7 +10,7 @@ set -euo pipefail
 export COMPOSE_IGNORE_ORPHANS=true
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="${CONFIG_FILE:-$here/../config/local.env}"
+CONFIG_FILE="${CONFIG_FILE:-$here/../../config/local.env}"
 
 set -a
 # shellcheck disable=SC1090
@@ -31,4 +31,4 @@ fi
 echo "API: starting container on port ${API_PORT:-8080}"
 echo "API: Postgres ${API_POSTGRES_HOST}:${API_POSTGRES_PORT}/${POSTGRES_DB}, Elasticsearch ${API_ELASTICSEARCH_URI}"
 docker compose --project-name enterprise-search --env-file "$CONFIG_FILE" \
-  -f "$here/compose.yaml" up -d --build --wait api
+  -f "$here/../compose.yaml" up -d --build --wait api

@@ -2,7 +2,7 @@
 # Generate the synthetic catalog as CSV files. The same seed and count always give the
 # same files. The files are the input of DataSources/Postgres/load.sh.
 #
-# Usage: API/seed.sh [--seed N] [--count N] [--out DIRECTORY]
+# Usage: API/scripts/seed.sh [--seed N] [--count N] [--out DIRECTORY]
 #   defaults: --seed 42 --count 50000 --out DataSources/Postgres/seed
 #   --plain   write .csv files instead of .csv.gz (to read them)
 # Needs JDK 21 or newer. No database or container is needed.
@@ -16,7 +16,7 @@ use_jdk
 seed=42
 count=50000
 gzip=--gzip
-out="$here/../DataSources/Postgres/seed"
+out="$here/../../DataSources/Postgres/seed"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --seed) seed="${2:?--seed needs a number}"; shift 2 ;;
@@ -28,6 +28,6 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-cd "$here"
+cd "$here/.."
 ./mvnw -q -B compile
 java -cp target/classes com.example.partsearch.seed.SeedGenerator --seed "$seed" --count "$count" --out "$out" $gzip

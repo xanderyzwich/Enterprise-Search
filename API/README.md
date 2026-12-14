@@ -43,7 +43,7 @@ The tests use Testcontainers. Your user must have access to the Docker daemon.
 
 ## Seed data
 
-`API/seed.sh` generates the synthetic catalog (50,000 SKUs by default) as gzipped CSV files in
+`API/scripts/seed.sh` generates the synthetic catalog (50,000 SKUs by default) as gzipped CSV files in
 `DataSources/Postgres/seed`. It needs only JDK 21. The input files and the method are in
 [src/main/resources/seed](src/main/resources/seed/README.md). Postgres loads the files with
 `DataSources/Postgres/load.sh`.
@@ -68,11 +68,11 @@ Then start the API:
 
 ```bash
 ./run.sh --dev
-API/dev.sh              # watch mode
-API/dev.sh --no-watch   # your IDE does the building
+API/scripts/dev.sh              # watch mode
+API/scripts/dev.sh --no-watch   # your IDE does the building
 ```
 
-`dev.sh` does these tasks:
+`scripts/dev.sh` does these tasks:
 
 - It reads the config file (`CONFIG_FILE`, default `config/local.env`).
 - It finds a JDK 21 or newer. It does not change your default Java.
@@ -107,15 +107,15 @@ The API uses Spring Boot Actuator. It serves two ports.
 ## Run as a container
 
 ```bash
-API/start.sh   # builds the image, starts the container, waits until healthy
-API/stop.sh
+API/scripts/start.sh   # builds the image, starts the container, waits until healthy
+API/scripts/stop.sh
 ```
 
 The [Dockerfile](Dockerfile) builds the jar with Maven in a JDK 21 image. It runs the jar
 in a JRE 21 image as a non-root user. The image build does not run the tests, because
 they need Docker. Run `./mvnw verify` separately.
 
-`start.sh` connects to a local store by its Compose service name. It connects to a remote
+`scripts/start.sh` connects to a local store by its Compose service name. It connects to a remote
 store at the host in the config file. Any mix of local and remote stores works. The
 container listens on `API_PORT` (default 8080) and `API_MANAGEMENT_PORT` (default 8081),
 on localhost only. Its health check calls `/readyz`.

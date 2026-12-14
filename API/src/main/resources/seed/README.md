@@ -27,8 +27,8 @@ runs without Spring or a database. The code is
 [SeedGenerator.java](../../java/com/example/partsearch/seed/SeedGenerator.java).
 
 ```bash
-API/seed.sh                          # 50,000 SKUs, seed 42, into DataSources/Postgres/seed
-API/seed.sh --count 500 --seed 7     # a small or different data set
+API/scripts/seed.sh                          # 50,000 SKUs, seed 42, into DataSources/Postgres/seed
+API/scripts/seed.sh --count 500 --seed 7     # a small or different data set
 ```
 
 Input files in this directory:

@@ -71,6 +71,6 @@ data are in [data-rules.md](data-rules.md).
   is the only prerequisite". The API exposes Prometheus metrics on a separate management port, so connecting
   one is a small step.
 - **No cart, checkout or cloud deployment.** The exercise puts the first two out of scope and the third is
-  optional. The configuration already supports remote data stores.
+  optional. The demo runs from the owner's machine. The configuration already supports remote data stores.
 - **Known limits.** Misspellings need fuzzy matching. A one-word search such as "brake" does not choose
   between categories, because no popularity data exists. These and the next work are in [BACKLOG.md](../BACKLOG.md).

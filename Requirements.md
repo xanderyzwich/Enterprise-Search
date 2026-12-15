@@ -77,5 +77,5 @@ Decisions and assumptions from design discussion, 2026-12-11. These are not requ
 - **Priority:** relevance over feature count. Plan an evaluation set (about 20 queries
   with expected top SKUs) and report rank of the expected result.
 - **Optional/stretch:** hybrid or vector search, only after lexical search is measured.
-- **Open questions:** whether the build happens live or beforehand; whether hybrid
-  search is in scope.
+- **Open questions (answered 2026-12-15):** the system is built beforehand and demonstrated
+  from the owner's machine, with no cloud deployment. Hybrid search is not in scope.

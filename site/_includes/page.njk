@@ -15,7 +15,7 @@
           {% for item in group.items %}
             <li>
               <a href="{{ item.url | url }}"
-                 class="block rounded-md px-2 py-1 text-sm {% if item.url == current %}bg-muted font-semibold text-cyan{% else %}text-muted-foreground hover:text-amber{% endif %}"
+                 class="block rounded-md px-2 py-1 text-sm {% if item.url == current %}bg-muted font-semibold text-cyan{% else %}text-muted-foreground hover:text-foreground{% endif %}"
                  {% if item.url == current %}aria-current="page"{% endif %}>{{ item.title }}</a>
             </li>
           {% endfor %}

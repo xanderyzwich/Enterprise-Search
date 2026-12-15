@@ -457,13 +457,13 @@ Add one line per notable change or decision, newest last.
   pure reorder, no code change). This replaces the earlier note that import order was left out. Google Java Style was
   considered as a base and not adopted (see the answer in the session: it uses 2-space indent, one sorted import block
   and a 100-column limit, which would reformat every file and conflict with the tabs and the project-first order).
-- 2026-12-15: Frontend restructure branch (`feature/frontend-structure`), step 1 and 2. Added Vitest (`npm test`, in CI)
+- 2026-12-14: Frontend restructure branch (`feature/frontend-structure`), step 1 and 2. Added Vitest (`npm test`, in CI)
   with 24 tests for the URL and formatting code, which closes the "no automated frontend tests" item above. Split
   `utils/search.ts` into `search-params.ts`, `vehicle.ts`, `format.ts` and `filters.ts` (`SearchParams` now extends
   `Vehicle`, so there is no circular import). Own code is imported explicitly (`imports.scan: false`); Vue and Nuxt
   functions and components stay automatic. Checked that the setting works: a missing import is now a type error.
   Internal imports (`~/`) come before libraries in the frontend, like the project-first order in Java.
-- 2026-12-15: Frontend restructure, step 3. Rule: components do not call the network; composables do; one typed
+- 2026-12-14: Frontend restructure, step 3. Rule: components do not call the network; composables do; one typed
   client (`api/client.ts`, `openapi-fetch` on the generated types) knows the URLs. `apiQueryFromParams` is typed with
   the generated `/search` query type. The vehicle-fitting rule moved from the component into a pure util
   (`fitVehicleToOptions`) with tests. `useSearch` returns `failure` (status and problem), because Nuxt wraps an error
@@ -471,39 +471,39 @@ Add one line per notable change or decision, newest last.
   Composable tests mock the client and check late answers, failures and the typing pause (mutation-checked: removing
   the latest-answer guard makes them fail). Added Playwright end-to-end tests (`npm run e2e`, not in CI). They ran
   24/24 on the old build first, then on the refactored code, so they show the behavior did not change.
-- 2026-12-15: Frontend restructure, step 4. `useSearchUrl()` owns the URL state (`params`, `update`, `newSearch`),
+- 2026-12-14: Frontend restructure, step 4. `useSearchUrl()` owns the URL state (`params`, `update`, `newSearch`),
   and `chipsFor(params)` in `utils/filters.ts` builds the filter chips as `{label, patch}`, with tests. The pages keep
   layout and wiring only. Added end-to-end tests for the chips, the page reset and the category shortcuts, and ran
   them on the old build too (27/27 on both).
-- 2026-12-15: Frontend restructure, step 5. Components are grouped by feature (`components/search/`,
+- 2026-12-14: Frontend restructure, step 5. Components are grouped by feature (`components/search/`,
   `components/results/`, `ui/`), with `pathPrefix: false` so names stay `<VehicleFields>`; `ui/` is left to the shadcn
   module. Fixed the mis-indented template of `SearchTextField`. Checked: Nuxt registers each name once, build and 27
   end-to-end tests pass. The dev log shows `Failed to resolve import "#app-manifest"` eight times; `main` shows it
   too, so it is a Nuxt dev message, not ours.
-- 2026-12-15: Frontend restructure, step 6. Moved `dev.sh`, `start.sh` and `stop.sh` into `Frontend/scripts/`, like
+- 2026-12-14: Frontend restructure, step 6. Moved `dev.sh`, `start.sh` and `stop.sh` into `Frontend/scripts/`, like
   `API/scripts/` (paths, `run.sh`, `stop.sh` and the READMEs updated). Decision: the Dockerfile, `compose.yaml` and
   `nginx.conf.template` stay in `Frontend/`, like the API's, so both projects look the same (my first plan moved them
   to `docker/`). Checked: the scripts pass a syntax check, `stop.sh` and `start.sh` rebuilt a healthy container,
   all 27 end-to-end tests pass against it, and `dev.sh` starts the dev server and proxies `/api`.
-- 2026-12-15: Frontend restructure, step 7. Replaced the two `v-html` uses in `PartCard` with `HighlightedText` and
+- 2026-12-14: Frontend restructure, step 7. Replaced the two `v-html` uses in `PartCard` with `HighlightedText` and
   `utils/highlight.ts` (13 unit tests), and removed the lint suppressions. Reason: the API sends the raw part name,
   not escaped, when Elasticsearch gives no name highlight (`SearchService`), so `v-html` could run HTML from a part
   name. An end-to-end test with a hostile name fails on the old build and passes now (28/28). Open for the API:
   escape that fallback, or send the name and its marks separately.
-- 2026-12-15: Frontend restructure, step 8. Added `Frontend/docs/code-structure.md` (layers, explicit imports,
+- 2026-12-14: Frontend restructure, step 8. Added `Frontend/docs/code-structure.md` (layers, explicit imports,
   composables, components, tests, style) and ESLint layer rules in `eslint.config.mjs`: no network calls and no
   `~/api` imports in pages and components; `api/` below composables; composables not importing components; `utils/`
   without Vue or Nuxt (type imports allowed). Checked by planting a violation for every rule, which failed the lint
   with its message; the real code lints clean. A first run showed no errors only because the config was invalid
   (`group` must be an array) and my filter hid the crash: check exit codes, not only filtered output. Not enforced
   by lint, review only: import order (`~/` before libraries), since no import-order plugin is installed.
-- 2026-12-15: API fix found during the frontend restructure. `SearchService` sent the raw part name as
+- 2026-12-14: API fix found during the frontend restructure. `SearchService` sent the raw part name as
   `highlightedName` when Elasticsearch gave no name highlight (a filter-only search), while a highlighted name is
   HTML escaped. The fallback is now escaped with `HtmlUtils.htmlEscape`, so `highlightedName` is always safe to show.
   A test with a name that holds HTML failed before the fix. The OpenAPI description of the field changed, so
   `API/openapi.json` and `Frontend/types/api.generated.ts` changed by one comment line. The frontend no longer
   trusts this either way (`HighlightedText`).
-- 2026-12-15: Type-ahead now reads the alias rules (branch `feature/search-aliases`, first commit). Cause: typing
+- 2026-12-14: Type-ahead now reads the alias rules (branch `feature/search-aliases`, first commit). Cause: typing
   "windshield" completed nothing, because the suggester used plain prefix fields and the synonym file only worked at search
   time, and the category check required the typed words to start the category's own name. New class `SynonymRules` is the
   one reader of `search/synonyms.txt`: the index gets the rules from it, and `alternatives(typed)` tells the suggester what
@@ -512,7 +512,7 @@ Add one line per notable change or decision, newest last.
   name, or, for an alias, when its name is inside the alias; plural endings are ignored in that comparison. A typed
   plural also tries the singular, because the prefix fields do not stem. Tests: `SynonymRulesTests` and
   `SuggestionServiceTests` need no containers; the endpoint tests cover `windshield`, an alias with an unfinished word, and a plural.
-- 2026-12-15: Alias list expanded (branch `feature/search-aliases`, second commit). `search/synonyms.txt` now has about
+- 2026-12-14: Alias list expanded (branch `feature/search-aliases`, second commit). `search/synonyms.txt` now has about
   150 lines in groups (brakes, engine, filters, electrical, batteries, lighting, cooling, suspension, exhaust, fluids,
   wipers, accessories): old names (`generator`, `cam belt`, `sealed beam`, `fan belt`), counter slang (`blinker`, `jump box`),
   UK spellings (`windscreen`, `silencer`, `tyre`), trade names and short forms (`atf`, `o2 sensor`, `ps fluid`). Method: wrote 157
@@ -526,35 +526,35 @@ Add one line per notable change or decision, newest last.
   an offensive word in another sense): `trans`, `atf` and `trans fluid` cover it. (5) Misspellings are not covered.
   Found and left for the relevance work: "synthetic oil" ranks Oil Filters first, because the filter names hold both words.
   Tests: `SynonymFileTests` (the file follows its own rules) and alias cases in `PartSearcherTests` and the endpoint tests.
-- 2026-12-15: Browser tests after the alias change (branch `feature/search-aliases`). The test "a brand filter narrows the
+- 2026-12-14: Browser tests after the alias change (branch `feature/search-aliases`). The test "a brand filter narrows the
   results" failed because "brake pads" now returns only pads (806; it used to mix in shoes), so the first filter checkbox,
   the "Brake Pads" category, no longer narrows anything. The test now picks a brand on purpose. Added a browser test for
   "windshield" (an old name completes to Wiper Blades). All 29 browser tests pass against the rebuilt containers.
-- 2026-12-15: Golden queries (branch `feature/search-relevance`). `GoldenQueryTests` loads the committed 50,000-part seed
+- 2026-12-14: Golden queries (branch `feature/search-relevance`). `GoldenQueryTests` loads the committed 50,000-part seed
   into the test containers (`SeedCatalog`, COPY in the order of `load.sql`) and runs 207 lines of
   `golden-queries.tsv`: part types, extra words, part numbers, brand, vehicle and the 157 aliases. A line marked as
   known must fail, so a fix cannot go unnoticed. Seven known failures: the synthetic oil group (3), one extra word that
   no part has ("spark plug set", "engine oil filter"), and department names that are not searched ("suspension",
   "lighting"). Run needs JDK 21 (`~/.jdks/...`); the default `java` here is 8.
-- 2026-12-15: Relevance fix 1, phrase bonus (branch `feature/search-relevance`). `PartSearcher.textQuery` adds two
+- 2026-12-14: Relevance fix 1, phrase bonus (branch `feature/search-relevance`). `PartSearcher.textQuery` adds two
   should clauses: `match_phrase` on `category.text` (boost 8) and on `name` (boost 3). The category bonus is larger
   because "Synthetic Oil Filter" holds the phrase "synthetic oil" in its name too. "synthetic oil", "synthetic motor
   oil" and "full synthetic" now rank the Synthetic Oil category first (before, Oil Filters). "synthetic oil filter"
   still gives filters. The 3 known marks are removed. 361 API tests pass (154 + 207 golden). The boosts are tuned
   on these queries only: change them with the golden queries running.
-- 2026-12-15: Relevance fix 2, departments (branch `feature/search-relevance`). `category_group` got a `text` sub-field
+- 2026-12-14: Relevance fix 2, departments (branch `feature/search-relevance`). `category_group` got a `text` sub-field
   (`part_text` analyzers) and `category_group.text` (weight 1) joins the `multi_match`. "suspension" gave 0 results and
   gives 6,465 now; "lighting" 4,201; "electrical" 3,934. Cost to know: "engine" went from 924 to 6,368 results and
   "battery" from 1,379 to 1,565 (the whole department); the top results are unchanged. Needs a reindex (mapping change).
   Two known marks removed; 3 lines added. All API tests pass.
-- 2026-12-15: Relevance fix 3, retry when nothing is found (branch `feature/search-relevance`). `PartSearcher.search`
+- 2026-12-14: Relevance fix 3, retry when nothing is found (branch `feature/search-relevance`). `PartSearcher.search`
   runs the query a second time with `minimum_should_match: "-1"` when the first finds 0 results and the text has two
   or more words. "spark plug set" and "tail light bulb" find their parts now. Decisions to review: (1) the response
   does not say that the search was relaxed (the debug JSON shows the second request); (2) "brake pds" (a typo) used
   to find nothing and now returns the brake parts; real misspelling handling needs fuzzy matching (BACKLOG.md);
   (3) "engine oil filter" is still a known failure: the alias "engine oil" counts as one word, so Motor Oil wins.
   All API tests pass.
-- 2026-12-15: UI limits of the API (branch `feature/search-relevance`). Checked what the UI does with the three 400 cases
+- 2026-12-14: UI limits of the API (branch `feature/search-relevance`). Checked what the UI does with the three 400 cases
   of the API. Two were real: (1) the search box had no limit, so 201 characters gave an error; it has `maxlength` 200
   now (`MAX_TEXT_LENGTH`); (2) the pager counted all pages (35,600 results = 1,780 pages) and the API returns only
   the first 10,000 results, so page 501 and more gave an error. `pageCount()` stops at 500 pages and the results page
@@ -562,7 +562,7 @@ Add one line per notable change or decision, newest last.
   would have to tick 21 boxes of one list (the lists hold up to 50 values). Not checked in the UI, a backlog item. Not covered: a URL typed by hand with
   `page=900` or a long `q` still shows the error alert (it is the right answer to a wrong URL). Unit test for
   `pageCount`, 2 browser tests; 31 of 31 browser tests pass on the rebuilt stack.
-- 2026-12-15: Category specificity (branch `feature/category-specificity`). New `CategoryMatcher` (service layer):
+- 2026-12-14: Category specificity (branch `feature/category-specificity`). New `CategoryMatcher` (service layer):
   a category matches when every word of its name is in the text (after plural cut and alias expansion); weight is
   4 per word, plus 4 when the category's last word is the last word of the text (the head noun: an oil filter is a
   filter). `SearchService` puts the top 3 matches in `PartSearchQuery.categoryBoosts`; `PartSearcher` adds a `term`
@@ -573,7 +573,7 @@ Add one line per notable change or decision, newest last.
   (`IndexService` calls `refresh()`). A 10-minute cache was my first version: in the full suite another test class
   filled it with its small catalog and the golden test failed. (3) The weights (4 and 4) were not tuned: all 215
   golden lines passed at the first values. 381 API tests pass.
-- 2026-12-15: CI, Maven download retry (branch `ci/retry-maven-download`). Two runs of the API and API contract
+- 2026-12-14: CI, Maven download retry (branch `ci/retry-maven-download`). Two runs of the API and API contract
   checks failed once and passed on a re-run. The one log I could read says `wget: Failed to fetch
   .../apache-maven-3.10.3-bin.zip`: the Maven wrapper downloads Maven itself and does not retry. Both workflows
   (`api.yml`, `api-contract.yml`) have a step "Download Maven" that runs `./mvnw --version` up to 3 times (pauses of

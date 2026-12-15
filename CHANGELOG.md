@@ -443,7 +443,7 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   first with each entry folded. A link to a file that is not a page goes to GitHub. The frontend image builds the pages in
   a new stage, and nginx serves them at `/docs/`. For that, the build context of the image is now the repository root, with a root
   `.dockerignore` that sends only `Frontend`, `site` and the markdown files, and `Frontend/.dockerignore` is gone. The header of the
-  app has a plain **Docs** link (a router link would stay in the single-page app). `AGENTS.md` is a page, at `/docs/decisions/`.
+  app has a plain **Docs** link (a router link would stay in the single-page app). `AGENTS.md` is a page, at `/docs/AGENTS/`.
   The pages have no tests, on purpose. The README has two new sections: the site, and how the project was built with an agent.
   Decisions: system fonts (the app loads Geist from Google Fonts at run time, the docs make no outside request); changelog titles
   are the first sentence, cut at 85 characters, with the full text in the folded part.

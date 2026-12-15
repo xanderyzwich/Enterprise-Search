@@ -17,12 +17,12 @@ const PATH_PREFIX = "/docs/";
 
 // Repository file -> address on the site, in navigation order. `group` is the heading in the side
 // list. `title` is the page title and the nav label; it is not read from the file, because a few
-// files have a heading that is poor as a title (AGENTS.md).
+// files have a heading that is poor as a title.
 const PAGES = [
   { source: "README.md", url: "/", title: "Enterprise Retail Search", label: "Home", group: "Overview" },
   { source: "docs/architecture.md", url: "/architecture/", title: "Architecture", group: "Overview" },
   { source: "Requirements.md", url: "/requirements/", title: "Requirements", group: "Overview" },
-  { source: "AGENTS.md", url: "/decisions/", title: "Decisions and working agreements", label: "Decisions", group: "Overview", heading: true },
+  { source: "AGENTS.md", url: "/AGENTS/", title: "AGENTS.md", group: "Overview" },
   { source: "API/README.md", url: "/api/", title: "API", group: "Components" },
   { source: "API/docs/code-structure.md", url: "/api/code-structure/", title: "API code structure", group: "Components" },
   { source: "Frontend/README.md", url: "/frontend/", title: "Frontend", group: "Components" },
@@ -128,8 +128,6 @@ function prepareContent() {
     if (!fs.existsSync(file)) throw new Error(`docs site: ${page.source} is in PAGES but does not exist`);
     let markdown = rewriteLinks(fs.readFileSync(file, "utf8"), page.source);
     if (page.changelog) markdown = changelogView(markdown);
-    // The file's own first heading is replaced when it is a poor page title ("AGENTS.md").
-    if (page.heading) markdown = markdown.replace(/^# .*$/m, `# ${page.title}`);
     const previous = PAGES[index - 1];
     const next = PAGES[index + 1];
     const frontMatter = [

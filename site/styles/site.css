@@ -147,3 +147,11 @@
 .docs-prose details.entry > :not(summary) {
   margin-left: 1.1em;
 }
+
+.docs-prose .version {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  display: inline-block;
+  min-width: 3.2em;
+  margin-right: 0.4rem;
+}

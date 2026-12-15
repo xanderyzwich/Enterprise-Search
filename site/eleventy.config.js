@@ -90,16 +90,17 @@ const inlineCode = (text) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</c
 // page shows it newest first, with the date and a short title on each line and the rest folded.
 function changelogView(markdown) {
   const lines = markdown.split("\n");
-  const first = lines.findIndex((line) => /^- \d{4}-\d{2}-\d{2}: /.test(line));
+  const first = lines.findIndex((line) => /^- \d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line));
   const intro = lines.slice(0, first).join("\n").trimEnd();
   const entries = [];
   for (const line of lines.slice(first)) {
-    if (/^- \d{4}-\d{2}-\d{2}: /.test(line)) entries.push([line.slice(2)]);
+    if (/^- \d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line)) entries.push([line.slice(2)]);
     else entries[entries.length - 1].push(line.replace(/^ {2}/, ""));
   }
+  let lastMajor = null;
   const rendered = entries.reverse().map((entry) => {
     const text = entry.join("\n").trim();
-    const [, date, rest] = text.match(/^(\d{4}-\d{2}-\d{2}): ([\s\S]*)$/);
+    const [, version, date, rest] = text.match(/^(\d+\.\d+) \((\d{4}-\d{2}-\d{2})\): ([\s\S]*)$/);
     const branch = rest.match(/\(branch `([^`]+)`[^)]*\)/)?.[1];
     // The title is the first sentence, without the branch note.
     const sentenceEnd = rest.search(/\.(\s|$)/);
@@ -111,12 +112,16 @@ function changelogView(markdown) {
       title = title.slice(0, 85).replace(/\s+\S*$/, "") + "…";
     }
     const tag = branch ? ` <span class="tag">${escapeHtml(branch)}</span>` : "";
-    const head = `<time>${date}</time> ${inlineCode(title)}${tag}`;
-    return body
+    const head = `<span class="version">${version}</span><time>${date}</time> ${inlineCode(title)}${tag}`;
+    // A heading starts each major version (the file has no headings, the versions are in the lines).
+    const major = version.split(".")[0];
+    const heading = major === lastMajor ? "" : `## Version ${major}\n\n`;
+    lastMajor = major;
+    return heading + (body
       ? `<details class="entry">\n<summary>${head}</summary>\n\n${body}\n\n</details>`
-      : `<div class="entry"><p class="entry-head">${head}</p></div>`;
+      : `<div class="entry"><p class="entry-head">${head}</p></div>`);
   });
-  return `${intro}\n\nThe page shows the entries newest first (the file lists them newest last). Open an entry for the detail.\n\n${rendered.join("\n\n")}\n`;
+  return `${intro}\n\nThe page shows the entries newest first (the file lists them newest last), under their major version. Open an entry for the detail.\n\n${rendered.join("\n\n")}\n`;
 }
 
 function prepareContent() {

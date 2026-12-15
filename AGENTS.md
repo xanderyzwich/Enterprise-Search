@@ -214,4 +214,4 @@ everything". `/actuator/prometheus` already shows how to connect them.
 ## Log
 
 The log of notable changes and decisions is in [CHANGELOG.md](CHANGELOG.md). Add one line to it for each notable
-change or decision, newest last, in the same commit as the change. The table "Decisions so far" above stays here.
+change or decision, newest last, with the next version and the date (the header of the file has the rule), in the same commit as the change. The table "Decisions so far" above stays here.

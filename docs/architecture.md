@@ -144,6 +144,8 @@ is built and served with the app.
 - **No network:** the fonts and the diagram script are files in the image. The pages make no request to another
   site.
 - **No tests:** on purpose. A link to a file that is not a page goes to GitHub, and the build prints the list.
+- **Pages:** the workflow `site.yml` builds the same pages for GitHub Pages (base path `/<repository name>/`, no link to the
+  search) and deploys them from `main`.
 - **Development:** `nuxt dev` does not serve `/docs/`. Run `cd site && npm run serve` and open
   http://localhost:3001/docs/.
 

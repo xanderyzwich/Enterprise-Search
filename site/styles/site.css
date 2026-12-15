@@ -1,0 +1,149 @@
+/* The docs look like the search app. The colour tokens are copied from
+   Frontend/assets/css/tailwind.css (the light theme): change both or neither. The fonts are the
+   system fonts, so a docs page makes no request to another site. */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@source "../_includes";
+
+@theme {
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.145 0 0);
+  --color-muted: oklch(0.97 0 0);
+  --color-muted-foreground: oklch(0.556 0 0);
+  --color-border: oklch(0.922 0 0);
+  --color-primary: oklch(0.205 0 0);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-ring: oklch(0.708 0 0);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-padding-top: 5rem;
+  }
+}
+
+/* The text of a page. The typography plugin sets the rhythm; these lines set the details. */
+.docs-prose {
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-links: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-code: var(--color-foreground);
+  --tw-prose-th-borders: var(--color-border);
+  --tw-prose-td-borders: var(--color-border);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-bullets: var(--color-muted-foreground);
+  --tw-prose-counters: var(--color-muted-foreground);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-quote-borders: var(--color-border);
+}
+.docs-prose a {
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-ring);
+}
+.docs-prose a:hover {
+  text-decoration-color: var(--color-foreground);
+}
+/* A heading is a link to itself (for copying an address). It should not look like one. */
+.docs-prose :is(h1, h2, h3, h4) a {
+  text-decoration: none;
+  color: inherit;
+  font-weight: inherit;
+}
+.docs-prose :not(pre) > code {
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  padding: 0.1rem 0.35rem;
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.docs-prose :not(pre) > code::before,
+.docs-prose :not(pre) > code::after {
+  content: none;
+}
+.docs-prose pre {
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 0.625rem;
+  font-size: 0.85em;
+}
+.docs-prose pre.mermaid {
+  background: transparent;
+  border: 0;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.5em 0;
+}
+.docs-prose .table-wrap table {
+  margin: 0;
+  font-size: 0.9em;
+}
+.docs-prose th,
+.docs-prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.45rem 0.7rem;
+  vertical-align: top;
+}
+.docs-prose thead th {
+  background: var(--color-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The changelog: one line for each entry, folded. */
+.docs-prose details.entry,
+.docs-prose div.entry {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.6rem 0;
+}
+.docs-prose details.entry > summary,
+.docs-prose .entry-head {
+  cursor: pointer;
+  list-style: none;
+  margin: 0;
+  font-weight: 500;
+}
+.docs-prose details.entry > summary::-webkit-details-marker {
+  display: none;
+}
+.docs-prose details.entry > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1em;
+  color: var(--color-muted-foreground);
+}
+.docs-prose details.entry[open] > summary::before {
+  content: "▾";
+}
+.docs-prose div.entry .entry-head {
+  cursor: default;
+  padding-left: 1.1em;
+}
+.docs-prose time {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--color-muted-foreground);
+  margin-right: 0.6rem;
+}
+.docs-prose .tag {
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--color-muted-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  margin-left: 0.4rem;
+}
+.docs-prose details.entry > :not(summary) {
+  margin-left: 1.1em;
+}

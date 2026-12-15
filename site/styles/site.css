@@ -155,3 +155,16 @@
   min-width: 3.2em;
   margin-right: 0.4rem;
 }
+
+/* A task list item: the checkbox replaces the bullet. */
+.docs-prose li.task-list-item {
+  list-style: none;
+  padding-left: 0;
+}
+.docs-prose li.task-list-item::marker {
+  content: none;
+}
+.docs-prose li.task-list-item > input {
+  margin: 0 0.5rem 0 -1.4rem;
+  vertical-align: baseline;
+}

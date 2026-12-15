@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import markdownItAnchor from "markdown-it-anchor";
+import markdownItTaskLists from "markdown-it-task-lists";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SITE, "..");
@@ -194,6 +195,8 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("node_modules/**");
 
   eleventyConfig.amendLibrary("md", (md) => {
+    // "- [ ] item" becomes a checkbox (read only), as on GitHub.
+    md.use(markdownItTaskLists);
     md.use(markdownItAnchor, {
       // The same ids as GitHub, so a link such as "README.md#aliases" works on both.
       slugify: (text) => text.trim().toLowerCase().replace(/[^\w\- ]+/g, "").replace(/ /g, "-"),

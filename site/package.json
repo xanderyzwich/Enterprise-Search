@@ -12,6 +12,7 @@
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "markdown-it-anchor": "^10.1.0",
+    "markdown-it-task-lists": "^2.1.1",
     "mermaid": "^12.4.1",
     "tailwindcss": "^4.3.5"
   }

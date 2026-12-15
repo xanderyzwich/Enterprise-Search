@@ -632,7 +632,7 @@ Add one line per notable change or decision, newest last.
   signal each fails a test. (4) `./test-all.sh` runs the frontend checks, the API tests and the browser tests (it starts
   and stops the system, and finds a Chromium on the machine without downloading one). One run passed: 88 unit tests,
   461 API tests, 33 browser tests.
-- 2026-12-18: Documentation of the structure (branch `docs/architecture-and-layout`). Audit: the architecture was described in
+- 2026-12-15: Documentation of the structure (branch `docs/architecture-and-layout`). Audit: the architecture was described in
   four places, each partly, with no overview and no map of the code. New `docs/architecture.md`: the parts and ports
   (with a diagram), who owns which data, the flows through the real classes (search, type-ahead, index build), the
   contract chain, errors, the layers and a "where to look" table. Stale text fixed: the DataSources README said "no

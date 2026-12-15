@@ -8,23 +8,40 @@ detail of each part, and the rules for the code are in two short documents:
 
 ```mermaid
 flowchart LR
-  browser([Browser]) -->|"/api/..."| proxy["Frontend container<br/>nginx + Nuxt SPA :3000"]
-  proxy -->|"/api removed"| api["API<br/>Spring Boot :8080"]
-  api -->|"ranked ids, facets"| es[("Elasticsearch :9200<br/>derived index")]
-  api -->|"records, stock, vehicles"| pg[("PostgreSQL :5432<br/>source of truth")]
+  browser([Browser])
+  subgraph docker["Docker Compose (local mode)"]
+    subgraph fe["Frontend container"]
+      proxy["nginx + Nuxt SPA :3000"]
+      docs["/docs/ pages<br/>static files"]
+    end
+    api["API container<br/>Spring Boot :8080"]
+    es[("Elasticsearch container :9200<br/>derived index")]
+    pg[("PostgreSQL container :5432<br/>source of truth")]
+  end
+  browser -->|"/ and /api/..."| proxy
+  proxy --> docs
+  proxy -->|"/api removed"| api
+  api -->|"ranked ids, facets"| es
+  api -->|"records, stock, vehicles"| pg
   api -.->|"build and rebuild the index"| es
   pg -.->|"batched read"| api
 ```
 
+Everything inside the box runs in Docker. In `remote` mode a data store runs elsewhere, and its container is not
+started (see the point on `local` and `remote` mode below).
+
 | Part | Technology | Owns |
 |---|---|---|
 | Frontend | Vue 3, Nuxt 3 (SPA), nginx in the container | The screens, and the search state in the URL |
+| Documentation site | 11ty and Tailwind, built into the frontend image | The `/docs/` pages, made from the repository's markdown files |
 | API | Spring Boot 4, Java 21 | The HTTP contract, the search rules, the index build |
 | Search index | Elasticsearch 9.3 | Ranking, facet counts, highlights, suggestions |
 | Database | PostgreSQL 17 | The catalog: SKUs, brands, categories, vehicles, fitment and stock |
 
-- The browser calls only `/api/...`. A proxy removes the `/api` prefix. In a container this is nginx, and in
+- The browser calls only `/api/...` for data. A proxy removes the `/api` prefix. In a container this is nginx, and in
   development it is the Nuxt dev server. The build holds no API address, so there is no CORS set-up.
+- nginx also serves the documentation pages under `/docs/`. They are static files, so they need no API and no
+  data store. See [The documentation site](#the-documentation-site).
 - The frontend never contacts a data store. Only the API does.
 - The API has a second port, 8081, for monitoring (`/actuator/...`). The browser cannot reach it.
 - Each data store runs in a container (`local` mode) or elsewhere (`remote` mode). One file chooses:
@@ -106,6 +123,30 @@ A data store that cannot answer gives a 503 problem-details answer with `Retry-A
 errors stay 500, so a bug is not hidden. `/livez` checks no store, and `/readyz` checks both. The page shows
 the message and a "Try again" button for a 503.
 
+## The documentation site
+
+The markdown files of the repository are also published as web pages at `/docs/`. The **Docs** link in the
+header of the app opens them. The site is not part of the product, but it is part of what is delivered, so it
+is built and served with the app.
+
+- **Source:** `site/` holds the 11ty setup. `site/eleventy.config.js` lists the pages (16 files) and their
+  addresses. The build copies each file, points its relative links at the matching page (or at the file on
+  GitHub when it is not a page), and renders it. It fails when a listed file is missing.
+- **Build:** the frontend `Dockerfile` has a `docs` stage. It runs the 11ty build, and the result is copied
+  into the nginx image at `/docs/`. For this the build context of that image is the repository root, and the root
+  `.dockerignore` sends only `Frontend`, `site` and the markdown files.
+- **Serving:** nginx has a `/docs/` location before the single-page-app fallback. Without it, `/docs/` would
+  show the app. The header link is a plain `<a>`, because a router link stays inside the app.
+- **Pages with logic:** the changelog page shows `CHANGELOG.md` newest first, with the versions grouped. The
+  Mermaid diagrams are drawn in the browser by a script that is copied from the npm package.
+- **Look:** the app and the docs share one theme (colours and the IBM Plex Mono font). The colours are written
+  twice, in `Frontend/assets/css/tailwind.css` and `site/styles/site.css`. Change both or neither.
+- **No network:** the fonts and the diagram script are files in the image. The pages make no request to another
+  site.
+- **No tests:** on purpose. A link to a file that is not a page goes to GitHub, and the build prints the list.
+- **Development:** `nuxt dev` does not serve `/docs/`. Run `cd site && npm run serve` and open
+  http://localhost:3001/docs/.
+
 ## Layers
 
 | In the API | In the frontend |
@@ -135,3 +176,5 @@ API package rules: they are kept by review.
 | Every decision with its reason | "Decisions so far" in [AGENTS.md](../AGENTS.md), and "Key technical decisions" in the [README](../README.md) |
 | How the project changed, and why | [CHANGELOG.md](../CHANGELOG.md) |
 | What is left to do | [BACKLOG.md](../BACKLOG.md) |
+| The documentation pages and their addresses | `site/eleventy.config.js` (the list of pages) and `site/_includes/page.njk` (the layout) |
+| How `/docs/` is served | `Frontend/nginx.conf.template` and the `docs` stage of `Frontend/Dockerfile` |

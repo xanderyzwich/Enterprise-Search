@@ -1,6 +1,9 @@
 services:
   frontend:
-    build: .
+    build:
+      # The repository root, so the image can build the documentation site (see the Dockerfile).
+      context: ..
+      dockerfile: Frontend/Dockerfile
     image: enterprise-search-frontend:local
     environment:
       API_UPSTREAM: ${API_UPSTREAM:-http://api:8080}

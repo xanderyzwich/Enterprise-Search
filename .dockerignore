@@ -1,0 +1,12 @@
+# The frontend image is built from the repository root (Frontend/compose.yaml). It needs the
+# Frontend and site folders and every markdown file (the documentation pages), and nothing else:
+# the API sources and the seed data stay out of the build context.
+*
+!Frontend
+!site
+!**/*.md
+**/node_modules
+**/.nuxt
+**/.output
+**/_site
+**/_content

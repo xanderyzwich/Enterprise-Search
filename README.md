@@ -9,6 +9,9 @@ index. Search has filters, a vehicle filter, type-ahead and aliases for old name
 searches measures the relevance. Open http://localhost:3000, or use the API alone:
 `curl 'localhost:3000/api/search?q=brake+pads'`.
 
+These documents are also a small website. The **Docs** link in the header of the app opens it
+(http://localhost:3000/docs/). See [Documentation site](#documentation-site).
+
 ## Setup instructions
 
 Prerequisite: Docker with Compose.
@@ -199,6 +202,29 @@ CI checks both files in the workflow `API contract`, as two separate checks: "Op
 to date" and "Frontend types are up to date". Make both required in the branch protection of `main`.
 The workflow has no path filter, so the checks report on every pull request.
 
+## Documentation site
+
+The markdown files of this repository are also published as web pages at `/docs/` of the frontend,
+with a side list, the diagram of the architecture, and the changelog newest first. The pages are
+built from the files, so there is nothing to keep in step. The build is in [site](site), and the
+frontend image runs it (nginx serves the result). `site/eleventy.config.js` lists the pages.
+
+To edit the site with reload, run it on its own port (the app is not served there):
+
+```bash
+cd site && npm install && npm run serve   # http://localhost:3001/docs/
+```
+
+A link to a file that is not a page (code, scripts, config) goes to the file on GitHub. The site has no tests
+on purpose: it is not part of the product.
+
+## How this was built
+
+This project was built with an AI coding agent (Claude Code), which the exercise allows. The owner set the
+working agreements, reviewed every change, and made every push and pull request.
+[AGENTS.md](AGENTS.md) holds the agreements and every decision. [CHANGELOG.md](CHANGELOG.md) records each
+change, why it was made, and how it was checked. Commits made by the agent carry a co-author line.
+
 ## Repository layout
 
 | Path | Contents |
@@ -208,6 +234,7 @@ The workflow has no path filter, so the checks report on every pull request.
 | [DataSources](DataSources) | PostgreSQL and Elasticsearch containers |
 | [config](config) | Configuration files for all components |
 | [docs](docs) | The architecture overview and the data rules |
+| [site](site) | The documentation site: builds these markdown files into the `/docs/` pages |
 | `run.sh`, `stop.sh` | Start and stop the system |
 | `test-all.sh` | Run every test: frontend, API and browser |
 | `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |

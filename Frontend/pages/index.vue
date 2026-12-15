@@ -11,7 +11,7 @@ const { newSearch } = useSearchUrl()
 <template>
   <div class="mx-auto max-w-3xl space-y-8">
     <div class="space-y-2">
-      <h1 class="text-3xl font-semibold tracking-tight">
+      <h1 class="text-3xl font-semibold tracking-tight text-primary [text-shadow:0_0_10px_rgb(255_176_0/0.25)]">
         Find the right part
       </h1>
       <p class="text-muted-foreground">

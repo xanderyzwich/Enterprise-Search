@@ -42,8 +42,9 @@ flowchart LR
 
 ## A search: `GET /search`
 
-1. **Controller** (`SearchController`) reads and checks the parameters into a `SearchCriteria`. A bad value
-   gives a 400 problem-details answer.
+1. **Controller** (`SearchController`) reads the parameters into a `SearchCriteria`. The `SearchCriteria` checks
+   its own values (for example the text length, the number of filter values, the year and the page). A bad value throws, and
+   `ApiExceptionHandler` turns that into a 400 problem-details answer.
 2. **`SearchService`** turns the criteria into a `PartSearchQuery`. `CategoryMatcher` names the categories
    that the typed words mean, so a more specific name can rank first.
 3. **`PartSearcher`** queries the `parts` alias in Elasticsearch. It knows the fields and the ranking, and
@@ -76,7 +77,7 @@ The page then shows the cards, the filters from the facet counts, and a note whe
 1. Read the SKUs from Postgres in batches of 1,000, with brand, category and fitment.
 2. Map each SKU to a `Part`, then to a `PartDocument` (the stored form).
 3. Write them to a new index `parts-<timestamp>` (`PartIndex`). The settings, analyzers and mapping are in
-   `search/parts-index.json`, and the synonym rules from `synonyms.txt` are put into it.
+   `search/parts-index.json`, and the synonym rules from `search/synonyms.txt` are put into it.
 4. Check that the document count equals the SKU count.
 5. Move the alias `parts` to the new index in one atomic step. Search never sees a half-built index. The last
    two indices are kept.

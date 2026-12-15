@@ -526,3 +526,4 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   the search). The base path is the name of the repository, and the repository setting Pages > Source must be "GitHub
   Actions". Both builds were checked: in the public build all 987 root-relative addresses are under the prefix.
 - 3.24.00 (2026-12-15): Merged [PR #24](https://github.com/xanderyzwich/Enterprise-Search/pull/24) (branch `feature/top-bar`).
+- 3.25.00 (2026-12-15): Merged [PR #25](https://github.com/xanderyzwich/Enterprise-Search/pull/25) (branch `docs/redact-exercise-source`).

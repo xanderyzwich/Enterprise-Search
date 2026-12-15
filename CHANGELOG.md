@@ -503,3 +503,8 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   reasoning (the post-filter facets, the nested fitment, the liveness check, the known-failure test), and each has a
   place in the full list. The four new pages are in the site's page list. Every relative link and anchor in the
   markdown files was checked.
+- 3.21.02 (2026-12-15): Consistency check of all README files (branch `docs/readme-restructure`). Versions, ports, counts, file and script
+  names and every sample query of the README were checked against the code and the live system. Three stale lines were wrong
+  and are gone with the other "Status:" footers (five files): the API README said suggestions were not built, the Frontend
+  README said there were no frontend tests, and the Elasticsearch README said that search came next. The footers repeated the
+  README, this file and the backlog, and went stale. The Frontend README now describes the theme and the font.

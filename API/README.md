@@ -344,6 +344,3 @@ cam belt, cambelt => timing belt      # an alias: the left side finds the right 
 curl localhost:8081/actuator/metrics/search.requests
 docker logs enterprise-search-api-1 2>&1 | grep 'search q='
 ```
-
-Status: the API runs in watch mode and as a container, builds the search index and serves
-search. Not built: suggestions, a single-SKU endpoint, and the index health check.

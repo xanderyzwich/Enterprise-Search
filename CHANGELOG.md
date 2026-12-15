@@ -520,4 +520,9 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   docs layout. The docs lose the sticky bar and the "Back to search" link (the nav has "search") and get a footer with
   the source, issue and edit links. The theme file of the author's site is not loaded, so the pages need no network. The
   colour tokens `green` and `cyan` and the cursor animation are written in both stylesheets, like the other tokens.
+- 3.23.02 (2026-12-15): The docs are built by a workflow and published to GitHub Pages (branch `feature/top-bar`). `.github/workflows/site.yml` builds the site on a pull
+  request (a missing page fails the check) and deploys it from `main`. Two build variables: `DOCS_BASE` (where the pages are
+  served: `/docs/` in the image, `/<repository name>/` on Pages) and `DOCS_MODE` (`public` leaves out the top bar's link to
+  the search). The base path is the name of the repository, and the repository setting Pages > Source must be "GitHub
+  Actions". Both builds were checked: in the public build all 987 root-relative addresses are under the prefix.
 - 3.24.00 (2026-12-15): Merged [PR #24](https://github.com/xanderyzwich/Enterprise-Search/pull/24) (branch `feature/top-bar`).

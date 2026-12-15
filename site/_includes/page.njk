@@ -38,7 +38,9 @@
           <span class="inline-block animate-blink text-amber motion-reduce:animate-none" aria-hidden="true">_</span>
         </p>
         <nav class="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:ml-auto" aria-label="Sites">
+          {%- if mode == "local" %}
           <a class="font-medium text-muted-foreground hover:text-cyan" href="/"><span class="text-border" aria-hidden="true">--</span>search</a>
+          {%- endif %}
           <a class="font-semibold text-amber" href="{{ '/' | url }}" aria-current="true"><span class="text-border" aria-hidden="true">--</span>docs</a>
         </nav>
         <nav class="flex gap-4 text-sm" aria-label="Project links">

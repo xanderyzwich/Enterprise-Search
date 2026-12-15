@@ -26,7 +26,28 @@ repository root, so no step is needed. To edit the site with reload, run it on i
 cd site && npm install && npm run serve   # http://localhost:3001/docs/
 ```
 
-`npm run build` writes the pages to `_site/`. `nuxt dev` does not serve `/docs/`.
+`npm run build` writes the pages to `_site/`. `DOCS_BASE` and `DOCS_MODE` change the address and the top bar (see below). `nuxt dev` does not serve `/docs/`.
+
+## Publish to GitHub Pages
+
+The workflow `.github/workflows/site.yml` builds the site on every pull request that changes markdown, `site/` or the
+workflow. A pull request only builds it, so a file that is missing from `PAGES` fails the check. A push to `main`
+also deploys the result to GitHub Pages.
+
+- **Once per repository:** in the settings, set Pages > Source to "GitHub Actions". The workflow cannot do that.
+- **The address** is `/<repository name>/` under the owner's Pages address (`/Enterprise-Search/` for this
+  repository), not `/docs/`. The workflow sets `DOCS_BASE` to it. Every link, the stylesheet, the fonts and the
+  diagram script follow it. The path is the name of the repository: renaming the repository changes it.
+- **`DOCS_MODE=public`** is set too. In this mode the top bar has no link to the search, because there is no app
+  on Pages. In the image (`local`, the default) the link is there.
+
+To see the public build on your machine, serve the output under the prefix:
+
+```bash
+cd site && DOCS_BASE=/Enterprise-Search/ DOCS_MODE=public npm run build
+mkdir -p /tmp/pages && ln -sfn "$PWD/_site" /tmp/pages/Enterprise-Search
+python3 -m http.server 3002 -d /tmp/pages   # then open http://localhost:3002/Enterprise-Search/
+```
 
 ## Add a page
 

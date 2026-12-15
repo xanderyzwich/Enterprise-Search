@@ -14,7 +14,12 @@ const SITE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SITE, "..");
 const REPOSITORY = "https://github.com/xanderyzwich/Enterprise-Search";
 const BRANCH = "main";
-const PATH_PREFIX = "/docs/";
+// Where the pages are served. The image serves them under /docs/. On GitHub Pages they are at the root of the
+// project address (/<repository name>/), so the workflow sets DOCS_BASE.
+const PATH_PREFIX = `/${(process.env.DOCS_BASE || "/docs/").replace(/^\/+|\/+$/g, "")}/`;
+// "local": the build in the image, next to the app (the bar links to the search). "public": the build for GitHub Pages,
+// where there is no app.
+const MODE = process.env.DOCS_MODE === "public" ? "public" : "local";
 
 // Repository file -> address on the site, in navigation order. `group` is the heading in the side
 // list. `title` is the page title and the nav label; it is not read from the file, because a few
@@ -192,6 +197,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget("./styles/");
   eleventyConfig.addGlobalData("navigation", navigation());
   eleventyConfig.addGlobalData("repository", REPOSITORY);
+  eleventyConfig.addGlobalData("mode", MODE);
   // The author's site, linked from the top bar.
   eleventyConfig.addGlobalData("home", "https://coreydmccarty.dev/");
   // The font is copied from the package too: the docs make no request to another site.

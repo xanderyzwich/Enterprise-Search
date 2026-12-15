@@ -23,6 +23,7 @@ the same commit. If nothing changed, it does nothing. If the description cannot 
 | `API` | The API, the migrations, the seed data or the workflow change | `./mvnw verify`. The tests start PostgreSQL and Elasticsearch with Testcontainers. |
 | `Frontend` | The frontend or the workflow changes | `npm run lint`, `npm run typecheck`, `npm test` |
 | `API contract` | Every pull request, and every push to `main` | Two checks, below |
+| `Site` | Markdown, `site/` or the workflow changes | Builds the documentation site. On a push to `main` it also deploys it to GitHub Pages. |
 
 Each workflow also runs on a push to `main`, with the same filters. A new commit on a branch cancels the older run of that branch.
 
@@ -47,10 +48,16 @@ The Maven wrapper downloads Maven from Maven Central and does not retry. A short
 twice, so both workflows fetch Maven first, up to three times, with a pause. The build and the tests are never
 retried, so a flaky or failing test still shows.
 
+## The documentation site
+
+The workflow `Site` builds the pages with the same page list and fails if a listed file is missing. On a pull request
+it stops there. On a push to `main` it also publishes the pages to GitHub Pages, at `/<repository name>/`, without the
+link to the search (see [About this site](../site/README.md)). The pages have no tests. The setting Pages > Source must
+be "GitHub Actions", and only the owner can set it.
+
 ## What CI does not run
 
 - **The browser tests.** CI does not start the whole system. Run `./test-all.sh` before you push. See
   [Testing](testing.md).
-- **The documentation site.** It has no tests and no build step in CI. The frontend image builds it.
 - **Anything with the remote.** The owner makes every push, pull request and merge. The agent that helped build the
   project makes none. See [AGENTS.md](../AGENTS.md).

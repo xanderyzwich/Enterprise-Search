@@ -1,0 +1,69 @@
+name: Site
+
+# Builds the documentation site from the markdown files, and publishes it to GitHub Pages when `main` changes.
+# A pull request only builds it, so a missing file in the page list fails the check.
+# Set once in the repository: Settings > Pages > Source: GitHub Actions.
+on:
+  pull_request:
+    paths:
+      - "**.md"
+      - "site/**"
+      - ".github/workflows/site.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**.md"
+      - "site/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel an older run of the same branch when a new commit arrives.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      # The pages are served at /<repository name>/, and the link to the search is left out (there is no app).
+      - run: npm run build
+        working-directory: site
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
+          DOCS_MODE: public
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/_site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # One deploy at a time, and a running deploy is not cancelled.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

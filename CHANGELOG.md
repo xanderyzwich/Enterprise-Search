@@ -494,3 +494,4 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   Fonts request of the app is gone. The part highlights and the in-stock text have colours for the dark background, and
   the search page heading is amber. In the docs sidebar the group headers are amber and the current page is light blue.
   Task lists show as checkboxes. Lint, type check and all 88 + 461 + 33 tests pass.
+- 3.21.00 (2026-12-15): Merged [PR #21](https://github.com/xanderyzwich/Enterprise-Search/pull/21) (branch `docs/site`).

@@ -437,4 +437,13 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   changelog (`Requirements.md` asks for the README, the code, and a talk about decisions and trade-offs), and the log had
   grown to two thirds of AGENTS.md. The 78 entries moved unchanged. AGENTS.md keeps the agreements and the decision
   table, and one line that points here. Entry dates were also corrected to the dates of their commits.
-
+- 2026-12-15: Documentation site at `/docs/` of the frontend (branch `docs/site`). `site/` copies the 16 markdown files
+  of the repository (the list is in `site/eleventy.config.js`) and builds them with 11ty and Tailwind: a side list, previous and
+  next links, the Mermaid diagrams (the script is copied from the package, so no network is used), and this changelog newest
+  first with each entry folded. A link to a file that is not a page goes to GitHub. The frontend image builds the pages in
+  a new stage, and nginx serves them at `/docs/`. For that, the build context of the image is now the repository root, with a root
+  `.dockerignore` that sends only `Frontend`, `site` and the markdown files, and `Frontend/.dockerignore` is gone. The header of the
+  app has a plain **Docs** link (a router link would stay in the single-page app). `AGENTS.md` is a page, at `/docs/decisions/`.
+  The pages have no tests, on purpose. The README has two new sections: the site, and how the project was built with an agent.
+  Decisions: system fonts (the app loads Geist from Google Fonts at run time, the docs make no outside request); changelog titles
+  are the first sentence, cut at 85 characters, with the full text in the folded part.

@@ -6,6 +6,8 @@
           Enterprise Search
         </NuxtLink>
         <span class="text-sm text-muted-foreground">Auto parts for this store</span>
+        <!-- A plain link: /docs is static files served by nginx, not a page of the router. -->
+        <a href="/docs/" class="ml-auto text-sm text-muted-foreground hover:text-foreground">Docs</a>
       </div>
     </header>
     <main class="mx-auto max-w-6xl px-4 py-6">

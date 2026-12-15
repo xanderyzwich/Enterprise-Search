@@ -175,6 +175,11 @@ It serves the app with `nginx:alpine`.
   `http://api:8080`). nginx reads it when the container starts, so the image holds no
   address.
 - nginx sends unknown paths to `index.html`, so client-side routes work.
+- nginx serves the documentation pages under `/docs/`. They are static files. The image builds them in
+  its own stage from the markdown files of the repository, so the build context is the repository root
+  (`Frontend/compose.yaml`) and the root `.dockerignore` limits what is sent. The **Docs** link in
+  `app.vue` is a plain link, not a router link, for this reason. `nuxt dev` does not serve `/docs/`: run
+  the site on its own port (see the root README).
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 

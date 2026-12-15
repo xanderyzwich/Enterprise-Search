@@ -159,6 +159,27 @@ is built and served with the app.
 A call goes down, never up. Lint checks the frontend rules, so a wrong import fails the build. No test checks the
 API package rules: they are kept by review.
 
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [Frontend](../Frontend) | Nuxt single-page app |
+| [API](../API) | Spring Boot API |
+| [DataSources](../DataSources) | PostgreSQL and Elasticsearch containers |
+| [config](../config) | Configuration files for all components |
+| [docs](../docs) | The architecture overview, the data rules, the key decisions, testing, and CI |
+| [site](../site) | The documentation site: builds these markdown files into the `/docs/` pages |
+| `run.sh`, `stop.sh` | Start and stop the system |
+| `test-all.sh` | Run every test: frontend, API and browser |
+| `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
+| `compose.yaml` | Joins the compose files of the four components |
+| [Requirements.md](../Requirements.md) | The exercise requirements, with working notes |
+| [AGENTS.md](../AGENTS.md) | Working agreements and every decision |
+| [CHANGELOG.md](../CHANGELOG.md) | What changed and why, one entry for each notable change |
+| [BACKLOG.md](../BACKLOG.md) | Upcoming work |
+| [.githooks](../.githooks) | The pre-commit hook |
+| [.github/workflows](../.github/workflows) | CI: the API tests, the API contract check and the frontend checks |
+
 ## Where to look
 
 | You want to see | Open |
@@ -173,7 +194,7 @@ API package rules: they are kept by review.
 | The search page | `Frontend/pages/search.vue`, `composables/useSearch.ts`, `composables/useSearchUrl.ts` |
 | Type-ahead on the page | `components/search/SearchTextField.vue`, `composables/useSuggestions.ts` |
 | The data rules and the generator | [data-rules.md](data-rules.md) and `API/src/main/java/com/example/partsearch/seed/SeedGenerator.java` |
-| Every decision with its reason | "Decisions so far" in [AGENTS.md](../AGENTS.md), and "Key technical decisions" in the [README](../README.md) |
+| Every decision with its reason | [Key decisions](decisions.md), and "Decisions so far" in [AGENTS.md](../AGENTS.md) |
 | How the project changed, and why | [CHANGELOG.md](../CHANGELOG.md) |
 | What is left to do | [BACKLOG.md](../BACKLOG.md) |
 | The documentation pages and their addresses | `site/eleventy.config.js` (the list of pages) and `site/_includes/page.njk` (the layout) |

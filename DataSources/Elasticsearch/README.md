@@ -57,5 +57,3 @@ Check it by hand:
 curl 'localhost:9200/_cat/aliases/parts?v'
 curl 'localhost:9200/_cat/indices/parts-*?v'
 ```
-
-Status: container scripts and the index are done. The search queries come next.

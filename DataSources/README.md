@@ -31,7 +31,3 @@ are in each store's README.
 - `docker pull` fails with `docker-credential-desktop` not found (WSL): the Docker config
   names a credential helper that is not installed. If `~/.docker/config.json` contains
   only `{"credsStore": "desktop"}`, delete the file. Public images need no login.
-
-Status: `./run.sh` starts both stores. Postgres gets its schema (`Postgres/migrations/`) and the catalog
-(`Postgres/seed/`). The API builds the Elasticsearch index from Postgres when it starts (see
-[the API README](../API/README.md)).

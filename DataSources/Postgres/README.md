@@ -114,5 +114,3 @@ and `load.sql`. Make new files with `API/scripts/seed.sh`.
   past the loaded ids.
 - The script runs `psql` in a `postgres:17` container, as the migrate account. Loading about
   50,000 SKUs and 440,000 fitment rows takes a few seconds.
-
-Status: container scripts, schema and seed data are done.

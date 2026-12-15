@@ -86,6 +86,11 @@ only when neither fits.
   `Combobox` is the type-ahead list: a native `<datalist>` cannot group lines or match part numbers. They live in `components/ui`. Add one with
   `npx shadcn-vue@2.7.0 add <name>`. Use that exact version: the newest CLI needs a newer Node
   than 22.12. These files are vendored, so lint skips them.
+- **The theme** is an amber terminal look: dark colours as tokens in `assets/css/tailwind.css`, and the font IBM Plex
+  Mono from the npm package `@fontsource/ibm-plex-mono` (the app makes no request to a font service). The
+  [documentation site](../site/README.md) uses the same tokens, written in `site/styles/site.css`. Change both or
+  neither. Colours in a component come from the tokens, so a theme change needs no edit there. The part highlight and
+  the in-stock text are the exceptions: they have their own amber and green for the dark background.
 - **Our components** are page parts, not a UI kit. They are grouped by feature in folders:
   `components/search/` (the form and its fields), `components/results/` (the cards, the filters and the
   warehouse dialog) and `components/ui/` (shadcn). The folder is not part of the name:
@@ -179,7 +184,7 @@ It serves the app with `nginx:alpine`.
   its own stage from the markdown files of the repository, so the build context is the repository root
   (`Frontend/compose.yaml`) and the root `.dockerignore` limits what is sent. The **Docs** link in
   `app.vue` is a plain link, not a router link, for this reason. `nuxt dev` does not serve `/docs/`: run
-  the site on its own port (see the root README).
+  the site on its own port (see [Documentation site](../site/README.md)).
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 
@@ -250,7 +255,3 @@ On Node 22.12, npm shows an engine warning for `eslint-visitor-keys`, and ESLint
 
 Nuxt 3.21 runs on Node 22.12. Nuxt 4.7 needs Node 22.22.3 or newer. To upgrade Nuxt,
 upgrade Node first.
-
-Status: the frontend runs in watch mode and as a container. It has the search form, the
-results page with filters and the warehouse dialog. There are no automated frontend tests yet
-(ESLint and Stylelint run in CI).

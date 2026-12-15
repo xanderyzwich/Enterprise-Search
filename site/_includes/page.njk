@@ -6,7 +6,7 @@
     <title>{{ title }} · Enterprise Search docs</title>
     <link rel="stylesheet" href="{{ '/assets/site.css' | url }}">
   </head>
-  <body class="min-h-screen bg-background font-sans text-foreground antialiased">
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     {# The side list. One macro, used for the wide screen and for the folded list on a narrow one. #}
     {% macro pageList(groups, current) %}
       {% for group in groups %}
@@ -23,17 +23,32 @@
       {% endfor %}
     {% endmacro %}
 
-    <header class="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-      <div class="mx-auto flex max-w-7xl items-baseline gap-3 px-4 py-3">
-        <a href="/" class="text-lg font-semibold">Enterprise Search</a>
-        <span class="text-muted-foreground" aria-hidden="true">/</span>
-        <a href="{{ '/' | url }}" class="text-sm text-muted-foreground hover:text-foreground">Docs</a>
-        <a href="/" class="ml-auto text-sm text-muted-foreground hover:text-foreground">&larr; Back to search</a>
+    {# The top bar is the one of the app (Frontend/app.vue) and of the author's other projects: a status strip,
+       then a shell prompt with the links. Change both or neither. #}
+    <header class="border-b bg-muted">
+      <div class="border-b border-dashed px-4 py-1.5 text-[0.7rem] tracking-widest text-muted-foreground uppercase">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+          <span class="max-sm:hidden">~/enterprise-search/docs</span>
+          <span class="text-green"><span class="mr-1 text-[0.6rem]" aria-hidden="true">&#9679;</span>documentation</span>
+        </div>
+      </div>
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <p class="font-semibold whitespace-nowrap">
+          <a class="hover:underline" href="{{ home }}" title="Corey McCarty's site"><span class="text-green">corey</span><span class="text-muted-foreground">@</span><span class="text-cyan">mccarty.dev</span></a><span class="text-muted-foreground">:</span><a class="text-amber hover:underline" href="{{ '/' | url }}">~/enterprise-search</a><span class="text-muted-foreground">$</span>
+          <span class="inline-block animate-blink text-amber motion-reduce:animate-none" aria-hidden="true">_</span>
+        </p>
+        <nav class="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:ml-auto" aria-label="Sites">
+          <a class="font-medium text-muted-foreground hover:text-cyan" href="/"><span class="text-border" aria-hidden="true">--</span>search</a>
+          <a class="font-semibold text-amber" href="{{ '/' | url }}" aria-current="true"><span class="text-border" aria-hidden="true">--</span>docs</a>
+        </nav>
+        <nav class="flex gap-4 text-sm" aria-label="Project links">
+          <a class="text-muted-foreground hover:text-amber" href="{{ repository }}">github<span aria-hidden="true">&nbsp;&#8599;</span></a>
+        </nav>
       </div>
     </header>
 
-    <div class="mx-auto flex max-w-7xl gap-10 px-4 py-8">
-      <nav aria-label="Documentation" class="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-56 shrink-0 self-start overflow-y-auto lg:block">
+    <div class="mx-auto flex w-full max-w-7xl flex-1 gap-10 px-4 py-8">
+      <nav aria-label="Documentation" class="sticky top-6 hidden max-h-[calc(100vh-3rem)] w-56 shrink-0 self-start overflow-y-auto lg:block">
         {{ pageList(navigation, page.url) }}
       </nav>
 
@@ -58,11 +73,18 @@
           {% endif %}
         </nav>
 
-        <p class="mt-6 max-w-3xl text-xs text-muted-foreground">
-          This page is built from <a class="underline" href="{{ sourceUrl }}">{{ source }}</a> in the repository.
-        </p>
       </main>
     </div>
+
+    <footer class="border-t bg-muted px-4 py-6 text-center text-sm text-muted-foreground">
+      <p class="mb-2 text-foreground"><span class="text-green">corey</span>@<span class="text-cyan">mccarty.dev</span>:<span class="text-amber">~/enterprise-search</span>$ ./run.sh</p>
+      <p class="flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <a class="text-cyan hover:text-amber" href="{{ repository }}">Source on GitHub</a>
+        <a class="text-cyan hover:text-amber" href="{{ repository }}/issues">Report an issue</a>
+        <a class="text-cyan hover:text-amber" href="{{ sourceUrl }}">Edit this page</a>
+      </p>
+      <p class="mt-2">A project by <a class="text-cyan hover:text-amber" href="{{ home }}">Corey McCarty</a> &middot; Built with <a class="text-cyan hover:text-amber" href="https://www.11ty.dev/">Eleventy</a></p>
+    </footer>
 
     {# Diagrams: load the script only on a page that has one. The script is copied from the package,
        so there is no network request to another site. #}

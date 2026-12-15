@@ -88,8 +88,8 @@ only when neither fits.
   than 22.12. These files are vendored, so lint skips them.
 - **The theme** is an amber terminal look: dark colours as tokens in `assets/css/tailwind.css`, and the font IBM Plex
   Mono from the npm package `@fontsource/ibm-plex-mono` (the app makes no request to a font service). The
-  [documentation site](../site/README.md) uses the same tokens, written in `site/styles/site.css`. Change both or
-  neither. Colours in a component come from the tokens, so a theme change needs no edit there. The part highlight and
+  [documentation site](../site/README.md) uses the same tokens, written in `site/styles/site.css`, and the same top
+  bar (a status strip and a shell prompt with the links), which is the header in `app.vue`. Change both or neither. Colours in a component come from the tokens, so a theme change needs no edit there. The part highlight and
   the in-stock text are the exceptions: they have their own amber and green for the dark background.
 - **Our components** are page parts, not a UI kit. They are grouped by feature in folders:
   `components/search/` (the form and its fields), `components/results/` (the cards, the filters and the

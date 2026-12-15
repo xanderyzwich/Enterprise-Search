@@ -11,7 +11,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The blinking cursor of the top bar. */
+@theme {
+    --animate-blink: blink 1s step-end infinite;
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+}
+
 @theme inline {
+    --color-green: var(--green);
+    --color-cyan: var(--cyan);
+    --color-amber-dim: var(--amber-dim);
     --font-sans: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     --font-heading: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -86,6 +99,10 @@
     --sidebar-accent-foreground: #ffb000;
     --sidebar-border: #2e2618;
     --sidebar-ring: #c98f2e;
+    /* The colours of the top bar, besides primary (the amber). */
+    --green: #8fbf6b;
+    --cyan: #7fd8d4;
+    --amber-dim: #c98f2e;
 }
 
 .dark {

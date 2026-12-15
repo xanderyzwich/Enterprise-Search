@@ -514,3 +514,10 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   `Requirements.md` say so, `docs/decisions.md` and the README say that the demo runs locally, and the "Google Cloud sketch"
   is removed from the optional next steps. The remaining backlog items need no further work.
 - 3.23.00 (2026-12-15): Merged [PR #23](https://github.com/xanderyzwich/Enterprise-Search/pull/23) (branch `docs/close-open-questions`).
+- 3.23.01 (2026-12-15): One top bar for the app and the docs (branch `feature/top-bar`). The bar is the one of the author's other sites: a status strip
+  (`~/enterprise-search`), then a shell prompt (`corey@mccarty.dev:~/enterprise-search$`) with a blinking cursor, the
+  links (search, docs, github) and the current one in amber. It is the header of `Frontend/app.vue` and the header of the
+  docs layout. The docs lose the sticky bar and the "Back to search" link (the nav has "search") and get a footer with
+  the source, issue and edit links. The theme file of the author's site is not loaded, so the pages need no network. The
+  colour tokens `green` and `cyan` and the cursor animation are written in both stylesheets, like the other tokens.
+- 3.24.00 (2026-12-15): Merged [PR #24](https://github.com/xanderyzwich/Enterprise-Search/pull/24) (branch `feature/top-bar`).

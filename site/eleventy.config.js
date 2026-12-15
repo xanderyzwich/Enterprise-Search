@@ -192,6 +192,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget("./styles/");
   eleventyConfig.addGlobalData("navigation", navigation());
   eleventyConfig.addGlobalData("repository", REPOSITORY);
+  // The author's site, linked from the top bar.
+  eleventyConfig.addGlobalData("home", "https://coreydmccarty.dev/");
   // The font is copied from the package too: the docs make no request to another site.
   for (const weight of [400, 500, 600, 700]) {
     const file = `ibm-plex-mono-latin-${weight}-normal.woff2`;

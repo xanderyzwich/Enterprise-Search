@@ -40,6 +40,11 @@ cd site && npm install && npm run serve   # http://localhost:3001/docs/
 The app and the docs share one theme: an amber terminal look with the IBM Plex Mono font. The colours are written
 twice, in `Frontend/assets/css/tailwind.css` and `styles/site.css`. Change both or neither.
 
+The top bar is shared too: a status strip, then a shell prompt (`corey@mccarty.dev:~/enterprise-search$`) with the
+links, like the author's other projects. It is written twice, in `_includes/page.njk` and in `Frontend/app.vue`. The
+docs also have a footer with the source, issue and edit links. The theme file of the author's own site is not loaded:
+the tokens are copied, so the pages need no network.
+
 ## Tests
 
 There are none, on purpose. The site is not part of the product. A broken link shows as a link to GitHub, not as a

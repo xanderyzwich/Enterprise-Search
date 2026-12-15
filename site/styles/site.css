@@ -46,6 +46,13 @@
   --color-amber: #ffb000;
   --color-amber-dim: #c98f2e;
   --color-cyan: #7fd8d4;
+  --color-green: #8fbf6b;
+  --animate-blink: blink 1s step-end infinite;
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
   --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --font-mono: var(--font-sans);
 }

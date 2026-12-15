@@ -251,7 +251,7 @@ response records (springdoc). It is committed as [openapi.json](openapi.json), a
 builds its TypeScript types from that file. The running API also serves it at `/v3/api-docs`.
 
 - **Change an endpoint or a response record, then run `./sync-api-types.sh`** in the repository
-  root. The pre-commit hook does this for you (see the root README, "Git hooks").
+  root. The pre-commit hook does this for you (see [CI and checks](../docs/ci.md)).
 - `OpenApiSpecTests` fails when `openapi.json` is stale. It needs no database or Elasticsearch,
   and takes a few seconds. `scripts/generate-openapi.sh` rewrites the file.
 - Every response field is **required**, except the fields listed in `OpenApiConfig.OPTIONAL_FIELDS`

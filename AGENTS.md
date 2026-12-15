@@ -45,7 +45,8 @@ and reasoning, not the number of optional features.
 
 ## Writing style
 
-- The root README is for interviewers. Keep it short.
+- The root README is for interviewers. Keep it short. It has the four things the exercise asks for (setup,
+  architecture, sample queries, key decisions). Anything else goes on a page in `docs/`.
 - Write it in simplified technical English (ASD-STE100 style): short sentences (about 20
   words), one idea per sentence, active voice, imperative steps, one term for each
   concept, and no idioms. Technical nouns and verbs stay as they are.
@@ -129,8 +130,9 @@ enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the sam
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
   analyzers, synonyms) lives in `API/src/main/resources/search/`, because the API builds it
-- `docs/` the architecture overview (`architecture.md`) and the data rules (`data-rules.md`)
-- `site/` the documentation site: 11ty and Tailwind build the markdown files into the `/docs/` pages
+- `docs/` the architecture overview (`architecture.md`), the key decisions (`decisions.md`), the data rules
+  (`data-rules.md`), testing (`testing.md`) and CI (`ci.md`)
+- `site/` the documentation site: 11ty and Tailwind build the markdown files into the `/docs/` pages (see its README)
 - `Requirements.md` the requirements (with working notes), and `Retail_Search_Take_Home_Exercise.docx`, the original exercise
 - `.github/workflows/` CI (`api.yml`, `api-contract.yml`, `frontend.yml`), and `.githooks/pre-commit`, which keeps the OpenAPI file and the frontend types in step
 - `CHANGELOG.md` the log of notable changes and decisions, newest last

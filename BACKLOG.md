@@ -44,7 +44,7 @@ docs (see [AGENTS.md](AGENTS.md)).
 - A part detail page, and the alternatives of a part (both are optional in [AGENTS.md](AGENTS.md)).
 - Alias coverage for brands and for vehicle terms (for example "Chevy" for Chevrolet).
 - A "did you mean" line when a search finds nothing.
-- Hybrid or vector search. Left out on purpose (see the README). The free route is about a week of work. A
+- Hybrid or vector search. Left out on purpose (see the [README](README.md) and [Key decisions](docs/decisions.md)). The free route is about a week of work. A
   throwaway experiment (embed the part names with a small local model in a script, compare with lexical search on
   30 natural-language queries) would give evidence for one to two days.
 

@@ -495,3 +495,11 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   the search page heading is amber. In the docs sidebar the group headers are amber and the current page is light blue.
   Task lists show as checkboxes. Lint, type check and all 88 + 461 + 33 tests pass.
 - 3.21.00 (2026-12-15): Merged [PR #21](https://github.com/xanderyzwich/Enterprise-Search/pull/21) (branch `docs/site`).
+- 3.21.01 (2026-12-15): The root README has only what the exercise asks for (branch `docs/readme-restructure`). It had 247 lines, and
+  now has the setup, the architecture, the sample queries and 12 key decisions, with a link to the full list. The rest moved
+  to pages: `docs/decisions.md` (the full decision text, unchanged except links), `docs/testing.md` (the tests and how
+  relevance is checked), `docs/ci.md` (the hook, the workflows and the contract checks), `site/README.md` (the
+  documentation site) and the layout table in `docs/architecture.md`. The README also has the architecture diagram (with the Docker box). The 12 items keep the mechanisms that show the
+  reasoning (the post-filter facets, the nested fitment, the liveness check, the known-failure test), and each has a
+  place in the full list. The four new pages are in the site's page list. Every relative link and anchor in the
+  markdown files was checked.

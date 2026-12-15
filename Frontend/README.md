@@ -179,7 +179,7 @@ It serves the app with `nginx:alpine`.
   its own stage from the markdown files of the repository, so the build context is the repository root
   (`Frontend/compose.yaml`) and the root `.dockerignore` limits what is sent. The **Docs** link in
   `app.vue` is a plain link, not a router link, for this reason. `nuxt dev` does not serve `/docs/`: run
-  the site on its own port (see the root README).
+  the site on its own port (see [Documentation site](../site/README.md)).
 
 Open http://localhost:3000 (`FRONTEND_PORT`).
 

@@ -133,4 +133,5 @@ API package rules: they are kept by review.
 | Type-ahead on the page | `components/search/SearchTextField.vue`, `composables/useSuggestions.ts` |
 | The data rules and the generator | [data-rules.md](data-rules.md) and `API/src/main/java/com/example/partsearch/seed/SeedGenerator.java` |
 | Every decision with its reason | "Decisions so far" in [AGENTS.md](../AGENTS.md), and "Key technical decisions" in the [README](../README.md) |
+| How the project changed, and why | [CHANGELOG.md](../CHANGELOG.md) |
 | What is left to do | [BACKLOG.md](../BACKLOG.md) |

@@ -213,7 +213,8 @@ The workflow has no path filter, so the checks report on every pull request.
 | `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
 | `compose.yaml` | Joins the compose files of the four components |
 | [Requirements.md](Requirements.md) | The exercise requirements, with working notes |
-| [AGENTS.md](AGENTS.md) | Working agreements, every decision and the change log |
+| [AGENTS.md](AGENTS.md) | Working agreements and every decision |
+| [CHANGELOG.md](CHANGELOG.md) | What changed and why, one entry for each notable change |
 | [BACKLOG.md](BACKLOG.md) | Upcoming work |
 | [.githooks](.githooks) | The pre-commit hook |
 | [.github/workflows](.github/workflows) | CI: the API tests, the API contract check and the frontend checks |

@@ -484,3 +484,7 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   1.6.00 (the first search), 2.8.00 (vehicle lists, type-ahead) and 3.16.00 (the precision work). The numbers come from
   the git history: for each entry, the first merge that contained it. The "(later)" marks were dropped, because the
   version gives the order. `AGENTS.md` is published at `/docs/AGENTS/`.
+- 3.20.03 (2026-12-15): The architecture document covers the documentation site (branch `docs/site`). The diagram has a Docker
+  box around the four containers (the docs pages sit inside the frontend one), with the `/docs/` branch of nginx, the table of parts has the site, and a new section says how it is built (the `docs` stage of
+  the frontend image), served (the `/docs/` location before the app fallback), styled (two copies of the theme colours) and
+  run in development. The "Where to look" table points to the page list and to the nginx file.

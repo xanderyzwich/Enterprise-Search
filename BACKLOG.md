@@ -52,10 +52,9 @@ docs (see [AGENTS.md](AGENTS.md)).
 
 - Test refinement, tier one: the frontend test fakes are typed from the generated API types, the filter cap is 50 (the
   most values a facet lists, so the page cannot offer more than the API accepts), tests for `useSearch` and
-  `useSearchUrl`, and `./test-all.sh` (branch `test/tier-one-refinement`).
-- A relaxed search is marked: the optional `relaxation` field of the search response and a quiet line above the results (branch `feature/relaxed-search-notice`).
-- README: sample queries, how relevance is checked, and the key technical decisions in four groups (branch
-  `docs/readme-examples-decisions`).
+  `useSearchUrl`, and `./test-all.sh` (PR #19).
+- A relaxed search is marked: the optional `relaxation` field of the search response and a quiet line above the results (PR #18).
+- README: sample queries, how relevance is checked, and the key technical decisions in four groups (PR #17).
 - Retry the Maven download in the API checks, and cache it (PR #15).
 - Precision golden lines (attributes in the names, 48 names of two or three words), the product word in the
   category matcher ("brake pad hardware"), and the product-alone retry ("oil pan gasket") (PR #16).

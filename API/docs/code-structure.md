@@ -3,7 +3,7 @@
 Rules for the Java packages under `com.example.partsearch`. Follow them for new code and for
 moves. Update the package table in the [API README](../README.md) in the same commit.
 
-- **Layers by role, and calls go down.** `controller`, then `service`, then `postgres` or
+- **Layers by role, and calls go down.** (No test checks the package rules: they are kept by review.) `controller`, then `service`, then `postgres` or
   `elasticsearch`. A store package never imports a service.
 - **A package holds one kind of thing.** Do not mix classes that do work with the data they pass
   around. Put the data and the exceptions in subpackages. The classes that do the work stay at

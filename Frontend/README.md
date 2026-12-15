@@ -58,6 +58,17 @@ generated file. `types/api.ts` gives the types the short names the pages use (`S
 
 ## Code structure
 
+| Folder | Holds |
+|---|---|
+| `pages/` | The two screens: `index.vue` (the search form) and `search.vue` (filters and results) |
+| `components/search/`, `components/results/` | Our components, by feature. `components/ui/` is shadcn-vue (vendored) |
+| `composables/` | Loading and state: `useSearch`, `useSearchUrl`, `useSuggestions`, `useVehicleOptions`, `useWarehouseCheck`, `useCategoryShortcuts` |
+| `api/client.ts` | The one typed client, the only place with URLs |
+| `utils/`, `types/` | Plain code (URL rules, filter chips, highlight parsing, notice text) and the API types |
+| `tests/` | `utils/`, `composables/` and `api/` (unit), `e2e/` (browser), `helpers/` (typed fake answers) |
+| `lib/`, `assets/css/` | The shadcn-vue helper and the styles |
+| `scripts/`, `Dockerfile`, `nginx.conf.template` | Run, build and the proxy of the container |
+
 The layers, the import rules, the composable and test rules are in
 [docs/code-structure.md](docs/code-structure.md). The import rules between layers fail the lint,
 so a component cannot call the network and plain code in `utils/` cannot import Vue.
@@ -112,7 +123,9 @@ problem body (RFC 9457). A failed connection is not wrapped: it has no status.
 
 The composables are `useVehicleOptions`, `useSuggestions` and `useWarehouseCheck`. They use only Vue and
 our own modules, so a unit test runs them with a fake client. `useSearch`, `useCategoryShortcuts` and
-`useSearchUrl` use Nuxt's data fetching or the router and belong to a page. The end-to-end tests cover them.
+`useSearchUrl` use Nuxt's data fetching or the router and belong to a page. A unit test gives `useSearch` and
+`useSearchUrl` stand-ins for the Nuxt functions (`vi.stubGlobal`). `useCategoryShortcuts` and the pages are covered by
+the end-to-end tests.
 
 `useSearchUrl` holds the search parameters. They are read from the URL, and a change pushes a new URL.
 The pages keep only layout and wiring. The rules for the filter chips are in `utils/filters.ts`.

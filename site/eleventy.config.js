@@ -23,6 +23,7 @@ const PAGES = [
   { source: "README.md", url: "/", title: "Enterprise Retail Search", label: "Home", group: "Overview" },
   { source: "docs/architecture.md", url: "/architecture/", title: "Architecture", group: "Overview" },
   { source: "Requirements.md", url: "/requirements/", title: "Requirements", group: "Overview" },
+  { source: "docs/decisions.md", url: "/decisions/", title: "Key decisions", group: "Overview" },
   { source: "AGENTS.md", url: "/AGENTS/", title: "AGENTS.md", group: "Overview" },
   { source: "API/README.md", url: "/api/", title: "API", group: "Components" },
   { source: "API/docs/code-structure.md", url: "/api/code-structure/", title: "API code structure", group: "Components" },
@@ -34,6 +35,9 @@ const PAGES = [
   { source: "docs/data-rules.md", url: "/data/rules/", title: "Data rules", group: "Data" },
   { source: "API/src/main/resources/seed/README.md", url: "/data/seed/", title: "Seed data", group: "Data" },
   { source: "config/README.md", url: "/configuration/", title: "Configuration", group: "Project" },
+  { source: "docs/testing.md", url: "/testing/", title: "Testing", group: "Project" },
+  { source: "docs/ci.md", url: "/ci/", title: "CI and checks", group: "Project" },
+  { source: "site/README.md", url: "/site/", title: "About this site", group: "Project" },
   { source: "CHANGELOG.md", url: "/changelog/", title: "Changelog", group: "Project", changelog: true },
   { source: "BACKLOG.md", url: "/backlog/", title: "Backlog", group: "Project" },
 ];

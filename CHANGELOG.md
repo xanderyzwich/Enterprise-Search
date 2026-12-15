@@ -526,3 +526,9 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   the search). The base path is the name of the repository, and the repository setting Pages > Source must be "GitHub
   Actions". Both builds were checked: in the public build all 987 root-relative addresses are under the prefix.
 - 3.24.00 (2026-12-15): Merged [PR #24](https://github.com/xanderyzwich/Enterprise-Search/pull/24) (branch `feature/top-bar`).
+- 3.24.01 (2026-12-15): The original exercise document is not in the repository any more (branch `docs/redact-exercise-source`). The `.docx` is
+  removed from the tree, kept on the owner's machine and added to `.gitignore`. `AGENTS.md` and `Requirements.md` say that
+  it is kept locally. The earlier commits still contain the file: the history was not rewritten.
+- 3.24.02 (2026-12-15): The company name in `Requirements.md` (the interview disclaimer) is replaced with `[REDACTED]`, and the file says so. No other
+  file in the repository named the company. The earlier commits still contain the name.
+- 3.25.00 (2026-12-15): Merged [PR #25](https://github.com/xanderyzwich/Enterprise-Search/pull/25) (branch `docs/redact-exercise-source`).

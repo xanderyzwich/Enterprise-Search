@@ -1,7 +1,7 @@
 # Enterprise Retail Search â€” Proof of Concept (POC)
 
-Technical interview / take-home exercise. Source: `Retail_Search_Take_Home_Exercise.docx`
-(same directory). This file is a verbatim restructuring of that document for reference.
+Technical interview / take-home exercise. Source: the original exercise document, which is kept locally and is not in the repository.
+This file is a restructuring of that document for reference. The company name is replaced with `[REDACTED]`.
 
 ## 1. Objective
 
@@ -59,8 +59,8 @@ Functionality, search relevance, architecture, code quality and your reasoning â
 ## 5. Interview-only disclaimer
 
 This is a hypothetical exercise solely for technical interview evaluation. It is not a
-request to build a solution for AutoZone, does not represent or describe any existing
-AutoZone system or initiative, and is not intended for production or business use.
+request to build a solution for [REDACTED], does not represent or describe any existing
+[REDACTED] system or initiative, and is not intended for production or business use.
 **Do not use any proprietary company data, code, documents or confidential information.**
 
 ---

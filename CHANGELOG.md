@@ -513,3 +513,4 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   owner's machine, with no cloud deployment, and hybrid search is out of scope. `AGENTS.md` and the working notes of
   `Requirements.md` say so, `docs/decisions.md` and the README say that the demo runs locally, and the "Google Cloud sketch"
   is removed from the optional next steps. The remaining backlog items need no further work.
+- 3.23.00 (2026-12-15): Merged [PR #23](https://github.com/xanderyzwich/Enterprise-Search/pull/23) (branch `docs/close-open-questions`).

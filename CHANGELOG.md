@@ -488,3 +488,9 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   box around the four containers (the docs pages sit inside the frontend one), with the `/docs/` branch of nginx, the table of parts has the site, and a new section says how it is built (the `docs` stage of
   the frontend image), served (the `/docs/` location before the app fallback), styled (two copies of the theme colours) and
   run in development. The "Where to look" table points to the page list and to the nginx file.
+- 3.20.04 (2026-12-15): The amber terminal theme of the docs also styles the app (branch `docs/site`). The colours are
+  the ones of coreydmccarty.dev and the datapy docs, written as tokens in `Frontend/assets/css/tailwind.css` and
+  `site/styles/site.css` (change both or neither). The font is IBM Plex Mono from the npm package in both, so the Google
+  Fonts request of the app is gone. The part highlights and the in-stock text have colours for the dark background, and
+  the search page heading is amber. In the docs sidebar the group headers are amber and the current page is light blue.
+  Task lists show as checkboxes. Lint, type check and all 88 + 461 + 33 tests pass.

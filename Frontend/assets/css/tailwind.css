@@ -1,5 +1,9 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
+/* IBM Plex Mono, from the npm package (no request to another site). The docs site uses the same font. */
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -8,7 +12,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     --font-heading: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -48,38 +52,40 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    /* The amber terminal theme of the docs site (site/styles/site.css): change both or neither. */
+    color-scheme: dark;
+    --background: #0b0a08;
+    --foreground: #ede6d6;
+    --card: #17140f;
+    --card-foreground: #ede6d6;
+    --popover: #17140f;
+    --popover-foreground: #ede6d6;
+    --primary: #ffb000;
+    --primary-foreground: #14110a;
+    --secondary: #17140f;
+    --secondary-foreground: #ede6d6;
+    --muted: #17140f;
+    --muted-foreground: #9a8f79;
+    --accent: #231d12;
+    --accent-foreground: #ffb000;
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: #2e2618;
+    --input: #2e2618;
+    --ring: #c98f2e;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --radius: 0.375rem;
+    --sidebar: #17140f;
+    --sidebar-foreground: #ede6d6;
+    --sidebar-primary: #ffb000;
+    --sidebar-primary-foreground: #14110a;
+    --sidebar-accent: #231d12;
+    --sidebar-accent-foreground: #ffb000;
+    --sidebar-border: #2e2618;
+    --sidebar-ring: #c98f2e;
 }
 
 .dark {
@@ -121,7 +127,13 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    background: radial-gradient(ellipse at top, rgb(255 176 0 / 0.05), transparent 55%), var(--background);
+    @apply text-foreground;
     @apply font-sans;
     }
+}
+
+::selection {
+  background-color: #ffb000;
+  color: #14110a;
 }

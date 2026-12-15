@@ -5,17 +5,49 @@
 @plugin "@tailwindcss/typography";
 @source "../_includes";
 
+/* The font files are copied to assets/fonts (see eleventy.config.js), next to the stylesheet. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2");
+}
+
+
 @theme {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.145 0 0);
-  --color-muted: oklch(0.97 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
-  --color-border: oklch(0.922 0 0);
-  --color-primary: oklch(0.205 0 0);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-ring: oklch(0.708 0 0);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* The amber-phosphor terminal theme of coreydmccarty.dev and the datapy docs. */
+  --color-background: #0b0a08;
+  --color-foreground: #ede6d6;
+  --color-muted: #17140f;
+  --color-muted-foreground: #9a8f79;
+  --color-border: #2e2618;
+  --color-primary: #ffb000;
+  --color-primary-foreground: #14110a;
+  --color-ring: #c98f2e;
+  --color-inset: #0f0d0a;
+  --color-amber: #ffb000;
+  --color-amber-dim: #c98f2e;
+  --color-cyan: #7fd8d4;
+  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-sans);
 }
 
 @layer base {
@@ -24,6 +56,21 @@
   }
   html {
     scroll-padding-top: 5rem;
+    color-scheme: dark;
+    background: var(--color-background);
+  }
+  body {
+    background:
+      radial-gradient(ellipse at top, rgb(255 176 0 / 0.05), transparent 55%),
+      var(--color-background);
+  }
+  ::selection {
+    background-color: var(--color-amber);
+    color: #14110a;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
   }
 }
 
@@ -31,7 +78,7 @@
 .docs-prose {
   --tw-prose-body: var(--color-foreground);
   --tw-prose-headings: var(--color-foreground);
-  --tw-prose-links: var(--color-foreground);
+  --tw-prose-links: var(--color-cyan);
   --tw-prose-bold: var(--color-foreground);
   --tw-prose-code: var(--color-foreground);
   --tw-prose-th-borders: var(--color-border);
@@ -44,10 +91,37 @@
 }
 .docs-prose a {
   text-underline-offset: 3px;
-  text-decoration-color: var(--color-ring);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-cyan);
+  font-weight: 500;
 }
 .docs-prose a:hover {
-  text-decoration-color: var(--color-foreground);
+  color: var(--color-amber);
+  text-decoration-style: solid;
+  text-decoration-color: var(--color-amber);
+}
+.docs-prose h1 {
+  color: var(--color-amber);
+  text-shadow: 0 0 10px rgb(255 176 0 / 0.25);
+}
+.docs-prose h2 {
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 0.25rem;
+}
+.docs-prose h2::before {
+  content: "## ";
+  color: var(--color-amber-dim);
+}
+.docs-prose h3::before {
+  content: "### ";
+  color: var(--color-amber-dim);
+}
+.docs-prose thead th {
+  color: var(--color-amber);
+}
+.docs-prose blockquote {
+  border-left: 3px solid var(--color-amber-dim);
+  background: var(--color-muted);
 }
 /* A heading is a link to itself (for copying an address). It should not look like one. */
 .docs-prose :is(h1, h2, h3, h4) a {
@@ -56,9 +130,10 @@
   font-weight: inherit;
 }
 .docs-prose :not(pre) > code {
-  background: var(--color-muted);
+  background: var(--color-inset);
+  color: var(--color-amber);
   border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
+  border-radius: 0.25rem;
   padding: 0.1rem 0.35rem;
   font-weight: 400;
   font-size: 0.85em;
@@ -68,10 +143,10 @@
   content: none;
 }
 .docs-prose pre {
-  background: var(--color-muted);
+  background: var(--color-inset);
   color: var(--color-foreground);
   border: 1px solid var(--color-border);
-  border-radius: 0.625rem;
+  border-radius: 0.25rem;
   font-size: 0.85em;
 }
 .docs-prose pre.mermaid {

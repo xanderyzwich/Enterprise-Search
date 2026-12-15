@@ -188,6 +188,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget("./styles/");
   eleventyConfig.addGlobalData("navigation", navigation());
   eleventyConfig.addGlobalData("repository", REPOSITORY);
+  // The font is copied from the package too: the docs make no request to another site.
+  for (const weight of [400, 500, 600, 700]) {
+    const file = `ibm-plex-mono-latin-${weight}-normal.woff2`;
+    eleventyConfig.addPassthroughCopy({ [`node_modules/@fontsource/ibm-plex-mono/files/${file}`]: `assets/fonts/${file}` });
+  }
   // Mermaid is copied from the package, so the diagrams need no network.
   eleventyConfig.addPassthroughCopy({ "node_modules/mermaid/dist/mermaid.min.js": "assets/mermaid.min.js" });
   // _content is generated and gitignored, but must still be read.

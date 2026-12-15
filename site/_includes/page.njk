@@ -10,12 +10,12 @@
     {# The side list. One macro, used for the wide screen and for the folded list on a narrow one. #}
     {% macro pageList(groups, current) %}
       {% for group in groups %}
-        <p class="mt-5 mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:mt-0">{{ group.name }}</p>
+        <p class="mt-5 mb-1 text-xs font-semibold tracking-wide text-amber uppercase first:mt-0">{{ group.name }}</p>
         <ul class="space-y-0.5">
           {% for item in group.items %}
             <li>
               <a href="{{ item.url | url }}"
-                 class="block rounded-md px-2 py-1 text-sm {% if item.url == current %}bg-muted font-medium{% else %}text-muted-foreground hover:bg-muted hover:text-foreground{% endif %}"
+                 class="block rounded-md px-2 py-1 text-sm {% if item.url == current %}bg-muted font-semibold text-cyan{% else %}text-muted-foreground hover:text-amber{% endif %}"
                  {% if item.url == current %}aria-current="page"{% endif %}>{{ item.title }}</a>
             </li>
           {% endfor %}
@@ -72,7 +72,7 @@
         var script = document.createElement("script");
         script.src = "{{ '/assets/mermaid.min.js' | url }}";
         script.onload = function () {
-          window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+          window.mermaid.initialize({ startOnLoad: false, theme: "dark", themeVariables: { edgeLabelBackground: "#0b0a08" }, securityLevel: "strict" });
           window.mermaid.run({ querySelector: "pre.mermaid" });
         };
         document.head.appendChild(script);

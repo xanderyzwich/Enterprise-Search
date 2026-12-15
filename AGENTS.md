@@ -200,7 +200,7 @@ Roughly in order:
    account, no lockout, no TLS locally, so TLS is necessary for any real deployment. Test:
    401 without credentials, 200 with them, `/readyz` still open.
 9. Optional: `remote-sim` profile for exercising the remote path locally,
-   hybrid or vector search, Google Cloud sketch.
+   hybrid or vector search. (Both were dropped, and there is no Google Cloud sketch: see "Open questions".)
 
 ## Out of scope (observability)
 
@@ -210,8 +210,11 @@ everything". `/actuator/prometheus` already shows how to connect them.
 
 ## Open questions
 
-- Is the build done live in the interview, or beforehand and demonstrated?
-- Is hybrid or vector search in scope?
+None. They were answered on 2026-12-15:
+
+- **Live or beforehand?** The system is built beforehand and demonstrated.
+- **Where is the demo?** On the owner's machine (`./run.sh`). There is no cloud deployment, and none is planned.
+- **Is hybrid or vector search in scope?** No. It is left out on purpose (see [docs/decisions.md](docs/decisions.md)).
 
 ## Log
 

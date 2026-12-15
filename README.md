@@ -135,7 +135,7 @@ Each item has the reason, and the cost where there is one. The detail of each is
     known bad result must keep failing, and the test says when a change fixes it, so a fix is never missed.
 12. **Left out on purpose.** Hybrid and vector search: this is an unpaid proof of concept with limited time, and the
     measured gaps are not ones that embeddings fix. The path is open. Also no observability stack, no cart and no
-    cloud deployment. The known limits are in [BACKLOG.md](BACKLOG.md).
+    cloud deployment (the demo runs locally). The known limits are in [BACKLOG.md](BACKLOG.md).
 
 [Full decision list](docs/decisions.md)
 

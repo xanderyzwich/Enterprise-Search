@@ -32,4 +32,6 @@ are in each store's README.
   names a credential helper that is not installed. If `~/.docker/config.json` contains
   only `{"credsStore": "desktop"}`, delete the file. Public images need no login.
 
-Status: both containers and their start/stop scripts work; no schema, seed data or index yet.
+Status: `./run.sh` starts both stores. Postgres gets its schema (`Postgres/migrations/`) and the catalog
+(`Postgres/seed/`). The API builds the Elasticsearch index from Postgres when it starts (see
+[the API README](../API/README.md)).

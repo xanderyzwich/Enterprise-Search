@@ -53,6 +53,9 @@ Request flow:
 
 The frontend never contacts Elasticsearch.
 
+[docs/architecture.md](docs/architecture.md) has the diagram, the flows through the code (search, type-ahead,
+index build), who owns which data, and a map of where to look.
+
 ## Sample queries
 
 Type these in the search box at http://localhost:3000, or send them to the API:
@@ -204,8 +207,13 @@ The workflow has no path filter, so the checks report on every pull request.
 | [API](API) | Spring Boot API |
 | [DataSources](DataSources) | PostgreSQL and Elasticsearch containers |
 | [config](config) | Configuration files for all components |
+| [docs](docs) | The architecture overview and the data rules |
 | `run.sh`, `stop.sh` | Start and stop the system |
 | `test-all.sh` | Run every test: frontend, API and browser |
 | `sync-api-types.sh` | Rebuild the OpenAPI file and the frontend types |
+| `compose.yaml` | Joins the compose files of the four components |
+| [Requirements.md](Requirements.md) | The exercise requirements, with working notes |
+| [AGENTS.md](AGENTS.md) | Working agreements, every decision and the change log |
 | [BACKLOG.md](BACKLOG.md) | Upcoming work |
 | [.githooks](.githooks) | The pre-commit hook |
+| [.github/workflows](.github/workflows) | CI: the API tests, the API contract check and the frontend checks |

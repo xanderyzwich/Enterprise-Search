@@ -2,14 +2,9 @@
 
 Spring Boot REST API with JPA/Hibernate.
 
-Planned tasks:
-
-- Done: build the search index from PostgreSQL (see Search index below).
-- Provide these endpoints: search, single SKU, facet counts, suggestions, health.
-- Build Elasticsearch queries. Map the responses to DTOs.
-- Read the full SKU records from PostgreSQL in one query for each result page.
-  Keep the search order. Skip missing records.
-- Write structured logs and metrics. Read the configuration from environment variables.
+It checks a request, asks Elasticsearch to rank the parts, and reads the live record of each part from
+PostgreSQL. It also builds the search index. The overview, with the flows through the code, is in
+[docs/architecture.md](../docs/architecture.md).
 
 The API uses the data stores in [DataSources](../DataSources/README.md).
 
@@ -134,22 +129,25 @@ Packages are layers. Each layer has its own types, and the service maps between 
 | `controller.advice` | One error shape for the API (RFC 9457 problem details) | `ApiExceptionHandler` |
 | `controller.dto` | The JSON the controllers return (and what OpenAPI describes) | `SearchResponse`, `WarehouseCheckResponse`, `SuggestionsResponse`, `ProblemResponse` |
 | `config` | Application-wide setup | `OpenApiConfig` |
-| `service` | Business logic | `SearchService`, `VehicleService` and the other services |
-| `service.dto` | What the services take and return | `Part`, `SearchCriteria`, `SearchPage`, `WarehouseStock` |
+| `service` | Business logic | `SearchService` (a search, end to end), `CategoryMatcher` (a more specific category ranks first), `SuggestionService`, `VehicleService`, `InventoryService` (live stock), `IndexService` (builds the index) and `IndexStartupRunner` (builds it at startup) |
+| `service.dto` | What the services take and return | `Part`, `SearchCriteria`, `SearchPage`, `Suggestion`, `VehicleOptions`, `WarehouseStock`, `IndexResult` |
 | `service.exception` | Business failures the controllers handle | `SearchUnavailableException`, `SkuNotFoundException` |
-| `postgres.repository` | Reads Postgres (Spring Data, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository` |
+| `postgres.repository` | Reads Postgres (Spring Data, read only) | `SkuRepository`, `InventoryRepository`, `VehicleRepository`, `CategoryRepository` |
 | `postgres.entity` | The rows, as JPA entities | `SkuEntity`, `BrandEntity`, `CategoryEntity`, `InventoryEntity`, `VehicleEntity` |
-| `elasticsearch.index` | Builds and manages the index: settings, mapping, alias | `PartIndex`, `IndexDefinition` |
+| `elasticsearch.index` | Builds and manages the index: settings, mapping, alias, and the synonym rules | `PartIndex`, `IndexDefinition`, `SynonymRules` |
 | `elasticsearch.index.entity` | What is stored in an index | `PartDocument` |
 | `elasticsearch.search` | Queries the index | `PartSearcher`, `PartSuggester` |
 | `elasticsearch.search.dto` | What goes into and comes out of a search | `PartSearchQuery`, `PartSearchResult`, `PartSuggestions` |
 | `elasticsearch.exception` | Store failures a caller can retry | `IndexUnavailableException` |
-| `seed` | The seed data generator (a tool) | |
+| `seed` | The seed data generator (a tool) | `SeedGenerator` |
+
+Not Java, in `src/main/resources/`: `search/` (the index mapping `parts-index.json` and the aliases `synonyms.txt`), `seed/` (the
+input files of the generator) and `application.properties`.
 
 Calls go down: `controller`, then `service`, then `postgres` or `elasticsearch`. A store
 package never imports a service. Inside `elasticsearch`, `search` may use `index` (it reads the
 alias name), and `index` never uses `search`. `entity` means something stored, and `dto` means
-data passed in or out. Each name means the same in every layer.
+data passed in or out. Each name means the same in every layer. No test checks these rules: they are kept by review.
 
 ## Search index
 

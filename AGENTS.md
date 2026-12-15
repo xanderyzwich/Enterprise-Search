@@ -22,14 +22,15 @@ and reasoning, not the number of optional features.
   stacking fix-up commits. A distinct change gets a new commit.
 - **Never amend or rebase pushed commits.** Once a commit has been pushed, it is
   final. Correct it with a new commit.
-- **Branches.** `main` holds the baseline docs. Work happens on feature branches
-  (current: `feature/search-poc`), never directly on `main`.
+- **Branches.** Work happens on feature branches, never directly on `main`. The owner merges the pull
+  requests.
 - **Clean tree before switching branches.** Never discard uncommitted changes you did
   not make.
 - **Lint before committing.** For frontend changes run `npm run lint` in `Frontend/` and
   confirm 0 errors. Do not fix unrelated warnings in the same commit. The API has no
   linter yet.
-- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint, the type check, the unit tests and
+- **CI on pull requests.** `.github/workflows/frontend.yml` runs lint, the type check, the unit tests,
+  `api-contract.yml` checks that `API/openapi.json` and the frontend types are up to date, and
   `api.yml` runs the API tests (`./mvnw verify`, which starts its own Postgres and
   Elasticsearch with Testcontainers). Each runs only when files in its own project (or its
   workflow file) change (the API workflow also watches `DataSources/Postgres/migrations/` and
@@ -57,6 +58,8 @@ and reasoning, not the number of optional features.
   keeps the exercise's own wording ("front end").
 
 ## Code structure
+
+For the big picture (the parts, the flows, who owns which data), read [docs/architecture.md](docs/architecture.md).
 
 Before you add, move or rename a Java class, read
 [API/docs/code-structure.md](API/docs/code-structure.md). It holds the package rules: layers by role, one name for one meaning (`dto`, `entity`, `exception`,
@@ -125,13 +128,15 @@ enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the sam
 - `DataSources/progress.sh` spinner and progress bar helpers for scripts
 - `DataSources/Elasticsearch/` container scripts and compose file. The index itself (mapping,
   analyzers, synonyms) lives in `API/src/main/resources/search/`, because the API builds it
-- `docs/` data rules (`data-rules.md`)
+- `docs/` the architecture overview (`architecture.md`) and the data rules (`data-rules.md`)
+- `Requirements.md` the requirements (with working notes), and `Retail_Search_Take_Home_Exercise.docx`, the original exercise
+- `.github/workflows/` CI (`api.yml`, `api-contract.yml`, `frontend.yml`), and `.githooks/pre-commit`, which keeps the OpenAPI file and the frontend types in step
 - `BACKLOG.md` upcoming work (move an item to "Done" with the pull request that did it)
 - `config/` `local.env` (defaults), `remote.env.example` (template) and a README that
   lists every variable and explains remote stores
 - `run.sh`, `stop.sh`, `test-all.sh` (every test: frontend, API, browser), `compose.yaml` at the root
 
-## Next steps (after the boilerplate PR)
+## Original plan, and what is left
 
 Roughly in order:
 
@@ -148,7 +153,7 @@ Roughly in order:
    count check, atomic alias switch, keeps the last two indices), startup mode
    `SEARCH_INDEX_ON_STARTUP`, `IndexServiceTests`. 50,000 SKUs index in about 9 seconds (28 MB).
 5. API endpoints: ~~search with facets, warehouse check~~ done (`SearchController`, `SkuController`,
-   `PartSearcher`, `SearchService`, 86 tests). Still open: single SKU, suggestions, alternatives. Observability
+   `PartSearcher`, `SearchService`, 86 tests). Suggestions and the vehicle lists are done too. Not built: a single-SKU endpoint and the alternatives of a part. Observability
    status: debug mode done (request JSON and `took`; no per-hit explanations); one log line for each
    search done (plain key=value text, no request id or hydration time, not Boot structured logging);
    metrics done (`search.requests`, `search.zero.results`, `search.stale.hits`; no hydration time);
@@ -167,11 +172,10 @@ Roughly in order:
 6. Type safety end to end:
    - Frontend: `typescript`, `vue-tsc` and a `typecheck` script (`nuxt typecheck`): DONE
      (2026-12-11), and CI runs it. Still to do: mention it next to lint in the commit rule.
-   - API types: DONE (2026-12-11, see the OpenAPI decision). Still open: call the API through
-     a typed client (`openapi-fetch`) in a composable, and document the query parameters
-     better (`sort`, `brandType` are plain strings in the spec). Contract-first (hand-written
+   - API types: DONE (2026-12-11, see the OpenAPI decision). The typed client (`openapi-fetch`) is done too (PR #10). Contract-first (hand-written
      `openapi.yaml`, code generated on both sides) is the alternative that was not chosen.
-7. Search UI, then the relevance evaluation set and results.
+7. ~~Search UI, then the relevance evaluation set and results.~~ Done: the search screen, and the golden queries
+   (`GoldenQueryTests`, PRs #12 to #16).
 8. Reach goal: actuator pages in the frontend. The route `/api-health/*` maps to the
    actuator endpoints with the same name (`/api-health/health`, `/api-health/info`,
    `/api-health/metrics`, `/api-health/metrics/<name>`). Each page shows the current
@@ -628,4 +632,14 @@ Add one line per notable change or decision, newest last.
   signal each fails a test. (4) `./test-all.sh` runs the frontend checks, the API tests and the browser tests (it starts
   and stops the system, and finds a Chromium on the machine without downloading one). One run passed: 88 unit tests,
   461 API tests, 33 browser tests.
+- 2026-12-18: Documentation of the structure (branch `docs/architecture-and-layout`). Audit: the architecture was described in
+  four places, each partly, with no overview and no map of the code. New `docs/architecture.md`: the parts and ports
+  (with a diagram), who owns which data, the flows through the real classes (search, type-ahead, index build), the
+  contract chain, errors, the layers and a "where to look" table. Stale text fixed: the DataSources README said "no
+  schema, seed data or index yet"; the API README had a "Planned tasks" list of finished work; `AGENTS.md` named
+  `feature/search-poc` as the current branch, listed done steps as open and omitted `api-contract.yml`; the
+  frontend docs said `useSearch` and `useSearchUrl` had only browser tests. Missing text added: the root README layout
+  table (docs, compose, requirements, CI), the API package table (`CategoryMatcher`, `IndexService`, `SynonymRules`,
+  `CategoryRepository` and more), a frontend folder table. Finding: no test enforces the API package rules (the
+  frontend rules are lint rules); they are kept by review.
 

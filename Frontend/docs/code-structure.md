@@ -37,7 +37,8 @@ A call goes down this list, never up.
   - *Plain Vue* (`useVehicleOptions`, `useSuggestions`, `useWarehouseCheck`): import `ref`, `watch` and
     `computed` from `vue`, and the client from `~/api/client`. A unit test runs them with a fake client.
   - *Nuxt-bound* (`useSearch`, `useCategoryShortcuts`, `useSearchUrl`): use `useAsyncData`, `useRoute` or
-    `useRouter`. The end-to-end tests cover them.
+    `useRouter`. A unit test gives `useSearch` and `useSearchUrl` stand-ins for the Nuxt functions
+    (`vi.stubGlobal`). The end-to-end tests cover `useCategoryShortcuts` and the pages.
 - **Latest answer wins.** A composable that can send two requests keeps a counter and ignores an
   answer that is not from the latest request. Cancel the old request when the API allows it.
 - **A failure is a state, not a crash.** Return it (`failed`, `failure`, an empty list). Do not throw
@@ -74,8 +75,11 @@ A call goes down this list, never up.
 ## Tests
 
 - **Unit tests** (`npm test`) are in `tests/`, in the folder that matches the source. They run in
-  Node. Test the plain code and the plain Vue composables. Replace the API client with
-  `vi.mock('~/api/client')`, and use fake timers for a pause.
+  Node. Test the plain code and the composables. Replace the API client with
+  `vi.mock('~/api/client')`, and use fake timers for a pause. Give a Nuxt-bound composable stand-ins
+  for `useRoute`, `useRouter` or `useAsyncData` with `vi.stubGlobal`.
+- **Fake API answers are typed.** Build them with the builders in `tests/helpers/api.ts`, which take the
+  generated types, so a contract change breaks the test at compile time.
 - **Test the hard cases:** answers in the wrong order, a failure, an empty answer. Check that a test can
   fail: remove the guard it tests and see it go red.
 - **End-to-end tests** (`npm run e2e`) are in `tests/e2e/`. They run in a real browser against the

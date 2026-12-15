@@ -4,7 +4,7 @@ Working agreements and running notes for this repository. Humans and coding agen
 should read this before making changes, and update it when a decision is made.
 
 - Requirements (source of truth): [Requirements.md](Requirements.md)
-- Original exercise text: `Retail_Search_Take_Home_Exercise.docx`
+- Original exercise document: kept locally, not in the repository (see `Requirements.md`)
 - Deliverable documentation: [README.md](README.md)
 
 ## Project summary
@@ -133,7 +133,7 @@ enforced by `Frontend/eslint.config.mjs`. Update `Frontend/README.md` in the sam
 - `docs/` the architecture overview (`architecture.md`), the key decisions (`decisions.md`), the data rules
   (`data-rules.md`), testing (`testing.md`) and CI (`ci.md`)
 - `site/` the documentation site: 11ty and Tailwind build the markdown files into the `/docs/` pages (see its README)
-- `Requirements.md` the requirements (with working notes), and `Retail_Search_Take_Home_Exercise.docx`, the original exercise
+- `Requirements.md` the requirements (with working notes). The original exercise document is not in the repository
 - `.github/workflows/` CI (`api.yml`, `api-contract.yml`, `frontend.yml`), and `.githooks/pre-commit`, which keeps the OpenAPI file and the frontend types in step
 - `CHANGELOG.md` the log of notable changes and decisions, newest last
 - `BACKLOG.md` upcoming work (move an item to "Done" with the pull request that did it)

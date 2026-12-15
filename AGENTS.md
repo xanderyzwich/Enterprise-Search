@@ -581,26 +581,26 @@ Add one line per notable change or decision, newest last.
   `~/.m2/repository`). Decision to review: the build and the tests are not retried, so a flaky or failing test
   still shows. Maven's own dependency downloads retry 3 times by default and are unchanged. Tested here with the
   loop only (flaky, always failing and the real wrapper); the workflows themselves can run only on GitHub.
-- 2026-12-16: Precision golden lines (branch `feature/relevance-precision`). `GoldenQueryTests` has a new expectation,
+- 2026-12-14: Precision golden lines (branch `feature/relevance-precision`). `GoldenQueryTests` has a new expectation,
   `names: a;b` (at least 90% of the top names hold every word), and expectations can be joined with `|`. 20 lines check
   that the typed attribute is in the names (material, position, size, type, brand): all pass, 24 of 24 in the top
   results. 48 lines check names of two or three words in all 12 groups: 46 pass. Two known failures: "oil pan
   gasket" (0 results: two words are in no part and the retry lets only one miss) and "brake pad hardware" (the 806
   brake pads: Brake Pads names all its words, the hardware kit lacks "kit"). 283 golden lines in all.
-- 2026-12-16: Precision fix 1, the product word (branch `feature/relevance-precision`). `CategoryMatcher` also matches a
+- 2026-12-14: Precision fix 1, the product word (branch `feature/relevance-precision`). `CategoryMatcher` also matches a
   category that holds the last word of the text and more than half of its own words (at least two matched):
   weight is 4 per matched word plus the head bonus 4. "brake pad hardware" now gives Brake Hardware Kits (it
   lacked "kit") and not the 806 pads, whose full name matched but is only a modifier of the product "hardware".
   Side effect to know: "brake pad kit" gives the hardware kits too. Two unit tests; one known mark removed.
   451 API tests pass.
-- 2026-12-16: Precision fix 2, the product alone (branch `feature/relevance-precision`). `PartSearcher.search` has a
+- 2026-12-14: Precision fix 2, the product alone (branch `feature/relevance-precision`). `PartSearcher.search` has a
   third step: with three words or more, and nothing found even with one word allowed to miss, it searches the
   last word alone (`PartSearchQuery.withText`; the category boosts are dropped, they belong to the old text).
   "oil pan gasket" and "valve cover gasket" give Gaskets and Seals (before, 0 results). Side effect to know: unknown
   words before a product are ignored, so "xxyy zzqq blade" shows blades. The response does not say so (same
   backlog item as the first retry). One unit test and one golden line added; both known marks removed.
   453 API tests pass.
-- 2026-12-16: README (branch `docs/readme-examples-decisions`). The root README was out of date: "Sample queries" said "Not
+- 2026-12-14: README (branch `docs/readme-examples-decisions`). The root README was out of date: "Sample queries" said "Not
   written yet", "Relevance before features" said "planned", and "do not use mocks" was overstated. Now: a table of
   sample queries (each one run through the frontend proxy on the rebuilt stack: same top categories as written),
   "How relevance is checked" (the golden queries and their command), and "Key technical decisions" in four groups
@@ -610,10 +610,10 @@ Add one line per notable change or decision, newest last.
   trial, per Elastic's docs and forum, to be re-checked before relying on it). "Known limits" in the README repeats three open items of `BACKLOG.md`, and
   the README links to it. Also fixed here: the Frontend UI row said highlights use
   `v-html` (PR #10 replaced it).
-- 2026-12-16: BACKLOG.md is in the repository now (branch `docs/readme-examples-decisions`). It was a local file; it is rewritten for
+- 2026-12-14: BACKLOG.md is in the repository now (branch `docs/readme-examples-decisions`). It was a local file; it is rewritten for
   readers: finished items moved to "Done" with their PR numbers, the answered README plan removed, the 400-errors item
   narrowed to "more than 20 filter values", and an interview item and a hybrid-search idea added.
-- 2026-12-17: A relaxed search is marked (branch `feature/relaxed-search-notice`). `PartSearchResult`, `SearchPage` and
+- 2026-12-14: A relaxed search is marked (branch `feature/relaxed-search-notice`). `PartSearchResult`, `SearchPage` and
   `SearchResponse` get an optional `relaxation` (`kind` ONE_WORD_MAY_MISS or PRODUCT_WORD_ONLY, and `searchedText`).
   It is set in the retry ladder of `PartSearcher.search`, and left out when the search ran as typed or when even
   the retries found nothing (nothing to explain). The page shows a quiet line (`RelaxedNotice`, wording in
@@ -623,7 +623,7 @@ Add one line per notable change or decision, newest last.
   the way: "spark plug set" never needed the retry (3 words need 75% to match), so the README row and a code
   comment that used it as the example were wrong; both are fixed. 460 API tests, 80 frontend unit tests and 33
   browser tests pass.
-- 2026-12-17: Test refinement, tier one (branch `test/tier-one-refinement`). (1) The filter cap is 50, not 20: the facets
+- 2026-12-14: Test refinement, tier one (branch `test/tier-one-refinement`). (1) The filter cap is 50, not 20: the facets
   list up to 50 values (`PartSearcher.FACET_SIZE`), so with a cap of 20 a shopper could tick a 21st box and get a 400.
   A test ties the two numbers. This replaces the unguarded case that the 2026-12-15 entry left open. (2) The frontend
   test fakes are built by typed builders in `tests/helpers/api.ts`, from the generated types. Checked by breaking a

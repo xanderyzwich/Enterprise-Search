@@ -84,23 +84,27 @@ function rewriteLinks(markdown, source) {
 }
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const inlineCode = (text) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+// Code spans and links, the only markdown a changelog title may hold.
+const inlineCode = (text) =>
+  escapeHtml(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
 // CHANGELOG.md is a plain list, newest last, so that adding an entry is one appended line. The
 // page shows it newest first, with the date and a short title on each line and the rest folded.
 function changelogView(markdown) {
   const lines = markdown.split("\n");
-  const first = lines.findIndex((line) => /^- \d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line));
+  const first = lines.findIndex((line) => /^- \d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line));
   const intro = lines.slice(0, first).join("\n").trimEnd();
   const entries = [];
   for (const line of lines.slice(first)) {
-    if (/^- \d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line)) entries.push([line.slice(2)]);
+    if (/^- \d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\): /.test(line)) entries.push([line.slice(2)]);
     else entries[entries.length - 1].push(line.replace(/^ {2}/, ""));
   }
   let lastMajor = null;
   const rendered = entries.reverse().map((entry) => {
     const text = entry.join("\n").trim();
-    const [, version, date, rest] = text.match(/^(\d+\.\d+) \((\d{4}-\d{2}-\d{2})\): ([\s\S]*)$/);
+    const [, version, date, rest] = text.match(/^(\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\): ([\s\S]*)$/);
     const branch = rest.match(/\(branch `([^`]+)`[^)]*\)/)?.[1];
     // The title is the first sentence, without the branch note.
     const sentenceEnd = rest.search(/\.(\s|$)/);

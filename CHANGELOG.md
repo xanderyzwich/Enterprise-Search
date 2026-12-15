@@ -508,3 +508,4 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   and are gone with the other "Status:" footers (five files): the API README said suggestions were not built, the Frontend
   README said there were no frontend tests, and the Elasticsearch README said that search came next. The footers repeated the
   README, this file and the backlog, and went stale. The Frontend README now describes the theme and the font.
+- 3.22.00 (2026-12-15): Merged [PR #22](https://github.com/xanderyzwich/Enterprise-Search/pull/22) (branch `docs/readme-restructure`).

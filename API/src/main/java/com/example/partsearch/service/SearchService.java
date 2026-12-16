@@ -75,27 +75,43 @@ public class SearchService {
 				.toList();
 
 		List<SearchPage.Facet> facets = result.facets().entrySet().stream()
-				.map(e -> new SearchPage.Facet(e.getKey(), e.getValue().stream()
-						.map(b -> new SearchPage.FacetValue(b.value(), b.count()))
-						.toList()))
+				.map(e -> toFacet(e.getKey(), e.getValue()))
 				.toList();
 
 		long totalNanos = System.nanoTime() - start;
-		meters.timer("search.requests").record(totalNanos, TimeUnit.NANOSECONDS);
-		if (result.total() == 0) {
-			meters.counter("search.zero.results").increment();
-		}
-
-		log.info("search q=\"{}\" vehicle={} categories={} brands={} brandTypes={} price={}..{} sort={} page={} hits={} "
-				+ "esMs={} totalMs={}", criteria.text() == null ? "" : criteria.text(), criteria.vehicle(),
-				criteria.categories(), criteria.brands(), criteria.brandTypes(), criteria.minPrice(),
-				criteria.maxPrice(), criteria.sort(), criteria.page(), result.total(), result.tookMillis(),
-				totalNanos / 1_000_000);
+		recordMetrics(result, totalNanos);
+		logSearch(criteria, result, totalNanos);
 
 		SearchPage.Debug details = debug ? new SearchPage.Debug(result.requestJson(), result.tookMillis()) : null;
 
 		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details,
 				toRelaxation(result.relaxation()));
+	}
+
+	private static SearchPage.Facet toFacet(String name, List<PartSearchResult.Bucket> buckets) {
+		List<SearchPage.FacetValue> values = buckets.stream()
+				.map(b -> new SearchPage.FacetValue(b.value(), b.count()))
+				.toList();
+
+		return new SearchPage.Facet(name, values);
+	}
+
+	private void recordMetrics(PartSearchResult result, long totalNanos) {
+		meters.timer("search.requests").record(totalNanos, TimeUnit.NANOSECONDS);
+		if (result.total() == 0) {
+			meters.counter("search.zero.results").increment();
+		}
+	}
+
+	private static void logSearch(SearchCriteria criteria, PartSearchResult result, long totalNanos) {
+		String text = criteria.text() == null ? "" : criteria.text();
+		long totalMillis = totalNanos / 1_000_000;
+
+		log.info("search q=\"{}\" vehicle={} categories={} brands={} brandTypes={} price={}..{} sort={} page={} hits={} "
+				+ "esMs={} totalMs={}", text, criteria.vehicle(),
+				criteria.categories(), criteria.brands(), criteria.brandTypes(), criteria.minPrice(),
+				criteria.maxPrice(), criteria.sort(), criteria.page(), result.total(), result.tookMillis(),
+				totalMillis);
 	}
 
 	private static SearchPage.Relaxation toRelaxation(PartSearchResult.Relaxation relaxation) {

@@ -29,13 +29,9 @@ public class VehicleService {
 		}
 
 		Short y = year == null ? null : year.shortValue();
-		String mk = blankToNull(make);
-		String md = blankToNull(model);
+		String mk = Strings.blankToNull(make);
+		String md = Strings.blankToNull(model);
 		return new VehicleOptions(vehicles.makes(y), vehicles.models(mk, y), vehicles.engines(mk, md, y));
-	}
-
-	private static String blankToNull(String value) {
-		return value == null || value.isBlank() ? null : value.strip();
 	}
 
 }

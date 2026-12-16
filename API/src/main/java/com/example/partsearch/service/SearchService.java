@@ -126,7 +126,7 @@ public class SearchService {
 			default -> PartSearchQuery.Sort.RELEVANCE;
 		};
 
-		return new PartSearchQuery(blankToNull(c.text()), toVehicle(c.vehicle()), c.categories(), c.brands(),
+		return new PartSearchQuery(Strings.blankToNull(c.text()), toVehicle(c.vehicle()), c.categories(), c.brands(),
 				c.brandTypes(), c.minPrice(), c.maxPrice(), sort, (c.page() - 1) * c.pageSize(), c.pageSize(),
 				categoryMatcher.match(c.text()));
 	}
@@ -136,12 +136,8 @@ public class SearchService {
 			return null;
 		}
 
-		return new PartSearchQuery.Vehicle(blankToNull(vehicle.make()), blankToNull(vehicle.model()),
-				vehicle.year(), blankToNull(vehicle.engine()));
-	}
-
-	private static String blankToNull(String value) {
-		return value == null || value.isBlank() ? null : value.strip();
+		return new PartSearchQuery.Vehicle(Strings.blankToNull(vehicle.make()), Strings.blankToNull(vehicle.model()),
+				vehicle.year(), Strings.blankToNull(vehicle.engine()));
 	}
 
 }

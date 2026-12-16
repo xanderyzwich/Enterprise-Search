@@ -51,7 +51,7 @@ public class PartIndex {
 		BulkRequest.Builder bulk = new BulkRequest.Builder();
 		for (PartDocument document : documents) {
 			bulk.operations(op -> op.index(i -> i.index(index).id(String.valueOf(document.id()))
-					.document(document.source())));
+					.document(document)));
 		}
 
 		BulkResponse response = call(() -> client.bulk(bulk.build()));

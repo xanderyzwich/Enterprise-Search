@@ -2,6 +2,13 @@ package com.example.partsearch.elasticsearch.index;
 
 import com.example.partsearch.elasticsearch.index.entity.PartDocument;
 
+import java.lang.reflect.Field;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,9 +39,24 @@ class IndexDefinitionTests {
 	@Test
 	void everyFieldTheDocumentWritesIsInTheMapping() {
 		String json = definition.json();
-		var source = new PartDocument(1, "A-1", "n", "d", "b", "OEM", "c", "g", "p", java.util.Map.of("k", "v"), "v",
-				java.math.BigDecimal.ONE, "ACTIVE", false, 1, java.util.List.of()).source();
-		assertThat(source.keySet()).allSatisfy(field -> assertThat(json).contains("\"" + field + "\""));
+		PartDocument document = new PartDocument(1, "A-1", "n", "d", "b", "OEM", "c", "g", "p", java.util.Map.of("k", "v"), "v",
+				java.math.BigDecimal.ONE, "ACTIVE", false, 1, java.util.List.of());
+		Set<String> fields = new ObjectMapper().convertValue(document, new TypeReference<Map<String, Object>>() { }).keySet();
+
+		assertThat(fields).allSatisfy(field -> assertThat(json).contains("\"" + field + "\""));
+	}
+
+	@Test
+	void everyFieldTheDocumentWritesIsAConstantOfIndexFields() throws IllegalAccessException {
+		PartDocument document = new PartDocument(1, "A-1", "n", "d", "b", "OEM", "c", "g", "p", java.util.Map.of("k", "v"), "v",
+				java.math.BigDecimal.ONE, "ACTIVE", false, 1, java.util.List.of());
+		Set<String> fields = new ObjectMapper().convertValue(document, new TypeReference<Map<String, Object>>() { }).keySet();
+		Set<String> constants = new HashSet<>();
+		for (Field constant : IndexFields.class.getFields()) {
+			constants.add((String) constant.get(null));
+		}
+
+		assertThat(constants).containsAll(fields);
 	}
 
 }

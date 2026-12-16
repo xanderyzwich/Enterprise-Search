@@ -1,6 +1,7 @@
 package com.example.partsearch.elasticsearch.search;
 
 import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.index.IndexFields;
 import com.example.partsearch.elasticsearch.index.PartIndex;
 import com.example.partsearch.elasticsearch.index.SynonymRules;
 import com.example.partsearch.elasticsearch.search.dto.PartSuggestions;
@@ -58,7 +59,7 @@ public class PartSuggester {
 
 		List<PartSuggestions.Part> hits = response.hits().hits().stream()
 				.filter(h -> h.source() != null)
-				.map(h -> new PartSuggestions.Part((String) h.source().get("name"), (String) h.source().get("sku_code")))
+				.map(h -> new PartSuggestions.Part((String) h.source().get(IndexFields.NAME), (String) h.source().get(IndexFields.SKU_CODE)))
 				.toList();
 		List<String> texts = new ArrayList<>(List.of(text));
 		texts.addAll(alternatives);
@@ -68,17 +69,17 @@ public class PartSuggester {
 	/** The best parts for the text, with the categories and brands of the parts that match. */
 	private static SearchRequest request(String text, List<String> alternatives, int parts, int categories, int brands) {
 		Query matchingParts = query(text, alternatives);
-		Aggregation categoryFacet = termsFacet("category", categories);
-		Aggregation brandFacet = termsFacet("brand", brands);
+		Aggregation categoryFacet = termsFacet(IndexFields.CATEGORY, categories);
+		Aggregation brandFacet = termsFacet(IndexFields.BRAND, brands);
 		return SearchRequest.of(s -> {
 			s.index(PartIndex.ALIAS);
 			s.size(parts);
 			s.query(matchingParts);
-			s.source(src -> src.filter(f -> f.includes("name", "sku_code")));
+			s.source(src -> src.filter(f -> f.includes(IndexFields.NAME, IndexFields.SKU_CODE)));
 
 			// Best score first. The id keeps the order the same between calls.
 			s.sort(o -> o.score(sc -> sc.order(SortOrder.Desc)));
-			s.sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)));
+			s.sort(o -> o.field(f -> f.field(IndexFields.ID).order(SortOrder.Asc)));
 
 			s.aggregations("category", categoryFacet);
 			s.aggregations("brand", brandFacet);
@@ -129,14 +130,14 @@ public class PartSuggester {
 	 */
 	private static Query query(String text, List<String> alternatives) {
 		List<Query> names = new ArrayList<>();
-		names.add(Query.of(x -> x.match(m -> m.field("name.prefix").query(text).operator(Operator.And))));
+		names.add(Query.of(x -> x.match(m -> m.field(IndexFields.NAME_PREFIX).query(text).operator(Operator.And))));
 		alternatives.forEach(alternative -> names.add(
-				Query.of(x -> x.match(m -> m.field("name.prefix").query(alternative).operator(Operator.And).boost(ALIAS_BOOST)))));
+				Query.of(x -> x.match(m -> m.field(IndexFields.NAME_PREFIX).query(alternative).operator(Operator.And).boost(ALIAS_BOOST)))));
 
 		Query words = Query.of(x -> x.bool(b -> b.should(names).minimumShouldMatch("1")));
 		// sku_code is a lowercase keyword, so a prefix query works with any length, hyphens included.
-		Query number = Query.of(x -> x.prefix(p -> p.field("sku_code").value(text.toLowerCase()).boost(3f)));
-		Query active = Query.of(x -> x.term(t -> t.field("status").value("ACTIVE")));
+		Query number = Query.of(x -> x.prefix(p -> p.field(IndexFields.SKU_CODE).value(text.toLowerCase()).boost(3f)));
+		Query active = Query.of(x -> x.term(t -> t.field(IndexFields.STATUS).value("ACTIVE")));
 		return Query.of(x -> x.bool(b -> b.filter(active).should(words).should(number).minimumShouldMatch("1")));
 	}
 

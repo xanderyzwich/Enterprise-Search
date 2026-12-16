@@ -534,4 +534,5 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   a next generation. `API/docs/code-structure.md` has the rules. Checked: all 461 API tests pass (286 golden queries), the search request of the suggester is
   identical for five test texts, `openapi.json` is unchanged, and the seed files, generated again, are identical byte for byte.
 - 3.25.02 (2026-12-16): One rule decides whether an Elasticsearch error is an outage (branch `refactor/api-readability`). `IndexUnavailableException.from` and `unreachable` replace the copies in `PartSearcher` and `PartSuggester`. No behaviour change: 5xx, 429 and 404 are outages, anything else stays a plain error.
+- 3.25.03 (2026-12-16): The index field names are constants (branch `refactor/api-readability`). `IndexFields` lists them, and `PartSearcher` and `PartSuggester` use it instead of string literals, so a rename is a change in one place. A stray doc comment in `PartSearcher` is back above the constant it describes. No behaviour change.
 - 3.26.00 (2026-12-16): Merged [PR #26](https://github.com/xanderyzwich/Enterprise-Search/pull/26) (branch `refactor/api-readability`).

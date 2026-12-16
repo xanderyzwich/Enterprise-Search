@@ -1,6 +1,7 @@
 package com.example.partsearch.elasticsearch.search;
 
 import com.example.partsearch.elasticsearch.exception.IndexUnavailableException;
+import com.example.partsearch.elasticsearch.index.IndexFields;
 import com.example.partsearch.elasticsearch.index.PartIndex;
 import com.example.partsearch.elasticsearch.search.dto.PartSearchQuery;
 import com.example.partsearch.elasticsearch.search.dto.PartSearchResult;
@@ -44,20 +45,20 @@ public class PartSearcher {
 	private static final Map<String, String> FACET_FIELDS = new LinkedHashMap<>();
 
 	static {
-		FACET_FIELDS.put("category", "category");
-		FACET_FIELDS.put("brand", "brand");
-		FACET_FIELDS.put("brand_type", "brand_type");
+		FACET_FIELDS.put("category", IndexFields.CATEGORY);
+		FACET_FIELDS.put("brand", IndexFields.BRAND);
+		FACET_FIELDS.put("brand_type", IndexFields.BRAND_TYPE);
 	}
 
 	private static final String PRICE_FACET = "price";
 
-	/** Extra score when the category holds the whole typed phrase. */
 	/**
 	 * Most values of one facet that the index returns, so most checkboxes the page can show in one list.
 	 * {@code SearchCriteria.MAX_FILTER_VALUES} must not be lower: a test checks it.
 	 */
 	public static final int FACET_SIZE = 50;
 
+	/** Extra score when the category holds the whole typed phrase. */
 	private static final float CATEGORY_PHRASE_BOOST = 8f;
 
 	/** Extra score when the name holds the whole typed phrase. Less than the category: see textQuery. */
@@ -94,7 +95,7 @@ public class PartSearcher {
 		List<PartSearchResult.Hit> hits = new ArrayList<>();
 		for (Hit<Void> hit : response.hits().hits()) {
 			hits.add(new PartSearchResult.Hit(Long.parseLong(hit.id()), hit.score() == null ? 0 : hit.score(),
-					first(hit.highlight().get("name")), first(hit.highlight().get("description"))));
+					first(hit.highlight().get(IndexFields.NAME)), first(hit.highlight().get(IndexFields.DESCRIPTION))));
 		}
 
 		return new PartSearchResult(total(response) == 0 ? hits.size() : total(response), hits, facets(response), response.took(), json(request),
@@ -136,8 +137,8 @@ public class PartSearcher {
 			s.aggregations(PRICE_FACET, priceFacet(q));
 
 			// The html encoder escapes the part text, so the only tags in a highlight are <mark>.
-			s.highlight(h -> h.encoder(HighlighterEncoder.Html).preTags("<mark>").postTags("</mark>").fields(NamedValue.of("name", HighlightField.of(f -> f.numberOfFragments(0))))
-					.fields(NamedValue.of("description",
+			s.highlight(h -> h.encoder(HighlighterEncoder.Html).preTags("<mark>").postTags("</mark>").fields(NamedValue.of(IndexFields.NAME, HighlightField.of(f -> f.numberOfFragments(0))))
+					.fields(NamedValue.of(IndexFields.DESCRIPTION,
 							HighlightField.of(f -> f.fragmentSize(140).numberOfFragments(1)))));
 
 			return s;
@@ -149,7 +150,7 @@ public class PartSearcher {
 	private static Query baseQuery(PartSearchQuery q, boolean relaxed) {
 		List<Query> must = new ArrayList<>();
 		List<Query> filter = new ArrayList<>();
-		filter.add(Query.of(f -> f.term(t -> t.field("status").value("ACTIVE"))));
+		filter.add(Query.of(f -> f.term(t -> t.field(IndexFields.STATUS).value("ACTIVE"))));
 
 		if (hasText(q.text())) {
 			must.add(textQuery(q.text().strip(), relaxed, q.categoryBoosts()));
@@ -171,22 +172,23 @@ public class PartSearcher {
 	/** A part number, or the start of one, or words in the name, brand, category or description.
 	 * Up to two words must all match; with more words, 75% of them must. */
 	private static Query textQuery(String text, boolean relaxed, List<PartSearchQuery.CategoryBoost> categoryBoosts) {
-		Query partNumber = Query.of(x -> x.term(t -> t.field("sku_code").value(text.toLowerCase()).boost(20f)));
-		Query partNumberStart = Query.of(x -> x.match(m -> m.field("sku_code.prefix").query(text).operator(Operator.And).boost(4f)));
+		Query partNumber = Query.of(x -> x.term(t -> t.field(IndexFields.SKU_CODE).value(text.toLowerCase()).boost(20f)));
+		Query partNumberStart = Query.of(x -> x.match(m -> m.field(IndexFields.SKU_CODE_PREFIX).query(text).operator(Operator.And).boost(4f)));
 		Query words = Query.of(x -> x.multiMatch(m -> m
 				.query(text)
-				.fields("name^3", "brand.text^2", "category.text^2", "category_group.text", "description", "attributes_text")
+				.fields(IndexFields.NAME + "^3", IndexFields.BRAND + ".text^2", IndexFields.CATEGORY + ".text^2",
+						IndexFields.CATEGORY_GROUP + ".text", IndexFields.DESCRIPTION, IndexFields.ATTRIBUTES_TEXT)
 				.minimumShouldMatch(relaxed ? "-1" : "2<75%")));
 		// Rewards only: a part whose category or name holds the whole phrase comes first. Without it,
 		// "synthetic oil" ranks Oil Filters ("Synthetic Oil Filter") above the Synthetic Oil category.
-		Query categoryPhrase = Query.of(x -> x.matchPhrase(m -> m.field("category.text").query(text).boost(CATEGORY_PHRASE_BOOST)));
-		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field("name").query(text).boost(NAME_PHRASE_BOOST)));
+		Query categoryPhrase = Query.of(x -> x.matchPhrase(m -> m.field(IndexFields.CATEGORY + ".text").query(text).boost(CATEGORY_PHRASE_BOOST)));
+		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field(IndexFields.NAME).query(text).boost(NAME_PHRASE_BOOST)));
 		return Query.of(x -> x.bool(b -> {
 			b.should(partNumber).should(partNumberStart).should(words).should(categoryPhrase).should(namePhrase);
 
 			// The text names these categories (see CategoryMatcher): their parts rank higher.
 			for (PartSearchQuery.CategoryBoost boost : categoryBoosts) {
-				b.should(s -> s.term(t -> t.field("category").value(boost.category()).boost(boost.weight())));
+				b.should(s -> s.term(t -> t.field(IndexFields.CATEGORY).value(boost.category()).boost(boost.weight())));
 			}
 
 			return b.minimumShouldMatch("1");
@@ -196,16 +198,16 @@ public class PartSearcher {
 	/** The part fits this vehicle (one vehicle matches every given field) or fits any vehicle. */
 	private static Query vehicleQuery(PartSearchQuery.Vehicle v) {
 		List<Query> terms = new ArrayList<>();
-		addTerm(terms, "fitment.make", v.make());
-		addTerm(terms, "fitment.model", v.model());
-		addTerm(terms, "fitment.engine", v.engine());
+		addTerm(terms, IndexFields.FITMENT_MAKE, v.make());
+		addTerm(terms, IndexFields.FITMENT_MODEL, v.model());
+		addTerm(terms, IndexFields.FITMENT_ENGINE, v.engine());
 
 		if (v.year() != null) {
-			terms.add(Query.of(t -> t.term(x -> x.field("fitment.year").value(v.year()))));
+			terms.add(Query.of(t -> t.term(x -> x.field(IndexFields.FITMENT_YEAR).value(v.year()))));
 		}
 
-		Query fits = Query.of(x -> x.nested(n -> n.path("fitment").query(inner -> inner.bool(b -> b.filter(terms)))));
-		Query universal = Query.of(x -> x.term(t -> t.field("universal").value(true)));
+		Query fits = Query.of(x -> x.nested(n -> n.path(IndexFields.FITMENT).query(inner -> inner.bool(b -> b.filter(terms)))));
+		Query universal = Query.of(x -> x.term(t -> t.field(IndexFields.UNIVERSAL).value(true)));
 		return Query.of(x -> x.bool(b -> b.should(fits).should(universal).minimumShouldMatch("1")));
 	}
 
@@ -224,15 +226,15 @@ public class PartSearcher {
 	 */
 	private static Query facetFilter(PartSearchQuery q, String skip) {
 		List<Query> filters = new ArrayList<>();
-		addAny(filters, skip, "category", "category", q.categories());
-		addAny(filters, skip, "brand", "brand", q.brands());
-		addAny(filters, skip, "brand_type", "brand_type", q.brandTypes());
+		addAny(filters, skip, "category", IndexFields.CATEGORY, q.categories());
+		addAny(filters, skip, "brand", IndexFields.BRAND, q.brands());
+		addAny(filters, skip, "brand_type", IndexFields.BRAND_TYPE, q.brandTypes());
 
 		boolean pricesAreSkipped = PRICE_FACET.equals(skip);
 		boolean hasPriceRange = q.minPrice() != null || q.maxPrice() != null;
 		if (!pricesAreSkipped && hasPriceRange) {
 			filters.add(Query.of(f -> f.range(r -> r.number(n -> {
-				n.field("price");
+				n.field(IndexFields.PRICE);
 				if (q.minPrice() != null) {
 					n.gte(q.minPrice().doubleValue());
 				}
@@ -264,7 +266,7 @@ public class PartSearcher {
 
 	private static Aggregation priceFacet(PartSearchQuery q) {
 		return Aggregation.of(a -> a.filter(facetFilter(q, PRICE_FACET)).aggregations("values",
-				Aggregation.of(v -> v.range(r -> r.field("price")
+				Aggregation.of(v -> v.range(r -> r.field(IndexFields.PRICE)
 						.ranges(range("under-25", null, 25.0), range("25-50", 25.0, 50.0),
 								range("50-100", 50.0, 100.0), range("100-200", 100.0, 200.0),
 								range("200-and-over", 200.0, null))))));
@@ -302,14 +304,14 @@ public class PartSearcher {
 
 	private static void sort(SearchRequest.Builder s, PartSearchQuery.Sort sort) {
 		switch (sort == null ? PartSearchQuery.Sort.RELEVANCE : sort) {
-			case PRICE_ASC -> s.sort(o -> o.field(f -> f.field("price").order(SortOrder.Asc)))
-					.sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)));
-			case PRICE_DESC -> s.sort(o -> o.field(f -> f.field("price").order(SortOrder.Desc)))
-					.sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)));
+			case PRICE_ASC -> s.sort(o -> o.field(f -> f.field(IndexFields.PRICE).order(SortOrder.Asc)))
+					.sort(o -> o.field(f -> f.field(IndexFields.ID).order(SortOrder.Asc)));
+			case PRICE_DESC -> s.sort(o -> o.field(f -> f.field(IndexFields.PRICE).order(SortOrder.Desc)))
+					.sort(o -> o.field(f -> f.field(IndexFields.ID).order(SortOrder.Asc)));
 			// Same score: lower price first, then id, so the order never changes between calls.
 			default -> s.sort(o -> o.score(sc -> sc.order(SortOrder.Desc)))
-					.sort(o -> o.field(f -> f.field("price").order(SortOrder.Asc)))
-					.sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)));
+					.sort(o -> o.field(f -> f.field(IndexFields.PRICE).order(SortOrder.Asc)))
+					.sort(o -> o.field(f -> f.field(IndexFields.ID).order(SortOrder.Asc)));
 		}
 	}
 

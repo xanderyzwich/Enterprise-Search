@@ -50,15 +50,10 @@ public class PartSuggester {
 			response = client.search(request, Map.class);
 		}
 		catch (IOException e) {
-			throw new IndexUnavailableException("Elasticsearch cannot be reached: " + e.getMessage(), e);
+			throw IndexUnavailableException.unreachable(e);
 		}
 		catch (ElasticsearchException e) {
-			// Same rule as PartSearcher: only outages can be retried.
-			boolean retryCanWork = e.status() >= 500 || e.status() == 429 || e.status() == 404;
-			if (retryCanWork) {
-				throw new IndexUnavailableException("Elasticsearch answered " + e.status() + ": " + e.getMessage(), e);
-			}
-			throw e;
+			throw IndexUnavailableException.from(e);
 		}
 
 		List<PartSuggestions.Part> hits = response.hits().hits().stream()

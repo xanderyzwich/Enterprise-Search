@@ -111,17 +111,10 @@ public class PartSearcher {
 			response = client.search(request, Void.class);
 		}
 		catch (IOException e) {
-			throw new IndexUnavailableException("Elasticsearch cannot be reached: " + e.getMessage(), e);
+			throw IndexUnavailableException.unreachable(e);
 		}
 		catch (ElasticsearchException e) {
-			// Down or overloaded (5xx, 429) or no index yet (404): retry can work. Anything else
-			// (such as 400 for a rejected query) is our bug and must stay a plain error.
-			boolean retryCanWork = e.status() >= 500 || e.status() == 429 || e.status() == 404;
-			if (retryCanWork) {
-				throw new IndexUnavailableException(
-						"Elasticsearch answered " + e.status() + ": " + e.getMessage(), e);
-			}
-			throw e;
+			throw IndexUnavailableException.from(e);
 		}
 
 		return response;

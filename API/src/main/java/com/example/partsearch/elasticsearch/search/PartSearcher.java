@@ -169,20 +169,20 @@ public class PartSearcher {
 		}));
 	}
 
-	/** A part number, or the start of one, or words in the name, brand, category or description.
-	 * Up to two words must all match; with more words, 75% of them must. */
+	/**
+	 * A part number, or the start of one, or words in the name, brand, category or description.
+	 * Up to two words must all match; with more words, 75% of them must.
+	 */
 	private static Query textQuery(String text, boolean relaxed, List<PartSearchQuery.CategoryBoost> categoryBoosts) {
-		Query partNumber = Query.of(x -> x.term(t -> t.field(IndexFields.SKU_CODE).value(text.toLowerCase()).boost(20f)));
-		Query partNumberStart = Query.of(x -> x.match(m -> m.field(IndexFields.SKU_CODE_PREFIX).query(text).operator(Operator.And).boost(4f)));
-		Query words = Query.of(x -> x.multiMatch(m -> m
-				.query(text)
-				.fields(IndexFields.NAME + "^3", IndexFields.BRAND + ".text^2", IndexFields.CATEGORY + ".text^2",
-						IndexFields.CATEGORY_GROUP + ".text", IndexFields.DESCRIPTION, IndexFields.ATTRIBUTES_TEXT)
-				.minimumShouldMatch(relaxed ? "-1" : "2<75%")));
+		Query partNumber = partNumber(text);
+		Query partNumberStart = partNumberStart(text);
+		Query words = words(text, relaxed);
+
 		// Rewards only: a part whose category or name holds the whole phrase comes first. Without it,
 		// "synthetic oil" ranks Oil Filters ("Synthetic Oil Filter") above the Synthetic Oil category.
-		Query categoryPhrase = Query.of(x -> x.matchPhrase(m -> m.field(IndexFields.CATEGORY + ".text").query(text).boost(CATEGORY_PHRASE_BOOST)));
-		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field(IndexFields.NAME).query(text).boost(NAME_PHRASE_BOOST)));
+		Query categoryPhrase = phrase(IndexFields.CATEGORY + ".text", text, CATEGORY_PHRASE_BOOST);
+		Query namePhrase = phrase(IndexFields.NAME, text, NAME_PHRASE_BOOST);
+
 		return Query.of(x -> x.bool(b -> {
 			b.should(partNumber).should(partNumberStart).should(words).should(categoryPhrase).should(namePhrase);
 
@@ -193,6 +193,36 @@ public class PartSearcher {
 
 			return b.minimumShouldMatch("1");
 		}));
+	}
+
+	/** The whole text is a part number. */
+	private static Query partNumber(String text) {
+		return Query.of(x -> x.term(t -> t.field(IndexFields.SKU_CODE).value(text.toLowerCase()).boost(20f)));
+	}
+
+	/** The text is the start of a part number. */
+	private static Query partNumberStart(String text) {
+		return Query.of(x -> x.match(m -> m
+				.field(IndexFields.SKU_CODE_PREFIX)
+				.query(text)
+				.operator(Operator.And)
+				.boost(4f)));
+	}
+
+	/** The words are in the name, brand, category or description. A relaxed search needs one fewer word. */
+	private static Query words(String text, boolean relaxed) {
+		String minimumShouldMatch = relaxed ? "-1" : "2<75%";
+
+		return Query.of(x -> x.multiMatch(m -> m
+				.query(text)
+				.fields(IndexFields.NAME + "^3", IndexFields.BRAND + ".text^2", IndexFields.CATEGORY + ".text^2",
+						IndexFields.CATEGORY_GROUP + ".text", IndexFields.DESCRIPTION, IndexFields.ATTRIBUTES_TEXT)
+				.minimumShouldMatch(minimumShouldMatch)));
+	}
+
+	/** The field holds the whole text as a phrase. */
+	private static Query phrase(String field, String text, float boost) {
+		return Query.of(x -> x.matchPhrase(m -> m.field(field).query(text).boost(boost)));
 	}
 
 	/** The part fits this vehicle (one vehicle matches every given field) or fits any vehicle. */

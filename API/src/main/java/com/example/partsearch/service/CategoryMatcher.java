@@ -73,20 +73,26 @@ public class CategoryMatcher {
 			List<String> words = words(reading);
 			String product = words.get(words.size() - 1);
 			for (Category category : categories()) {
-				long matched = category.words().stream().filter(words::contains).count();
+				long matched = category.words().stream()
+						.filter(words::contains)
+						.count();
 				boolean every = matched == category.words().size();
 				// Not every word, but the product and most of the name: "brake pad hardware" is the
 				// Brake Hardware Kits ("kit" is not typed). Two words at least, so one word never does it.
 				boolean most = matched >= 2 && matched * 2 > category.words().size() && category.words().contains(product);
 				if (every || most) {
-					float weight = matched * WEIGHT_PER_WORD
-							+ (category.last().equals(product) || (most && !every) ? HEAD_WORD_BONUS : 0);
+					boolean namesTheProduct = category.last().equals(product) || (most && !every);
+					float bonus = namesTheProduct ? HEAD_WORD_BONUS : 0;
+					float weight = matched * WEIGHT_PER_WORD + bonus;
 					best.merge(category.name(), weight, Math::max);
 				}
 			}
 		}
-		return best.entrySet().stream().map(e -> new CategoryBoost(e.getKey(), e.getValue()))
-				.sorted(Comparator.comparing(CategoryBoost::weight).reversed()).limit(MAX_MATCHES).toList();
+		return best.entrySet().stream()
+				.map(e -> new CategoryBoost(e.getKey(), e.getValue()))
+				.sorted(Comparator.comparing(CategoryBoost::weight).reversed())
+				.limit(MAX_MATCHES)
+				.toList();
 	}
 
 	/**
@@ -100,16 +106,21 @@ public class CategoryMatcher {
 	private List<Category> categories() {
 		List<Category> now = loaded;
 		if (now == null) {
-			now = names.get().stream().map(Category::of).toList();
+			now = names.get().stream()
+					.map(Category::of)
+					.toList();
 			loaded = now;
 		}
+
 		return now;
 	}
 
 	/** Lower case words, the plural cut off, so "Oil Filters" and "oil filter" are the same. */
 	static List<String> words(String text) {
-		return Arrays.stream(text.toLowerCase().split("[^a-z0-9]+")).filter(w -> !w.isEmpty())
-				.map(SuggestionService::withoutPlural).collect(Collectors.toList());
+		return Arrays.stream(text.toLowerCase().split("[^a-z0-9]+"))
+				.filter(w -> !w.isEmpty())
+				.map(SuggestionService::withoutPlural)
+				.collect(Collectors.toList());
 	}
 
 	private record Category(String name, Set<String> words, String last) {

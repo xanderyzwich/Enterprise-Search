@@ -45,8 +45,13 @@ public class SynonymRules {
 
 	/** Rules from text, one on each line (a test can give its own). */
 	SynonymRules(String content) {
-		this.rules = content.lines().map(String::strip).filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
-		this.parsed = rules.stream().map(SynonymRules::parse).toList();
+		this.rules = content.lines()
+				.map(String::strip)
+				.filter(line -> !line.isEmpty() && !line.startsWith("#"))
+				.toList();
+		this.parsed = rules.stream()
+				.map(SynonymRules::parse)
+				.toList();
 	}
 
 	/** The rules as the index wants them: no comments and no blank lines. */
@@ -81,10 +86,13 @@ public class SynonymRules {
 		if (text.isEmpty()) {
 			return List.of();
 		}
+
 		Set<String> found = new LinkedHashSet<>();
 		for (Rule rule : parsed) {
 			for (String term : rule.from()) {
-				if (term.equals(text) || (completeTheStartOfATerm && text.length() >= MIN_PREFIX && term.startsWith(text))) {
+				boolean isTheTerm = term.equals(text);
+				boolean isTheStartOfTheTerm = completeTheStartOfATerm && text.length() >= MIN_PREFIX && term.startsWith(text);
+				if (isTheTerm || isTheStartOfTheTerm) {
 					found.addAll(rule.to());
 				}
 				else if (text.startsWith(term + " ")) {
@@ -93,6 +101,7 @@ public class SynonymRules {
 				}
 			}
 		}
+
 		found.remove(text);
 		return List.copyOf(found);
 	}
@@ -104,12 +113,18 @@ public class SynonymRules {
 	}
 
 	private static List<String> terms(String list) {
-		return Arrays.stream(list.split(",")).map(SynonymRules::normalize).filter(t -> !t.isEmpty()).toList();
+		return Arrays.stream(list.split(","))
+				.map(SynonymRules::normalize)
+				.filter(t -> !t.isEmpty())
+				.toList();
 	}
 
 	/** Lower case words with single spaces; "A/C" and "sway-bar" become "a c" and "sway bar", as the index reads them. */
 	static String normalize(String text) {
-		return String.join(" ", Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty()).toList());
+		List<String> words = Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+				.filter(w -> !w.isEmpty())
+				.toList();
+		return String.join(" ", words);
 	}
 
 	private static String read() {

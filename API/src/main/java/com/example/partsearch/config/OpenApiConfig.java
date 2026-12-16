@@ -44,10 +44,13 @@ public class OpenApiConfig {
 			if (schema.getProperties() == null) {
 				return;
 			}
+
 			Set<String> optional = OPTIONAL_FIELDS.getOrDefault(name, Set.of());
 			// Sorted, so the file does not change between runs.
 			Set<String> fields = ((Map<String, ?>) schema.getProperties()).keySet();
-			List<String> required = fields.stream().filter(f -> !optional.contains(f)).sorted()
+			List<String> required = fields.stream()
+					.filter(f -> !optional.contains(f))
+					.sorted()
 					.collect(Collectors.toList());
 			schema.setRequired(required.isEmpty() ? null : required);
 		});

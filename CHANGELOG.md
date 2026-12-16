@@ -527,3 +527,10 @@ The working agreements and the table of decisions are in [AGENTS.md](AGENTS.md).
   Actions". Both builds were checked: in the public build all 987 root-relative addresses are under the prefix.
 - 3.24.00 (2026-12-15): Merged [PR #24](https://github.com/xanderyzwich/Enterprise-Search/pull/24) (branch `feature/top-bar`).
 - 3.25.00 (2026-12-15): Merged [PR #25](https://github.com/xanderyzwich/Enterprise-Search/pull/25) (branch `docs/redact-exercise-source`).
+- 3.25.01 (2026-12-16): The API code is easier to read (branch `refactor/api-readability`). No behaviour change. A stream chain with two or more calls puts each call on its own
+  line. A condition with several tests is a named `boolean` before the `if` (for example `retryCanWork`, `hasPriceRange`). A blank line separates the chunks of a
+  method: a declaration stays with the code that uses it. Long lambdas and calls became small named methods: the two tests of `SuggestionService.offered()`,
+  the search request of `PartSuggester`, and `toItem`, `toFacet`, `toVehicle`, `toRelaxation` and `fitmentSource`. A chain of tests before a `?` is a named `boolean` (`hasVehicleData`, `noSortGiven`). A method with a long parameter list has a blank line before its first statement. The random number of the seed generator is still drawn only when there is
+  a next generation. `API/docs/code-structure.md` has the rules. Checked: all 461 API tests pass (286 golden queries), the search request of the suggester is
+  identical for five test texts, `openapi.json` is unchanged, and the seed files, generated again, are identical byte for byte.
+- 3.26.00 (2026-12-16): Merged [PR #26](https://github.com/xanderyzwich/Enterprise-Search/pull/26) (branch `refactor/api-readability`).

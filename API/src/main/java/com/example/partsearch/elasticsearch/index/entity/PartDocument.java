@@ -48,16 +48,23 @@ public record PartDocument(
 		doc.put("status", status);
 		doc.put("universal", universal);
 		doc.put("interchange_group_id", interchangeGroupId);
-		doc.put("fitment", fitment.stream().map(f -> {
-			Map<String, Object> v = new LinkedHashMap<>();
-			v.put("make", f.make());
-			v.put("model", f.model());
-			v.put("generation", f.generation());
-			v.put("year", f.year());
-			v.put("engine", f.engine());
-			return v;
-		}).toList());
+
+		List<Map<String, Object>> fits = fitment.stream()
+				.map(PartDocument::fitmentSource)
+				.toList();
+		doc.put("fitment", fits);
 		return doc;
+	}
+
+	/** One nested fitment entry of the document. */
+	private static Map<String, Object> fitmentSource(Fitment f) {
+		Map<String, Object> entry = new LinkedHashMap<>();
+		entry.put("make", f.make());
+		entry.put("model", f.model());
+		entry.put("generation", f.generation());
+		entry.put("year", f.year());
+		entry.put("engine", f.engine());
+		return entry;
 	}
 
 }

@@ -30,8 +30,10 @@ public class IndexDefinition {
 		if (!template.contains(SYNONYMS_PLACEHOLDER)) {
 			throw new IllegalStateException("parts-index.json has no " + SYNONYMS_PLACEHOLDER);
 		}
-		return template.replace(SYNONYMS_PLACEHOLDER, synonyms.rules().stream().map(IndexDefinition::quote)
-				.collect(Collectors.joining(", ", "[", "]")));
+		String rules = synonyms.rules().stream()
+				.map(IndexDefinition::quote)
+				.collect(Collectors.joining(", ", "[", "]"));
+		return template.replace(SYNONYMS_PLACEHOLDER, rules);
 	}
 
 	private static String quote(String rule) {

@@ -68,16 +68,21 @@ public class PartSearcher {
 	public PartSearchResult search(PartSearchQuery query) {
 		SearchRequest request = build(query, false);
 		SearchResponse<Void> response = run(request);
+
 		// Only a looser search that found something is reported. When nothing is found there is nothing to explain.
 		PartSearchResult.Relaxation relaxation = null;
-		if (total(response) == 0 && hasText(query.text()) && query.text().strip().contains(" ")) {
+		boolean nothingFound = total(response) == 0;
+		boolean textHasSeveralWords = hasText(query.text()) && query.text().strip().contains(" ");
+		if (nothingFound && textHasSeveralWords) {
 			// Nothing has every word. Try once more with one word allowed to miss: "brake pds"
 			// finds the brake parts, though no part says "pds".
 			request = build(query, true);
 			response = run(request);
 			relaxation = new PartSearchResult.Relaxation(PartSearchResult.Relaxation.Kind.ONE_WORD_MAY_MISS, query.text().strip());
+
 			String[] words = query.text().strip().split("\\s+");
-			if (total(response) == 0 && words.length >= 3) {
+			boolean stillNothingFound = total(response) == 0;
+			if (stillNothingFound && words.length >= 3) {
 				// Still nothing: two words are in no part ("oil pan gasket"). The last word is the product
 				// and the words before it describe it, so look for the product alone.
 				request = build(query.withText(words[words.length - 1]), false);
@@ -85,11 +90,13 @@ public class PartSearcher {
 				relaxation = new PartSearchResult.Relaxation(PartSearchResult.Relaxation.Kind.PRODUCT_WORD_ONLY, words[words.length - 1]);
 			}
 		}
+
 		List<PartSearchResult.Hit> hits = new ArrayList<>();
 		for (Hit<Void> hit : response.hits().hits()) {
 			hits.add(new PartSearchResult.Hit(Long.parseLong(hit.id()), hit.score() == null ? 0 : hit.score(),
 					first(hit.highlight().get("name")), first(hit.highlight().get("description"))));
 		}
+
 		return new PartSearchResult(total(response) == 0 ? hits.size() : total(response), hits, facets(response), response.took(), json(request),
 				total(response) == 0 ? null : relaxation);
 	}
@@ -109,12 +116,14 @@ public class PartSearcher {
 		catch (ElasticsearchException e) {
 			// Down or overloaded (5xx, 429) or no index yet (404): retry can work. Anything else
 			// (such as 400 for a rejected query) is our bug and must stay a plain error.
-			if (e.status() >= 500 || e.status() == 429 || e.status() == 404) {
+			boolean retryCanWork = e.status() >= 500 || e.status() == 429 || e.status() == 404;
+			if (retryCanWork) {
 				throw new IndexUnavailableException(
 						"Elasticsearch answered " + e.status() + ": " + e.getMessage(), e);
 			}
 			throw e;
 		}
+
 		return response;
 	}
 
@@ -128,13 +137,16 @@ public class PartSearcher {
 			s.index(PartIndex.ALIAS).from(q.from()).size(q.size()).trackTotalHits(t -> t.enabled(true))
 					.source(src -> src.fetch(false)).query(baseQuery(q, relaxed)).postFilter(facetFilter(q, null));
 			sort(s, q.sort());
-			s.aggregations(FACET_FIELDS.keySet().stream().collect(LinkedHashMap::new,
-					(map, name) -> map.put(name, termsFacet(q, name)), Map::putAll));
+
+			s.aggregations(FACET_FIELDS.keySet().stream()
+					.collect(LinkedHashMap::new, (map, name) -> map.put(name, termsFacet(q, name)), Map::putAll));
 			s.aggregations(PRICE_FACET, priceFacet(q));
+
 			// The html encoder escapes the part text, so the only tags in a highlight are <mark>.
 			s.highlight(h -> h.encoder(HighlighterEncoder.Html).preTags("<mark>").postTags("</mark>").fields(NamedValue.of("name", HighlightField.of(f -> f.numberOfFragments(0))))
 					.fields(NamedValue.of("description",
 							HighlightField.of(f -> f.fragmentSize(140).numberOfFragments(1)))));
+
 			return s;
 		});
 	}
@@ -145,12 +157,16 @@ public class PartSearcher {
 		List<Query> must = new ArrayList<>();
 		List<Query> filter = new ArrayList<>();
 		filter.add(Query.of(f -> f.term(t -> t.field("status").value("ACTIVE"))));
+
 		if (hasText(q.text())) {
 			must.add(textQuery(q.text().strip(), relaxed, q.categoryBoosts()));
 		}
-		if (q.vehicle() != null && !q.vehicle().isEmpty()) {
+
+		boolean hasVehicle = q.vehicle() != null && !q.vehicle().isEmpty();
+		if (hasVehicle) {
 			filter.add(vehicleQuery(q.vehicle()));
 		}
+
 		return Query.of(b -> b.bool(bool -> {
 			if (must.isEmpty()) {
 				bool.must(m -> m.matchAll(a -> a));
@@ -174,10 +190,12 @@ public class PartSearcher {
 		Query namePhrase = Query.of(x -> x.matchPhrase(m -> m.field("name").query(text).boost(NAME_PHRASE_BOOST)));
 		return Query.of(x -> x.bool(b -> {
 			b.should(partNumber).should(partNumberStart).should(words).should(categoryPhrase).should(namePhrase);
+
 			// The text names these categories (see CategoryMatcher): their parts rank higher.
 			for (PartSearchQuery.CategoryBoost boost : categoryBoosts) {
 				b.should(s -> s.term(t -> t.field("category").value(boost.category()).boost(boost.weight())));
 			}
+
 			return b.minimumShouldMatch("1");
 		}));
 	}
@@ -188,9 +206,11 @@ public class PartSearcher {
 		addTerm(terms, "fitment.make", v.make());
 		addTerm(terms, "fitment.model", v.model());
 		addTerm(terms, "fitment.engine", v.engine());
+
 		if (v.year() != null) {
 			terms.add(Query.of(t -> t.term(x -> x.field("fitment.year").value(v.year()))));
 		}
+
 		Query fits = Query.of(x -> x.nested(n -> n.path("fitment").query(inner -> inner.bool(b -> b.filter(terms)))));
 		Query universal = Query.of(x -> x.term(t -> t.field("universal").value(true)));
 		return Query.of(x -> x.bool(b -> b.should(fits).should(universal).minimumShouldMatch("1")));
@@ -214,7 +234,10 @@ public class PartSearcher {
 		addAny(filters, skip, "category", "category", q.categories());
 		addAny(filters, skip, "brand", "brand", q.brands());
 		addAny(filters, skip, "brand_type", "brand_type", q.brandTypes());
-		if (!PRICE_FACET.equals(skip) && (q.minPrice() != null || q.maxPrice() != null)) {
+
+		boolean pricesAreSkipped = PRICE_FACET.equals(skip);
+		boolean hasPriceRange = q.minPrice() != null || q.maxPrice() != null;
+		if (!pricesAreSkipped && hasPriceRange) {
 			filters.add(Query.of(f -> f.range(r -> r.number(n -> {
 				n.field("price");
 				if (q.minPrice() != null) {
@@ -226,12 +249,17 @@ public class PartSearcher {
 				return n;
 			}))));
 		}
+
 		return filters.isEmpty() ? Query.of(f -> f.matchAll(a -> a)) : Query.of(f -> f.bool(b -> b.filter(filters)));
 	}
 
 	private static void addAny(List<Query> filters, String skip, String facet, String field, List<String> values) {
-		if (!facet.equals(skip) && values != null && !values.isEmpty()) {
-			List<FieldValue> chosen = values.stream().map(FieldValue::of).toList();
+		boolean isSkipped = facet.equals(skip);
+		boolean hasChoices = values != null && !values.isEmpty();
+		if (!isSkipped && hasChoices) {
+			List<FieldValue> chosen = values.stream()
+					.map(FieldValue::of)
+					.toList();
 			filters.add(Query.of(f -> f.terms(t -> t.field(field).terms(v -> v.value(chosen)))));
 		}
 	}
@@ -267,11 +295,15 @@ public class PartSearcher {
 		for (String name : FACET_FIELDS.keySet()) {
 			var values = response.aggregations().get(name).filter().aggregations().get("values").sterms();
 			out.put(name, values.buckets().array().stream()
-					.map(b -> new PartSearchResult.Bucket(b.key().stringValue(), b.docCount())).toList());
+					.map(b -> new PartSearchResult.Bucket(b.key().stringValue(), b.docCount()))
+					.toList());
 		}
+
 		var prices = response.aggregations().get(PRICE_FACET).filter().aggregations().get("values").range();
-		out.put(PRICE_FACET,
-				prices.buckets().array().stream().map(b -> new PartSearchResult.Bucket(b.key(), b.docCount())).toList());
+		out.put(PRICE_FACET, prices.buckets().array().stream()
+				.map(b -> new PartSearchResult.Bucket(b.key(), b.docCount()))
+				.toList());
+
 		return out;
 	}
 

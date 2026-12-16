@@ -23,9 +23,11 @@ public class VehicleService {
 	private final VehicleRepository vehicles;
 
 	public VehicleOptions options(String make, String model, Integer year) {
-		if (year != null && (year < FIRST_YEAR || year > LAST_YEAR)) {
+		boolean yearOutOfRange = year != null && (year < FIRST_YEAR || year > LAST_YEAR);
+		if (yearOutOfRange) {
 			throw new IllegalArgumentException("year must be between " + FIRST_YEAR + " and " + LAST_YEAR);
 		}
+
 		Short y = year == null ? null : year.shortValue();
 		String mk = blankToNull(make);
 		String md = blankToNull(model);

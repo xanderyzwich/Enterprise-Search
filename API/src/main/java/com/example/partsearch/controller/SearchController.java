@@ -54,8 +54,9 @@ class SearchController {
 			@RequestParam(defaultValue = "1") int page,
 			@RequestParam(defaultValue = "24") int pageSize,
 			@RequestParam(defaultValue = "false") boolean debug) {
-		SearchCriteria.Vehicle vehicle = make == null && model == null && year == null && engine == null ? null
-				: new SearchCriteria.Vehicle(make, model, year, engine);
+
+		boolean hasVehicleData = make != null || model != null || year != null || engine != null;
+		SearchCriteria.Vehicle vehicle = hasVehicleData ? new SearchCriteria.Vehicle(make, model, year, engine) : null;
 		SearchCriteria criteria = new SearchCriteria(q, vehicle, category, brand, brandType, minPrice, maxPrice, sort,
 				page, pageSize);
 		return toResponse(service.search(criteria, debug));
@@ -63,17 +64,46 @@ class SearchController {
 
 	private static SearchResponse toResponse(SearchPage page) {
 		List<SearchResponse.Item> items = page.items().stream()
-				.map(i -> new SearchResponse.Item(i.skuCode(), i.name(), i.highlightedName(), i.snippet(), i.brand(),
-						i.brandIsOem() ? "OEM" : "AFTERMARKET", i.category(), i.price(), i.onHand(), i.onHand() > 0,
-						i.interchangeGroupId(), i.universal()))
+				.map(SearchController::toItem)
 				.toList();
-		List<SearchResponse.Facet> facets = page.facets().stream().map(f -> new SearchResponse.Facet(f.name(),
-				f.values().stream().map(v -> new SearchResponse.FacetValue(v.value(), v.count())).toList())).toList();
-		SearchResponse.Debug debug = page.debug() == null ? null
-				: new SearchResponse.Debug(page.debug().elasticsearchRequest(), page.debug().elasticsearchMillis());
-		SearchResponse.Relaxation relaxation = page.relaxation() == null ? null
-				: new SearchResponse.Relaxation(page.relaxation().kind().name(), page.relaxation().searchedText());
-		return new SearchResponse(page.total(), page.page(), page.pageSize(), items, facets, debug, relaxation);
+		List<SearchResponse.Facet> facets = page.facets().stream()
+				.map(SearchController::toFacet)
+				.toList();
+
+		return new SearchResponse(page.total(), page.page(), page.pageSize(), items, facets,
+				toDebug(page.debug()), toRelaxation(page.relaxation()));
+	}
+
+	private static SearchResponse.Debug toDebug(SearchPage.Debug debug) {
+		if (debug == null) {
+			return null;
+		}
+
+		return new SearchResponse.Debug(debug.elasticsearchRequest(), debug.elasticsearchMillis());
+	}
+
+	private static SearchResponse.Relaxation toRelaxation(SearchPage.Relaxation relaxation) {
+		if (relaxation == null) {
+			return null;
+		}
+
+		return new SearchResponse.Relaxation(relaxation.kind().name(), relaxation.searchedText());
+	}
+
+	private static SearchResponse.Item toItem(SearchPage.Item i) {
+		String brandType = i.brandIsOem() ? "OEM" : "AFTERMARKET";
+		boolean inStock = i.onHand() > 0;
+
+		return new SearchResponse.Item(i.skuCode(), i.name(), i.highlightedName(), i.snippet(), i.brand(),
+				brandType, i.category(), i.price(), i.onHand(), inStock, i.interchangeGroupId(), i.universal());
+	}
+
+	private static SearchResponse.Facet toFacet(SearchPage.Facet f) {
+		List<SearchResponse.FacetValue> values = f.values().stream()
+				.map(v -> new SearchResponse.FacetValue(v.value(), v.count()))
+				.toList();
+
+		return new SearchResponse.Facet(f.name(), values);
 	}
 
 }

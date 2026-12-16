@@ -43,6 +43,7 @@ public class IndexService {
 
 	public IndexService(SkuRepository skus, PartIndex index, PlatformTransactionManager transactions,
 			CategoryMatcher categoryMatcher) {
+
 		this.skus = skus;
 		this.index = index;
 		this.categoryMatcher = categoryMatcher;
@@ -73,18 +74,22 @@ public class IndexService {
 				afterId = batch.lastId();
 				log.debug("Indexed {} documents", written);
 			}
+
 			if (written == 0) {
 				throw new IllegalStateException("The catalog is empty: nothing to index. Load it with setup.sh.");
 			}
+
 			index.refresh(name);
 			long stored = index.count(name);
 			if (stored != written) {
 				throw new IllegalStateException(
 						"Index " + name + " holds " + stored + " documents, but " + written + " were written");
 			}
+
 			index.switchAliasTo(name);
 			// The catalog may have new categories: read them again.
 			categoryMatcher.refresh();
+
 			IndexResult result = new IndexResult(name, written, java.time.Duration.ofNanos(System.nanoTime() - start));
 			log.info("Index {} is live behind alias {}: {} documents in {} ms", name, PartIndex.ALIAS, written,
 					result.took().toMillis());
@@ -107,7 +112,10 @@ public class IndexService {
 
 	private Batch loadBatch(long afterId) {
 		List<SkuEntity> rows = skus.nextBatch(afterId, PageRequest.ofSize(BATCH_SIZE));
-		List<PartDocument> documents = rows.stream().map(IndexService::toPart).map(IndexService::toDocument).toList();
+		List<PartDocument> documents = rows.stream()
+				.map(IndexService::toPart)
+				.map(IndexService::toDocument)
+				.toList();
 		long lastId = rows.isEmpty() ? afterId : rows.get(rows.size() - 1).getId();
 		return new Batch(documents, lastId);
 	}
@@ -130,9 +138,13 @@ public class IndexService {
 
 	/** The business view of a part to the shape of the search document. */
 	static PartDocument toDocument(Part part) {
-		String attributesText = part.attributes().values().stream().collect(Collectors.joining(" "));
+		String attributesText = part.attributes().values().stream()
+				.collect(Collectors.joining(" "));
+
 		List<PartDocument.Fitment> fitment = part.fits().stream()
-				.map(f -> new PartDocument.Fitment(f.make(), f.model(), f.generation(), f.year(), f.engine())).toList();
+				.map(f -> new PartDocument.Fitment(f.make(), f.model(), f.generation(), f.year(), f.engine()))
+				.toList();
+
 		return new PartDocument(part.id(), part.skuCode(), part.name(), part.description(), part.brand(),
 				part.brandIsOem() ? "OEM" : "AFTERMARKET", part.category(), part.categoryGroup(), part.categoryPath(),
 				part.attributes(), attributesText, part.price(), part.active() ? "ACTIVE" : "DISCONTINUED",

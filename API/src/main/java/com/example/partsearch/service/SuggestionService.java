@@ -56,6 +56,7 @@ public class SuggestionService {
 		if (typed.length() > MAX_LENGTH) {
 			typed = typed.substring(0, MAX_LENGTH);
 		}
+
 		PartSuggestions found;
 		try {
 			found = suggester.suggest(typed, PART_CANDIDATES, CATEGORY_CANDIDATES, BRAND_CANDIDATES);
@@ -63,15 +64,25 @@ public class SuggestionService {
 		catch (IndexUnavailableException e) {
 			throw new SearchUnavailableException(e.getMessage(), e);
 		}
+
 		List<Suggestion> out = new ArrayList<>();
-		found.categories().stream().filter(c -> offered(c, found.texts(), false)).limit(CATEGORIES)
+		found.categories().stream()
+				.filter(c -> offered(c, found.texts(), false))
+				.limit(CATEGORIES)
 				.forEach(c -> out.add(new Suggestion(Suggestion.Type.CATEGORY, c, null)));
-		found.brands().stream().filter(b -> offered(b, found.texts(), true)).limit(BRANDS)
+
+		found.brands().stream()
+				.filter(b -> offered(b, found.texts(), true))
+				.limit(BRANDS)
 				.forEach(b -> out.add(new Suggestion(Suggestion.Type.BRAND, b, null)));
+
 		// Many parts share a name (the brand sells one for each side and size). Show a name once.
 		Set<String> seen = new HashSet<>();
-		found.parts().stream().filter(p -> seen.add(p.name().toLowerCase())).limit(PARTS)
+		found.parts().stream()
+				.filter(p -> seen.add(p.name().toLowerCase()))
+				.limit(PARTS)
 				.forEach(p -> out.add(new Suggestion(Suggestion.Type.PART, p.name(), p.skuCode())));
+
 		return out;
 	}
 
@@ -91,19 +102,39 @@ public class SuggestionService {
 		List<String> nameWords = words(name);
 		for (int i = 0; i < texts.size(); i++) {
 			List<String> typedWords = words(texts.get(i));
-			if (typedWords.stream().allMatch(t -> nameWords.stream().anyMatch(n -> n.startsWith(t)))) {
+			boolean typedTextFitsName = eachTypedWordStartsANameWord(typedWords, nameWords);
+			if (typedTextFitsName) {
 				return true;
 			}
-			if (i > 0 && !brand && nameWords.stream().allMatch(n -> typedWords.stream().anyMatch(t -> n.startsWith(t)))) {
+
+			boolean mayFitAsAlias = i > 0 && !brand;
+			if (mayFitAsAlias && eachNameWordStartsWithATypedWord(nameWords, typedWords)) {
 				return true;
 			}
 		}
+
 		return false;
 	}
 
+	/** Each typed word is the start of some word of the name. */
+	private static boolean eachTypedWordStartsANameWord(List<String> typedWords, List<String> nameWords) {
+		return typedWords.stream()
+				.allMatch(typed -> nameWords.stream()
+						.anyMatch(word -> word.startsWith(typed)));
+	}
+
+	/** Each word of the name starts with some typed word: the name is inside the typed text. */
+	private static boolean eachNameWordStartsWithATypedWord(List<String> nameWords, List<String> typedWords) {
+		return nameWords.stream()
+				.allMatch(word -> typedWords.stream()
+						.anyMatch(typed -> word.startsWith(typed)));
+	}
+
 	private static List<String> words(String text) {
-		return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty())
-				.map(SuggestionService::withoutPlural).toList();
+		return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+				.filter(w -> !w.isEmpty())
+				.map(SuggestionService::withoutPlural)
+				.toList();
 	}
 
 	/** "batteries" to "battery", "shocks" to "shock", "glass" stays. Only to compare words, not to show them. */
@@ -111,9 +142,12 @@ public class SuggestionService {
 		if (word.length() > 4 && word.endsWith("ies")) {
 			return word.substring(0, word.length() - 3) + "y";
 		}
-		if (word.length() > 3 && word.endsWith("s") && !word.endsWith("ss")) {
+
+		boolean endsInPluralS = word.endsWith("s") && !word.endsWith("ss");
+		if (word.length() > 3 && endsInPluralS) {
 			return word.substring(0, word.length() - 1);
 		}
+
 		return word;
 	}
 

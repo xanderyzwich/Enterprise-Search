@@ -46,7 +46,8 @@ public record SearchCriteria(
 	public record Vehicle(String make, String model, Integer year, String engine) {
 
 		public Vehicle {
-			if (year != null && (year < 1980 || year > 2100)) {
+			boolean yearOutOfRange = year != null && (year < 1980 || year > 2100);
+			if (yearOutOfRange) {
 				throw new IllegalArgumentException("year must be between 1980 and 2100");
 			}
 		}
@@ -56,21 +57,32 @@ public record SearchCriteria(
 	public SearchCriteria {
 		categories = categories == null ? List.of() : List.copyOf(categories);
 		brands = brands == null ? List.of() : List.copyOf(brands);
-		brandTypes = brandTypes == null ? List.of() : brandTypes.stream().map(String::toUpperCase).toList();
+		brandTypes = brandTypes == null ? List.of() : brandTypes.stream()
+				.map(String::toUpperCase)
+				.toList();
+
 		if (text != null && text.length() > MAX_TEXT_LENGTH) {
 			throw new IllegalArgumentException("q must have at most " + MAX_TEXT_LENGTH + " characters");
 		}
-		if (categories.size() > MAX_FILTER_VALUES || brands.size() > MAX_FILTER_VALUES
-				|| brandTypes.size() > MAX_FILTER_VALUES) {
+
+		boolean tooManyFilterValues = categories.size() > MAX_FILTER_VALUES || brands.size() > MAX_FILTER_VALUES
+				|| brandTypes.size() > MAX_FILTER_VALUES;
+		if (tooManyFilterValues) {
 			throw new IllegalArgumentException("a filter can have at most " + MAX_FILTER_VALUES + " values");
 		}
-		sort = sort == null || sort.isBlank() ? "relevance" : sort;
+
+		boolean noSortGiven = sort == null || sort.isBlank();
+		sort = noSortGiven ? "relevance" : sort;
 		if (!SORTS.contains(sort)) {
-			throw new IllegalArgumentException("sort must be one of " + SORTS.stream().sorted().toList());
+			List<String> allowedSorts = SORTS.stream()
+					.sorted()
+					.toList();
+			throw new IllegalArgumentException("sort must be one of " + allowedSorts);
 		}
 		if (!BRAND_TYPES.containsAll(brandTypes)) {
 			throw new IllegalArgumentException("brandType must be OEM or AFTERMARKET");
 		}
+
 		if (page < 1) {
 			throw new IllegalArgumentException("page must be 1 or more");
 		}
@@ -80,10 +92,15 @@ public record SearchCriteria(
 		if ((long) page * pageSize > MAX_WINDOW) {
 			throw new IllegalArgumentException("results after position " + MAX_WINDOW + " cannot be paged; narrow the search");
 		}
-		if (minPrice != null && minPrice.signum() < 0 || maxPrice != null && maxPrice.signum() < 0) {
+
+		boolean minPriceIsNegative = minPrice != null && minPrice.signum() < 0;
+		boolean maxPriceIsNegative = maxPrice != null && maxPrice.signum() < 0;
+		if (minPriceIsNegative || maxPriceIsNegative) {
 			throw new IllegalArgumentException("prices cannot be negative");
 		}
-		if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+
+		boolean bothPricesGiven = minPrice != null && maxPrice != null;
+		if (bothPricesGiven && minPrice.compareTo(maxPrice) > 0) {
 			throw new IllegalArgumentException("minPrice cannot be more than maxPrice");
 		}
 	}

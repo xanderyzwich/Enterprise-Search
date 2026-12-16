@@ -52,28 +52,32 @@ public class SearchService {
 			throw new SearchUnavailableException(e.getMessage(), e);
 		}
 
-		List<Long> ids = result.hits().stream().map(PartSearchResult.Hit::id).toList();
+		List<Long> ids = result.hits().stream()
+				.map(PartSearchResult.Hit::id)
+				.toList();
 		Map<Long, SkuEntity> records = skus.findAllWithDetails(ids).stream()
 				.collect(Collectors.toMap(SkuEntity::getId, sku -> sku));
 		Map<Long, Integer> onHand = inventory.onHand(ids);
 
 		// Keep the order of the index. A hit without a record means the index is behind: skip it.
-		List<SearchPage.Item> items = result.hits().stream().map(hit -> {
-			SkuEntity sku = records.get(hit.id());
-			if (sku == null) {
-				meters.counter("search.stale.hits").increment();
-				log.warn("Hit {} is in the index but not in Postgres; skipped", hit.id());
-				return null;
-			}
-			return new SearchPage.Item(sku.getId(), sku.getSkuCode(), sku.getName(),
-					hit.nameHighlight() != null ? hit.nameHighlight() : HtmlUtils.htmlEscape(sku.getName()), hit.descriptionHighlight(),
-					sku.getBrand().getName(), "OEM".equals(sku.getBrand().getType()), sku.getCategory().getName(),
-					sku.getPrice(), onHand.getOrDefault(sku.getId(), 0), sku.getInterchangeGroupId(), sku.isUniversal());
-		}).filter(Objects::nonNull).toList();
+		List<SearchPage.Item> items = result.hits().stream()
+				.map(hit -> {
+					SkuEntity sku = records.get(hit.id());
+					if (sku == null) {
+						meters.counter("search.stale.hits").increment();
+						log.warn("Hit {} is in the index but not in Postgres; skipped", hit.id());
+						return null;
+					}
+
+					return toItem(hit, sku, onHand.getOrDefault(sku.getId(), 0));
+				})
+				.filter(Objects::nonNull)
+				.toList();
 
 		List<SearchPage.Facet> facets = result.facets().entrySet().stream()
-				.map(e -> new SearchPage.Facet(e.getKey(),
-						e.getValue().stream().map(b -> new SearchPage.FacetValue(b.value(), b.count())).toList()))
+				.map(e -> new SearchPage.Facet(e.getKey(), e.getValue().stream()
+						.map(b -> new SearchPage.FacetValue(b.value(), b.count()))
+						.toList()))
 				.toList();
 
 		long totalNanos = System.nanoTime() - start;
@@ -81,6 +85,7 @@ public class SearchService {
 		if (result.total() == 0) {
 			meters.counter("search.zero.results").increment();
 		}
+
 		log.info("search q=\"{}\" vehicle={} categories={} brands={} brandTypes={} price={}..{} sort={} page={} hits={} "
 				+ "esMs={} totalMs={}", criteria.text() == null ? "" : criteria.text(), criteria.vehicle(),
 				criteria.categories(), criteria.brands(), criteria.brandTypes(), criteria.minPrice(),
@@ -88,24 +93,51 @@ public class SearchService {
 				totalNanos / 1_000_000);
 
 		SearchPage.Debug details = debug ? new SearchPage.Debug(result.requestJson(), result.tookMillis()) : null;
-		SearchPage.Relaxation relaxation = result.relaxation() == null ? null
-				: new SearchPage.Relaxation(SearchPage.Relaxation.Kind.valueOf(result.relaxation().kind().name()),
-						result.relaxation().searchedText());
-		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details, relaxation);
+
+		return new SearchPage(result.total(), criteria.page(), criteria.pageSize(), items, facets, details,
+				toRelaxation(result.relaxation()));
+	}
+
+	private static SearchPage.Relaxation toRelaxation(PartSearchResult.Relaxation relaxation) {
+		if (relaxation == null) {
+			return null;
+		}
+
+		SearchPage.Relaxation.Kind kind = SearchPage.Relaxation.Kind.valueOf(relaxation.kind().name());
+
+		return new SearchPage.Relaxation(kind, relaxation.searchedText());
+	}
+
+	/** One result line: the record from Postgres with the highlights of the index hit. */
+	private static SearchPage.Item toItem(PartSearchResult.Hit hit, SkuEntity sku, int onHand) {
+		String name = sku.getName();
+		String highlightedName = hit.nameHighlight() != null ? hit.nameHighlight() : HtmlUtils.htmlEscape(name);
+		boolean brandIsOem = "OEM".equals(sku.getBrand().getType());
+
+		return new SearchPage.Item(sku.getId(), sku.getSkuCode(), name, highlightedName, hit.descriptionHighlight(),
+				sku.getBrand().getName(), brandIsOem, sku.getCategory().getName(),
+				sku.getPrice(), onHand, sku.getInterchangeGroupId(), sku.isUniversal());
 	}
 
 	private PartSearchQuery toQuery(SearchCriteria c) {
-		PartSearchQuery.Vehicle vehicle = c.vehicle() == null ? null
-				: new PartSearchQuery.Vehicle(blankToNull(c.vehicle().make()), blankToNull(c.vehicle().model()),
-						c.vehicle().year(), blankToNull(c.vehicle().engine()));
 		PartSearchQuery.Sort sort = switch (c.sort()) {
 			case "price-asc" -> PartSearchQuery.Sort.PRICE_ASC;
 			case "price-desc" -> PartSearchQuery.Sort.PRICE_DESC;
 			default -> PartSearchQuery.Sort.RELEVANCE;
 		};
-		return new PartSearchQuery(blankToNull(c.text()), vehicle, c.categories(), c.brands(), c.brandTypes(),
-				c.minPrice(), c.maxPrice(), sort, (c.page() - 1) * c.pageSize(), c.pageSize(),
+
+		return new PartSearchQuery(blankToNull(c.text()), toVehicle(c.vehicle()), c.categories(), c.brands(),
+				c.brandTypes(), c.minPrice(), c.maxPrice(), sort, (c.page() - 1) * c.pageSize(), c.pageSize(),
 				categoryMatcher.match(c.text()));
+	}
+
+	private static PartSearchQuery.Vehicle toVehicle(SearchCriteria.Vehicle vehicle) {
+		if (vehicle == null) {
+			return null;
+		}
+
+		return new PartSearchQuery.Vehicle(blankToNull(vehicle.make()), blankToNull(vehicle.model()),
+				vehicle.year(), blankToNull(vehicle.engine()));
 	}
 
 	private static String blankToNull(String value) {

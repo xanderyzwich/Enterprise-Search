@@ -44,11 +44,7 @@ public class PartSuggester {
 	@SuppressWarnings("rawtypes")
 	public PartSuggestions suggest(String text, int parts, int categories, int brands) {
 		List<String> alternatives = alternatives(text);
-		SearchRequest request = SearchRequest.of(s -> s.index(PartIndex.ALIAS).size(parts).query(query(text, alternatives))
-				.source(src -> src.filter(f -> f.includes("name", "sku_code")))
-				.sort(o -> o.score(sc -> sc.order(SortOrder.Desc))).sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)))
-				.aggregations("category", Aggregation.of(a -> a.terms(t -> t.field("category").size(categories))))
-				.aggregations("brand", Aggregation.of(a -> a.terms(t -> t.field("brand").size(brands)))));
+		SearchRequest request = request(text, alternatives, parts, categories, brands);
 		SearchResponse<Map> response;
 		try {
 			response = client.search(request, Map.class);
@@ -58,11 +54,13 @@ public class PartSuggester {
 		}
 		catch (ElasticsearchException e) {
 			// Same rule as PartSearcher: only outages can be retried.
-			if (e.status() >= 500 || e.status() == 429 || e.status() == 404) {
+			boolean retryCanWork = e.status() >= 500 || e.status() == 429 || e.status() == 404;
+			if (retryCanWork) {
 				throw new IndexUnavailableException("Elasticsearch answered " + e.status() + ": " + e.getMessage(), e);
 			}
 			throw e;
 		}
+
 		List<PartSuggestions.Part> hits = response.hits().hits().stream()
 				.filter(h -> h.source() != null)
 				.map(h -> new PartSuggestions.Part((String) h.source().get("name"), (String) h.source().get("sku_code")))
@@ -70,6 +68,31 @@ public class PartSuggester {
 		List<String> texts = new ArrayList<>(List.of(text));
 		texts.addAll(alternatives);
 		return new PartSuggestions(hits, keys(response, "category"), keys(response, "brand"), texts);
+	}
+
+	/** The best parts for the text, with the categories and brands of the parts that match. */
+	private static SearchRequest request(String text, List<String> alternatives, int parts, int categories, int brands) {
+		Query matchingParts = query(text, alternatives);
+		Aggregation categoryFacet = termsFacet("category", categories);
+		Aggregation brandFacet = termsFacet("brand", brands);
+		return SearchRequest.of(s -> {
+			s.index(PartIndex.ALIAS);
+			s.size(parts);
+			s.query(matchingParts);
+			s.source(src -> src.filter(f -> f.includes("name", "sku_code")));
+
+			// Best score first. The id keeps the order the same between calls.
+			s.sort(o -> o.score(sc -> sc.order(SortOrder.Desc)));
+			s.sort(o -> o.field(f -> f.field("id").order(SortOrder.Asc)));
+
+			s.aggregations("category", categoryFacet);
+			s.aggregations("brand", brandFacet);
+			return s;
+		});
+	}
+
+	private static Aggregation termsFacet(String field, int size) {
+		return Aggregation.of(a -> a.terms(t -> t.field(field).size(size)));
 	}
 
 	/**
@@ -83,6 +106,7 @@ public class PartSuggester {
 			found.add(singular);
 			found.addAll(synonyms.alternatives(singular));
 		}
+
 		found.remove(text);
 		return List.copyOf(found);
 	}
@@ -90,15 +114,18 @@ public class PartSuggester {
 	private static String singularLastWord(String text) {
 		int space = text.lastIndexOf(' ');
 		String last = text.substring(space + 1);
-		if (last.length() > 3 && last.endsWith("s") && !last.endsWith("ss")) {
+		boolean endsInPluralS = last.endsWith("s") && !last.endsWith("ss");
+		if (last.length() > 3 && endsInPluralS) {
 			return text.substring(0, space + 1) + last.substring(0, last.length() - 1);
 		}
+
 		return text;
 	}
 
 	private static List<String> keys(SearchResponse<Map> response, String aggregation) {
 		return response.aggregations().get(aggregation).sterms().buckets().array().stream()
-				.map(b -> b.key().stringValue()).toList();
+				.map(b -> b.key().stringValue())
+				.toList();
 	}
 
 	/**
@@ -110,6 +137,7 @@ public class PartSuggester {
 		names.add(Query.of(x -> x.match(m -> m.field("name.prefix").query(text).operator(Operator.And))));
 		alternatives.forEach(alternative -> names.add(
 				Query.of(x -> x.match(m -> m.field("name.prefix").query(alternative).operator(Operator.And).boost(ALIAS_BOOST)))));
+
 		Query words = Query.of(x -> x.bool(b -> b.should(names).minimumShouldMatch("1")));
 		// sku_code is a lowercase keyword, so a prefix query works with any length, hyphens included.
 		Query number = Query.of(x -> x.prefix(p -> p.field("sku_code").value(text.toLowerCase()).boost(3f)));

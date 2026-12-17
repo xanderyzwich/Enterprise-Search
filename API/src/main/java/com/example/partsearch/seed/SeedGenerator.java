@@ -77,9 +77,11 @@ public final class SeedGenerator {
 						+ " (use --seed N --count N --out DIRECTORY [--gzip])");
 			}
 		}
+
 		if (out == null) {
 			throw new IllegalArgumentException("--out DIRECTORY is required");
 		}
+
 		generate(seed, count, out, gzip);
 		System.out.println("Generated " + count + " SKUs (seed " + seed + ") in " + out);
 	}
@@ -99,7 +101,9 @@ public final class SeedGenerator {
 		List<Category> categories = readCategories();
 		Map<String, Archetype> archetypes = readArchetypes();
 		List<Leaf> leaves = readLeaves(categories, archetypes);
-		List<Leaf> universalLeaves = leaves.stream().filter(Leaf::universal).toList();
+		List<Leaf> universalLeaves = leaves.stream()
+				.filter(Leaf::universal)
+				.toList();
 
 		// ---- Brands: one OEM brand for each make (B2), then the aftermarket brands (B4) ----
 		List<Brand> brands = new ArrayList<>();
@@ -112,7 +116,9 @@ public final class SeedGenerator {
 				oemByMake.put(g.make(), brand);
 			}
 		}
-		List<String> aftermarketNames = readRows("/seed/brands.csv").stream().map(r -> r.get("name")).toList();
+		List<String> aftermarketNames = readRows("/seed/brands.csv").stream()
+				.map(r -> r.get("name"))
+				.toList();
 		List<Brand> aftermarket = new ArrayList<>();
 		for (int i = 0; i < aftermarketNames.size(); i++) {
 			String name = aftermarketNames.get(i);
@@ -171,29 +177,40 @@ public final class SeedGenerator {
 			Generation first = generations.get(generationIndex);
 			List<Vehicle> scope = new ArrayList<>(
 					vehiclesByGeneration.get(first.make() + "|" + first.model() + "|" + first.name()));
-			if (generationIndex + 1 < generations.size() && rng.nextDouble() < SCOPE_ACROSS_GENERATIONS) {
+			boolean hasNextGeneration = generationIndex + 1 < generations.size();
+			// The random number is drawn only when there is a next generation: that keeps the seed data the same.
+			if (hasNextGeneration && rng.nextDouble() < SCOPE_ACROSS_GENERATIONS) {
 				Generation next = generations.get(generationIndex + 1);
-				if (next.make().equals(first.make()) && next.model().equals(first.model())) {
+				boolean sameMakeAndModel = next.make().equals(first.make()) && next.model().equals(first.model());
+				if (sameMakeAndModel) {
 					// One model across generations (F4): the part did not change.
 					scope.addAll(vehiclesByGeneration.get(next.make() + "|" + next.model() + "|" + next.name()));
 				}
 			}
 			List<String> engineList = null;
 			if (leaf.engineSpecific()) {
-				List<String> engines = new ArrayList<>(
-						scope.stream().map(Vehicle::engine).collect(Collectors.toCollection(LinkedHashSet::new)));
+				List<String> engines = new ArrayList<>(scope.stream()
+						.map(Vehicle::engine)
+						.collect(Collectors.toCollection(LinkedHashSet::new)));
 				shuffle(engines, rng);
 				engineList = engines.subList(0, 1 + rng.nextInt(engines.size()));
 				Set<String> chosen = new LinkedHashSet<>(engineList);
 				scope.removeIf(v -> !chosen.contains(v.engine()));
 			}
-			int minYear = scope.stream().mapToInt(Vehicle::year).min().orElseThrow();
-			int maxYear = scope.stream().mapToInt(Vehicle::year).max().orElseThrow();
+			int minYear = scope.stream()
+					.mapToInt(Vehicle::year)
+					.min()
+					.orElseThrow();
+			int maxYear = scope.stream()
+					.mapToInt(Vehicle::year)
+					.max()
+					.orElseThrow();
 			String application = first.make() + " " + first.model() + " " + minYear
 					+ (minYear == maxYear ? "" : "-" + maxYear)
 					+ (engineList == null ? "" : " with " + String.join(" / ", engineList));
 
 			int alternatives = Math.min(2 + rng.nextInt(4), (int) remaining - 1);
+
 			List<Brand> pool = new ArrayList<>(aftermarket);
 			shuffle(pool, rng);
 			Map<String, String> sharedAttrs = attributes(leaf.archetype(), rng, null);
@@ -253,12 +270,14 @@ public final class SeedGenerator {
 
 	private static StringBuilder sku(StringBuilder csv, long id, Brand brand, Leaf leaf, String name,
 			String description, double price, boolean universal, Map<String, String> attrs, long groupId) {
+
 		String abbreviation = abbreviation(leaf.category().name());
 		String code = String.format(Locale.ROOT, "%s-%s-%05d", brand.code(), abbreviation,
 				10000 + (id * 7919) % 90000);
 		String json = attrs.entrySet().stream()
 				.map(e -> "\"" + e.getKey() + "\":\"" + e.getValue() + "\"")
 				.collect(Collectors.joining(",", "{", "}"));
+
 		return row(csv, id, code, name, description, brand.id(), leaf.category().id(),
 				String.format(Locale.ROOT, "%.2f", price), "ACTIVE", universal, json, groupId);
 	}
@@ -276,10 +295,15 @@ public final class SeedGenerator {
 			warehouse = 5 + rng.nextInt(60);
 		}
 		else {
-			int base = stock == 2 ? 30 : stock == 1 ? 12 : 5;
+			int base = switch (stock) {
+				case 2 -> 30;
+				case 1 -> 12;
+				default -> 5;
+			};
 			onHand = 1 + rng.nextInt(base);
 			warehouse = onHand * (2 + rng.nextInt(6)) + rng.nextInt(20);
 		}
+
 		return row(csv, skuId, onHand, warehouse);
 	}
 
@@ -337,12 +361,14 @@ public final class SeedGenerator {
 		for (Map<String, String> r : rows) {
 			ids.put(r.get("path"), (long) ids.size() + 1);
 		}
+
 		Set<String> parents = new LinkedHashSet<>();
 		for (String path : ids.keySet()) {
 			if (path.contains("/")) {
 				parents.add(path.substring(0, path.lastIndexOf('/')));
 			}
 		}
+
 		List<Category> categories = new ArrayList<>();
 		for (Map<String, String> r : rows) {
 			String path = r.get("path");
@@ -350,6 +376,7 @@ public final class SeedGenerator {
 			categories.add(new Category(ids.get(path), parent, path, r.get("name"), path.split("/").length,
 					!parents.contains(path)));
 		}
+
 		return categories;
 	}
 
@@ -361,28 +388,36 @@ public final class SeedGenerator {
 							new Attr(r.get("attr1"), List.of(r.get("values1").split(";"))),
 							new Attr(r.get("attr2"), List.of(r.get("values2").split(";")))));
 		}
+
 		return archetypes;
 	}
 
 	private static List<Leaf> readLeaves(List<Category> categories, Map<String, Archetype> archetypes) {
 		Map<String, Category> byPath = new LinkedHashMap<>();
 		categories.forEach(c -> byPath.put(c.path(), c));
+
 		List<Leaf> leaves = new ArrayList<>();
 		for (Map<String, String> r : readRows("/seed/part_specs.csv")) {
 			Category category = byPath.get(r.get("path"));
 			Archetype archetype = archetypes.get(r.get("archetype"));
-			if (category == null || !category.leaf() || archetype == null) {
+			boolean hasLeafCategory = category != null && category.leaf();
+			if (!hasLeafCategory || archetype == null) {
 				throw new IllegalStateException("Bad part spec: " + r);
 			}
+
 			leaves.add(new Leaf(category, archetype, r.get("noun"), Integer.parseInt(r.get("price_min")),
 					Integer.parseInt(r.get("price_max")), Boolean.parseBoolean(r.get("universal")),
 					Boolean.parseBoolean(r.get("engine_specific")), Integer.parseInt(r.get("stock"))));
 		}
-		long leafCount = categories.stream().filter(Category::leaf).count();
+
+		long leafCount = categories.stream()
+				.filter(Category::leaf)
+				.count();
 		if (leaves.size() != leafCount) {
 			throw new IllegalStateException("part_specs.csv has " + leaves.size() + " rows for " + leafCount
 					+ " leaf categories");
 		}
+
 		return leaves;
 	}
 
@@ -392,8 +427,10 @@ public final class SeedGenerator {
 			if (in == null) {
 				throw new IllegalStateException("Missing resource " + resource);
 			}
+
 			List<String> lines = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
-					.filter(l -> !l.isBlank()).toList();
+					.filter(l -> !l.isBlank())
+					.toList();
 			String[] header = lines.get(0).split(",", -1);
 			List<Map<String, String>> rows = new ArrayList<>();
 			for (String line : lines.subList(1, lines.size())) {
@@ -401,12 +438,14 @@ public final class SeedGenerator {
 				if (cells.length != header.length) {
 					throw new IllegalStateException(resource + ": wrong number of columns in: " + line);
 				}
+
 				Map<String, String> row = new LinkedHashMap<>();
 				for (int i = 0; i < header.length; i++) {
 					row.put(header[i], cells[i]);
 				}
 				rows.add(row);
 			}
+
 			return rows;
 		}
 		catch (IOException e) {
@@ -421,12 +460,15 @@ public final class SeedGenerator {
 			if (i > 0) {
 				csv.append(',');
 			}
+
 			String cell = String.valueOf(cells[i]);
-			if (cell.contains(",") || cell.contains("\"") || cell.contains("\n")) {
+			boolean needsQuotes = cell.contains(",") || cell.contains("\"") || cell.contains("\n");
+			if (needsQuotes) {
 				cell = "\"" + cell.replace("\"", "\"\"") + "\"";
 			}
 			csv.append(cell);
 		}
+
 		return csv.append('\n');
 	}
 
@@ -436,6 +478,7 @@ public final class SeedGenerator {
 			Files.write(dir.resolve(file), bytes);
 			return;
 		}
+
 		// Java writes a fixed gzip header (no time stamp), so the same input gives the same bytes.
 		try (GZIPOutputStream out = new GZIPOutputStream(Files.newOutputStream(dir.resolve(file + ".gz")))) {
 			out.write(bytes);

@@ -25,3 +25,23 @@ moves. Update the package table in the [API README](../README.md) in the same co
   use star imports. [.editorconfig](../.editorconfig) sets this for IntelliJ.
 - **Move, do not rewrite.** A restructure is a pure move (`git mv`): no behavior change, and the
   OpenAPI file and frontend types must not change. Run the full suite before the commit.
+
+## Layout of the code
+
+- **Streams.** When a chain has two or more calls after `stream()`, write each call on its own
+  line, with a double indent. A chain with one call stays on one line.
+- **Conditions.** Put a condition with several tests into a named `boolean` before the `if`. The
+  name says what is true (`retryCanWork`, `hasPriceRange`). Keep a test lazy when it has a side
+  effect: the seed generator draws a random number only when there is a next generation, so the
+  seed data does not change.
+- **Blank lines.** A chunk is a declaration together with the code that uses it. Put one blank
+  line between chunks, not inside one. Declarations that sit next to each other are one block: no
+  blank lines between them. When a block holds both native types (primitives, their boxes and
+  `String`) and objects, keep each group together and separate the groups only if they do not
+  depend on each other.
+- **Long signatures.** When the parameters of a method take several lines, put one blank line
+  between the signature and the first statement.
+- **Named tests in a ternary.** Do not put a chain of tests in front of `?`. Name it first
+  (`hasVehicleData`, `noSortGiven`), then use the name.
+- **Helper methods.** When a lambda or a long call needs a comment to be understood, move it to a
+  private method with a name that says what it makes (`toItem`, `fitmentSource`, `request`).

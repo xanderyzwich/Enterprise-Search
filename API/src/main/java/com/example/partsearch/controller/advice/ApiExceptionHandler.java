@@ -61,6 +61,7 @@ public class ApiExceptionHandler {
 
 	private ResponseEntity<ProblemDetail> unavailable(String code, String title, String detail, Exception cause,
 			HttpServletRequest request) {
+
 		String query = request.getQueryString();
 		log.error("{} for {} {}{}: {}", code, request.getMethod(), request.getRequestURI(),
 				query == null ? "" : "?" + query, rootMessage(cause));

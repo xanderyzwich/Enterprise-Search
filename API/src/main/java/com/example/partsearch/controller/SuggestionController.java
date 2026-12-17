@@ -29,7 +29,8 @@ class SuggestionController {
 	@GetMapping("/search/suggestions")
 	SuggestionsResponse suggest(@RequestParam(required = false) String q) {
 		return new SuggestionsResponse(service.suggest(q).stream()
-				.map(s -> new SuggestionsResponse.Suggestion(s.type().name(), s.text(), s.skuCode())).toList());
+				.map(s -> new SuggestionsResponse.Suggestion(s.type().name(), s.text(), s.skuCode()))
+				.toList());
 	}
 
 }

@@ -34,6 +34,7 @@ class VehicleController {
 			@RequestParam(required = false) String make,
 			@RequestParam(required = false) String model,
 			@RequestParam(required = false) Integer year) {
+
 		VehicleOptions options = service.options(make, model, year);
 		return new VehicleOptionsResponse(options.makes(), options.models(), options.engines());
 	}

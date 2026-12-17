@@ -30,6 +30,7 @@ public record PartSearchQuery(
 	/** A search without category boosts. */
 	public PartSearchQuery(String text, Vehicle vehicle, List<String> categories, List<String> brands,
 			List<String> brandTypes, BigDecimal minPrice, BigDecimal maxPrice, Sort sort, int from, int size) {
+
 		this(text, vehicle, categories, brands, brandTypes, minPrice, maxPrice, sort, from, size, List.of());
 	}
 

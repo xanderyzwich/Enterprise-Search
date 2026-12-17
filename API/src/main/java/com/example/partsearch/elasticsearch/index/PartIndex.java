@@ -47,15 +47,20 @@ public class PartIndex {
 		if (documents.isEmpty()) {
 			return;
 		}
+
 		BulkRequest.Builder bulk = new BulkRequest.Builder();
 		for (PartDocument document : documents) {
 			bulk.operations(op -> op.index(i -> i.index(index).id(String.valueOf(document.id()))
-					.document(document.source())));
+					.document(document)));
 		}
+
 		BulkResponse response = call(() -> client.bulk(bulk.build()));
 		if (response.errors()) {
-			String first = response.items().stream().filter(item -> item.error() != null).map(PartIndex::describe)
-					.findFirst().orElse("unknown error");
+			String first = response.items().stream()
+					.filter(item -> item.error() != null)
+					.map(PartIndex::describe)
+					.findFirst()
+					.orElse("unknown error");
 			throw new IllegalStateException("Elasticsearch rejected documents. First error: " + first);
 		}
 	}
@@ -76,13 +81,19 @@ public class PartIndex {
 		List<String> before = aliasedIndices();
 		call(() -> client.indices().updateAliases(u -> {
 			u.actions(a -> a.add(add -> add.index(index).alias(ALIAS)));
-			before.stream().filter(old -> !old.equals(index))
+			before.stream()
+					.filter(old -> !old.equals(index))
 					.forEach(old -> u.actions(a -> a.remove(remove -> remove.index(old).alias(ALIAS))));
 			return u;
 		}));
-		List<String> versions = call(() -> client.indices().get(g -> g.index(INDEX_PREFIX + "*"))).indices().keySet()
-				.stream().sorted().toList();
-		versions.stream().limit(Math.max(0, versions.size() - KEEP)).filter(old -> !old.equals(index))
+
+		var indices = call(() -> client.indices().get(g -> g.index(INDEX_PREFIX + "*"))).indices();
+		List<String> versions = indices.keySet().stream()
+				.sorted()
+				.toList();
+		versions.stream()
+				.limit(Math.max(0, versions.size() - KEEP))
+				.filter(old -> !old.equals(index))
 				.forEach(this::delete);
 	}
 
@@ -100,7 +111,9 @@ public class PartIndex {
 		if (!exists) {
 			return List.of();
 		}
-		return call(() -> client.indices().getAlias(g -> g.name(ALIAS))).aliases().keySet().stream().sorted().toList();
+		return call(() -> client.indices().getAlias(g -> g.name(ALIAS))).aliases().keySet().stream()
+				.sorted()
+				.toList();
 	}
 
 	private static String describe(BulkResponseItem item) {

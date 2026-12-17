@@ -23,17 +23,15 @@ public class VehicleService {
 	private final VehicleRepository vehicles;
 
 	public VehicleOptions options(String make, String model, Integer year) {
-		if (year != null && (year < FIRST_YEAR || year > LAST_YEAR)) {
+		boolean yearOutOfRange = year != null && (year < FIRST_YEAR || year > LAST_YEAR);
+		if (yearOutOfRange) {
 			throw new IllegalArgumentException("year must be between " + FIRST_YEAR + " and " + LAST_YEAR);
 		}
-		Short y = year == null ? null : year.shortValue();
-		String mk = blankToNull(make);
-		String md = blankToNull(model);
-		return new VehicleOptions(vehicles.makes(y), vehicles.models(mk, y), vehicles.engines(mk, md, y));
-	}
 
-	private static String blankToNull(String value) {
-		return value == null || value.isBlank() ? null : value.strip();
+		Short y = year == null ? null : year.shortValue();
+		String mk = Strings.blankToNull(make);
+		String md = Strings.blankToNull(model);
+		return new VehicleOptions(vehicles.makes(y), vehicles.models(mk, y), vehicles.engines(mk, md, y));
 	}
 
 }
